@@ -1,0 +1,92 @@
+package com.example.explorerpro.util
+
+import android.content.Context
+import androidx.appcompat.app.AppCompatDelegate
+import com.example.explorerpro.fs.SortBy
+
+/** The user preferences of the app, all in one SharedPreferences file. */
+object Prefs {
+    private const val FILE = "settings"
+
+    /** The language tags the app knows. English is the default, whatever the phone says. */
+    const val LANG_EN = "en"
+    const val LANG_HI = "hi"
+    const val LANG_HINGLISH = "hi-Latn"
+
+    private fun sp(context: Context) = context.getSharedPreferences(FILE, Context.MODE_PRIVATE)
+
+    fun language(context: Context): String {
+        val saved = sp(context).getString("language", LANG_EN) ?: LANG_EN
+        return if (saved == LANG_HI || saved == LANG_HINGLISH) saved else LANG_EN
+    }
+
+    fun setLanguage(context: Context, tag: String) {
+        sp(context).edit().putString("language", tag).apply()
+    }
+
+    /** One of AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM, MODE_NIGHT_NO, MODE_NIGHT_YES. */
+    fun themeMode(context: Context): Int =
+        sp(context).getInt("theme", AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM)
+
+    fun setThemeMode(context: Context, mode: Int) {
+        sp(context).edit().putInt("theme", mode).apply()
+    }
+
+    fun sortBy(context: Context): SortBy =
+        SortBy.entries.getOrElse(sp(context).getInt("sort", 0)) { SortBy.NAME }
+
+    fun setSortBy(context: Context, by: SortBy) {
+        sp(context).edit().putInt("sort", by.ordinal).apply()
+    }
+
+    fun sortDesc(context: Context): Boolean = sp(context).getBoolean("sort_desc", false)
+
+    fun setSortDesc(context: Context, value: Boolean) {
+        sp(context).edit().putBoolean("sort_desc", value).apply()
+    }
+
+    fun grid(context: Context): Boolean = sp(context).getBoolean("grid", false)
+
+    fun setGrid(context: Context, value: Boolean) {
+        sp(context).edit().putBoolean("grid", value).apply()
+    }
+
+    fun showHidden(context: Context): Boolean = sp(context).getBoolean("hidden", false)
+
+    fun setShowHidden(context: Context, value: Boolean) {
+        sp(context).edit().putBoolean("hidden", value).apply()
+    }
+
+    fun thumbs(context: Context): Boolean = sp(context).getBoolean("thumbs", true)
+
+    fun setThumbs(context: Context, value: Boolean) {
+        sp(context).edit().putBoolean("thumbs", value).apply()
+    }
+
+    fun confirmDelete(context: Context): Boolean = sp(context).getBoolean("confirm_delete", true)
+
+    fun setConfirmDelete(context: Context, value: Boolean) {
+        sp(context).edit().putBoolean("confirm_delete", value).apply()
+    }
+
+    fun bookmarks(context: Context): List<String> = readList(context, "bookmarks")
+
+    fun setBookmarks(context: Context, list: List<String>) = writeList(context, "bookmarks", list)
+
+    fun tabs(context: Context): List<String> = readList(context, "tabs")
+
+    fun setTabs(context: Context, list: List<String>) = writeList(context, "tabs", list)
+
+    fun activeTab(context: Context): Int = sp(context).getInt("active_tab", 0)
+
+    fun setActiveTab(context: Context, index: Int) {
+        sp(context).edit().putInt("active_tab", index).apply()
+    }
+
+    private fun readList(context: Context, key: String): List<String> =
+        (sp(context).getString(key, "") ?: "").split('\n').filter { it.isNotBlank() }
+
+    private fun writeList(context: Context, key: String, list: List<String>) {
+        sp(context).edit().putString(key, list.joinToString("\n")).apply()
+    }
+}

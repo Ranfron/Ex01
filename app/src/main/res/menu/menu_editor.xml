@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <item
+        android:id="@+id/actSave"
+        android:icon="@drawable/ic_save"
+        android:title="@string/save"
+        app:showAsAction="always" />
+
+    <item
+        android:id="@+id/actWrap"
+        android:checkable="true"
+        android:checked="true"
+        android:title="@string/editor_wrap"
+        app:showAsAction="never" />
+
+    <item
+        android:id="@+id/actBigger"
+        android:title="@string/editor_text_bigger"
+        app:showAsAction="never" />
+
+    <item
+        android:id="@+id/actSmaller"
+        android:title="@string/editor_text_smaller"
+        app:showAsAction="never" />
+</menu>

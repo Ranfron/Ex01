@@ -1,0 +1,149 @@
+package com.example.explorerpro.ui
+
+import android.content.Context
+import android.content.res.ColorStateList
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
+import android.widget.ImageView
+import android.widget.TextView
+import androidx.core.content.ContextCompat
+import androidx.core.widget.ImageViewCompat
+import androidx.recyclerview.widget.DiffUtil
+import androidx.recyclerview.widget.ListAdapter
+import androidx.recyclerview.widget.RecyclerView
+import com.example.explorerpro.R
+import com.example.explorerpro.fs.Entry
+import com.example.explorerpro.fs.Formatters
+import kotlinx.coroutines.Job
+
+/**
+ * One adapter for the list view and the grid view (two row layouts with the same view ids).
+ * Selection is kept here and only repaints the checkmarks, so it never reloads a thumbnail.
+ */
+class FileAdapter(
+    private val onClick: (Entry) -> Unit,
+    private val onLong: (Entry) -> Unit
+) : ListAdapter<Entry, FileAdapter.Holder>(DIFF) {
+
+    var grid: Boolean = false
+    var thumbs: Boolean = true
+
+    /** Search results and category lists mix folders, so each row shows where the file is. */
+    var showPath: Boolean = false
+
+    private var selected: Set<String> = emptySet()
+
+    class Holder(view: View) : RecyclerView.ViewHolder(view) {
+        val icon: ImageView = view.findViewById(R.id.ivIcon)
+        val name: TextView = view.findViewById(R.id.tvName)
+        val info: TextView = view.findViewById(R.id.tvInfo)
+        val check: ImageView = view.findViewById(R.id.ivCheck)
+        val iconPadding: Int = icon.paddingLeft
+        var job: Job? = null
+        var boundPath: String = ""
+    }
+
+    fun setSelection(items: Set<String>) {
+        selected = items
+        notifyItemRangeChanged(0, itemCount, SELECTION)
+    }
+
+    override fun getItemViewType(position: Int): Int = if (grid) 1 else 0
+
+    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): Holder {
+        val layout = if (viewType == 1) R.layout.item_file_grid else R.layout.item_file
+        val holder = Holder(LayoutInflater.from(parent.context).inflate(layout, parent, false))
+        holder.itemView.setOnClickListener {
+            val index = holder.bindingAdapterPosition
+            if (index != RecyclerView.NO_POSITION) onClick(getItem(index))
+        }
+        holder.itemView.setOnLongClickListener {
+            val index = holder.bindingAdapterPosition
+            if (index != RecyclerView.NO_POSITION) onLong(getItem(index))
+            true
+        }
+        return holder
+    }
+
+    override fun onBindViewHolder(holder: Holder, position: Int) {
+        val e = getItem(position)
+        holder.job?.cancel()
+        holder.job = null
+        holder.boundPath = e.path
+        holder.name.text = e.name
+        holder.info.text = infoText(holder.itemView.context, e)
+        bindSelection(holder, e)
+        bindIcon(holder, e)
+    }
+
+    override fun onBindViewHolder(holder: Holder, position: Int, payloads: MutableList<Any>) {
+        if (payloads.isEmpty()) {
+            onBindViewHolder(holder, position)
+        } else {
+            bindSelection(holder, getItem(position))
+        }
+    }
+
+    override fun onViewRecycled(holder: Holder) {
+        holder.job?.cancel()
+        holder.job = null
+        super.onViewRecycled(holder)
+    }
+
+    private fun infoText(context: Context, e: Entry): String {
+        val first = if (e.dir) context.getString(R.string.folder_label) else Formatters.size(e.size)
+        return if (showPath) {
+            first + " • " + (e.file.parent ?: "")
+        } else {
+            first + " • " + Formatters.date(e.modified)
+        }
+    }
+
+    private fun bindSelection(holder: Holder, e: Entry) {
+        val on = e.path in selected
+        holder.itemView.isActivated = on
+        holder.check.showIf(on)
+    }
+
+    private fun bindIcon(holder: Holder, e: Entry) {
+        val context = holder.itemView.context
+        val icon = holder.icon
+        val pad = holder.iconPadding
+        icon.setPadding(pad, pad, pad, pad)
+        icon.scaleType = ImageView.ScaleType.CENTER_INSIDE
+        icon.setImageResource(Icons.icon(e.kind))
+        ImageViewCompat.setImageTintList(
+            icon, ColorStateList.valueOf(ContextCompat.getColor(context, Icons.color(e.kind)))
+        )
+        if (!thumbs || !Thumbs.supports(e.kind)) return
+
+        val px = (context.resources.displayMetrics.density * (if (grid) 72 else 48)).toInt()
+        val key = Thumbs.key(e, px)
+        val cached = Thumbs.cached(key)
+        if (cached != null) {
+            showThumb(holder, cached)
+        } else {
+            holder.job = Thumbs.load(context, e, px) { bitmap ->
+                if (holder.boundPath == e.path) showThumb(holder, bitmap)
+            }
+        }
+    }
+
+    private fun showThumb(holder: Holder, bitmap: android.graphics.Bitmap) {
+        holder.icon.setPadding(0, 0, 0, 0)
+        holder.icon.scaleType = ImageView.ScaleType.CENTER_CROP
+        ImageViewCompat.setImageTintList(holder.icon, null)
+        holder.icon.setImageBitmap(bitmap)
+    }
+
+    private companion object {
+        val SELECTION = Any()
+
+        val DIFF = object : DiffUtil.ItemCallback<Entry>() {
+            override fun areItemsTheSame(oldItem: Entry, newItem: Entry): Boolean = oldItem.path == newItem.path
+
+            override fun areContentsTheSame(oldItem: Entry, newItem: Entry): Boolean = oldItem == newItem
+        }
+    }
+}

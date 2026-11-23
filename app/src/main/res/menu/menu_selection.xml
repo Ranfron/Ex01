@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <item
+        android:id="@+id/actCopy"
+        android:icon="@drawable/ic_copy"
+        android:title="@string/copy"
+        app:showAsAction="always" />
+
+    <item
+        android:id="@+id/actCut"
+        android:icon="@drawable/ic_cut"
+        android:title="@string/cut"
+        app:showAsAction="always" />
+
+    <item
+        android:id="@+id/actDelete"
+        android:icon="@drawable/ic_delete"
+        android:title="@string/delete"
+        app:showAsAction="always" />
+
+    <item
+        android:id="@+id/actShare"
+        android:icon="@drawable/ic_share"
+        android:title="@string/share"
+        app:showAsAction="always" />
+
+    <item
+        android:id="@+id/actSelectAll"
+        android:title="@string/select_all"
+        app:showAsAction="never" />
+
+    <item
+        android:id="@+id/actInvert"
+        android:title="@string/invert_selection"
+        app:showAsAction="never" />
+
+    <item
+        android:id="@+id/actRename"
+        android:title="@string/rename"
+        app:showAsAction="never" />
+
+    <item
+        android:id="@+id/actCompress"
+        android:title="@string/compress"
+        app:showAsAction="never" />
+
+    <item
+        android:id="@+id/actExtract"
+        android:title="@string/extract"
+        app:showAsAction="never" />
+
+    <item
+        android:id="@+id/actOpenWith"
+        android:title="@string/open_with"
+        app:showAsAction="never" />
+
+    <item
+        android:id="@+id/actBookmarkSel"
+        android:title="@string/bookmark_add"
+        app:showAsAction="never" />
+
+    <item
+        android:id="@+id/actProps"
+        android:title="@string/properties"
+        app:showAsAction="never" />
+</menu>

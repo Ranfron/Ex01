@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <item
+        android:id="@+id/actSearch"
+        android:icon="@drawable/ic_search"
+        android:title="@string/search"
+        app:showAsAction="always" />
+
+    <item
+        android:id="@+id/actView"
+        android:icon="@drawable/ic_grid"
+        android:title="@string/view_grid"
+        app:showAsAction="always" />
+
+    <item
+        android:id="@+id/actSort"
+        android:icon="@drawable/ic_sort"
+        android:title="@string/sort"
+        app:showAsAction="always">
+        <menu>
+            <group android:checkableBehavior="single">
+                <item
+                    android:id="@+id/sortName"
+                    android:title="@string/sort_name" />
+                <item
+                    android:id="@+id/sortSize"
+                    android:title="@string/sort_size" />
+                <item
+                    android:id="@+id/sortDate"
+                    android:title="@string/sort_date" />
+                <item
+                    android:id="@+id/sortType"
+                    android:title="@string/sort_type" />
+            </group>
+            <item
+                android:id="@+id/sortDesc"
+                android:checkable="true"
+                android:title="@string/sort_desc" />
+        </menu>
+    </item>
+
+    <item
+        android:id="@+id/actHidden"
+        android:checkable="true"
+        android:title="@string/show_hidden"
+        app:showAsAction="never" />
+
+    <item
+        android:id="@+id/actBookmark"
+        android:title="@string/bookmark_add"
+        app:showAsAction="never" />
+
+    <item
+        android:id="@+id/actNewFolder"
+        android:title="@string/new_folder"
+        app:showAsAction="never" />
+
+    <item
+        android:id="@+id/actNewFile"
+        android:title="@string/new_file"
+        app:showAsAction="never" />
+
+    <item
+        android:id="@+id/actCloseTab"
+        android:title="@string/close_tab"
+        app:showAsAction="never" />
+
+    <item
+        android:id="@+id/actRefresh"
+        android:title="@string/refresh"
+        app:showAsAction="never" />
+
+    <item
+        android:id="@+id/actSettings"
+        android:title="@string/settings"
+        app:showAsAction="never" />
+</menu>

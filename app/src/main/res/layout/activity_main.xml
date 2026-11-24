@@ -442,6 +442,22 @@
                 android:text="@string/tool_downloads" />
 
             <TextView
+                android:id="@+id/navTrash"
+                style="@style/Widget.App.DrawerItem"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:drawableStart="@drawable/ic_delete"
+                android:text="@string/tool_trash" />
+
+            <TextView
+                android:id="@+id/navDupes"
+                style="@style/Widget.App.DrawerItem"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:drawableStart="@drawable/ic_copy"
+                android:text="@string/tool_dupes" />
+
+            <TextView
                 android:id="@+id/navRoot"
                 style="@style/Widget.App.DrawerItem"
                 android:layout_width="match_parent"

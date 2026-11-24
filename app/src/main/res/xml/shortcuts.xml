@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <shortcut
+        android:enabled="true"
+        android:icon="@mipmap/ic_launcher"
+        android:shortcutId="downloads"
+        android:shortcutShortLabel="@string/tool_downloads">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetClass="com.example.explorerpro.ui.MainActivity"
+            android:targetPackage="com.example.explorerpro">
+            <extra
+                android:name="open"
+                android:value="downloads" />
+        </intent>
+    </shortcut>
+
+    <shortcut
+        android:enabled="true"
+        android:icon="@mipmap/ic_launcher"
+        android:shortcutId="recent"
+        android:shortcutShortLabel="@string/cat_recent">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetClass="com.example.explorerpro.ui.MainActivity"
+            android:targetPackage="com.example.explorerpro">
+            <extra
+                android:name="open"
+                android:value="recent" />
+        </intent>
+    </shortcut>
+
+    <shortcut
+        android:enabled="true"
+        android:icon="@mipmap/ic_launcher"
+        android:shortcutId="images"
+        android:shortcutShortLabel="@string/cat_images">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetClass="com.example.explorerpro.ui.MainActivity"
+            android:targetPackage="com.example.explorerpro">
+            <extra
+                android:name="open"
+                android:value="images" />
+        </intent>
+    </shortcut>
+</shortcuts>

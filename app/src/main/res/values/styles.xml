@@ -67,4 +67,11 @@
         <item name="android:textColor">?attr/colorOnSurface</item>
     </style>
 
+    <!-- Toolbars drawn over a picture or a video: white icons and text. -->
+    <style name="ThemeOverlay.App.Viewer" parent="">
+        <item name="colorControlNormal">@android:color/white</item>
+        <item name="android:textColorPrimary">@android:color/white</item>
+        <item name="android:textColorSecondary">#B3FFFFFF</item>
+    </style>
+
 </resources>

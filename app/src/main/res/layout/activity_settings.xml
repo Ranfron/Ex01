@@ -159,8 +159,67 @@
                 android:minHeight="48dp"
                 android:text="@string/pref_grid"
                 android:textAppearance="?attr/textAppearanceBodyLarge" />
+            <com.google.android.material.materialswitch.MaterialSwitch
+                android:id="@+id/swViewers"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:minHeight="48dp"
+                android:text="@string/pref_viewers"
+                android:textAppearance="?attr/textAppearanceBodyLarge" />
+            <com.google.android.material.materialswitch.MaterialSwitch
+                android:id="@+id/swTrash"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:minHeight="48dp"
+                android:text="@string/pref_trash"
+                android:textAppearance="?attr/textAppearanceBodyLarge" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
+        <TextView
+            style="@style/Widget.App.SectionTitle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="4dp"
+            android:layout_marginTop="20dp"
+            android:layout_marginBottom="8dp"
+            android:text="@string/settings_conflict" />
+
+        <com.google.android.material.card.MaterialCardView
+            style="@style/Widget.App.Card"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content">
+
+            <RadioGroup
+                android:id="@+id/rgConflict"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="12dp">
+
+                <RadioButton
+                    android:id="@+id/rbKeepBoth"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:minHeight="48dp"
+                    android:text="@string/conflict_keep"
+                    android:textAppearance="?attr/textAppearanceBodyLarge" />
+                <RadioButton
+                    android:id="@+id/rbReplace"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:minHeight="48dp"
+                    android:text="@string/conflict_replace"
+                    android:textAppearance="?attr/textAppearanceBodyLarge" />
+                <RadioButton
+                    android:id="@+id/rbSkip"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:minHeight="48dp"
+                    android:text="@string/conflict_skip"
+                    android:textAppearance="?attr/textAppearanceBodyLarge" />
+            </RadioGroup>
+        </com.google.android.material.card.MaterialCardView>
+
         <TextView
             style="@style/Widget.App.SectionTitle"
             android:layout_width="match_parent"

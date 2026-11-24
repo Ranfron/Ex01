@@ -37,6 +37,13 @@ class SettingsActivity : AppCompatActivity() {
         binding.swThumbs.isChecked = Prefs.thumbs(this)
         binding.swConfirmDelete.isChecked = Prefs.confirmDelete(this)
         binding.swGrid.isChecked = Prefs.grid(this)
+        binding.swViewers.isChecked = Prefs.viewers(this)
+        binding.swTrash.isChecked = Prefs.useTrash(this)
+        when (Prefs.conflict(this)) {
+            1 -> binding.rbReplace.isChecked = true
+            2 -> binding.rbSkip.isChecked = true
+            else -> binding.rbKeepBoth.isChecked = true
+        }
         binding.tvVersion.text = getString(R.string.app_version, versionName())
 
         binding.rgLanguage.setOnCheckedChangeListener { _, checkedId ->
@@ -65,6 +72,16 @@ class SettingsActivity : AppCompatActivity() {
         binding.swThumbs.setOnCheckedChangeListener { _, checked -> Prefs.setThumbs(this, checked) }
         binding.swConfirmDelete.setOnCheckedChangeListener { _, checked -> Prefs.setConfirmDelete(this, checked) }
         binding.swGrid.setOnCheckedChangeListener { _, checked -> Prefs.setGrid(this, checked) }
+        binding.swViewers.setOnCheckedChangeListener { _, checked -> Prefs.setViewers(this, checked) }
+        binding.swTrash.setOnCheckedChangeListener { _, checked -> Prefs.setUseTrash(this, checked) }
+        binding.rgConflict.setOnCheckedChangeListener { _, checkedId ->
+            val value = when (checkedId) {
+                R.id.rbReplace -> 1
+                R.id.rbSkip -> 2
+                else -> 0
+            }
+            Prefs.setConflict(this, value)
+        }
         binding.btnAccess.setOnClickListener { AllFiles.openSettings(this) }
     }
 

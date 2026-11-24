@@ -69,6 +69,27 @@ object Prefs {
         sp(context).edit().putBoolean("confirm_delete", value).apply()
     }
 
+    /** Pictures, videos, audio and PDFs open in the built-in viewers. */
+    fun viewers(context: Context): Boolean = sp(context).getBoolean("viewers", true)
+
+    fun setViewers(context: Context, value: Boolean) {
+        sp(context).edit().putBoolean("viewers", value).apply()
+    }
+
+    /** Delete moves files to the trash first. */
+    fun useTrash(context: Context): Boolean = sp(context).getBoolean("use_trash", true)
+
+    fun setUseTrash(context: Context, value: Boolean) {
+        sp(context).edit().putBoolean("use_trash", value).apply()
+    }
+
+    /** What happens when a pasted file already exists: 0 = keep both, 1 = replace, 2 = skip. */
+    fun conflict(context: Context): Int = sp(context).getInt("conflict", 0)
+
+    fun setConflict(context: Context, value: Int) {
+        sp(context).edit().putInt("conflict", value).apply()
+    }
+
     fun bookmarks(context: Context): List<String> = readList(context, "bookmarks")
 
     fun setBookmarks(context: Context, list: List<String>) = writeList(context, "bookmarks", list)

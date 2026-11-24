@@ -92,12 +92,16 @@ class FileAdapter(
     }
 
     private fun infoText(context: Context, e: Entry): String {
-        val first = if (e.dir) context.getString(R.string.folder_label) else Formatters.size(e.size)
-        return if (showPath) {
-            first + " • " + (e.file.parent ?: "")
-        } else {
-            first + " • " + Formatters.date(e.modified)
+        val first = when {
+            e.dir && e.size <= 0L -> context.getString(R.string.folder_label)
+            else -> Formatters.size(e.size)
         }
+        val tail = when {
+            e.note != null -> e.note
+            showPath -> e.file.parent ?: ""
+            else -> Formatters.date(e.modified)
+        }
+        return (if (e.group > 0) "#${e.group} • " else "") + first + " • " + tail
     }
 
     private fun bindSelection(holder: Holder, e: Entry) {
@@ -116,7 +120,7 @@ class FileAdapter(
         ImageViewCompat.setImageTintList(
             icon, ColorStateList.valueOf(ContextCompat.getColor(context, Icons.color(e.kind)))
         )
-        if (!thumbs || !Thumbs.supports(e.kind)) return
+        if (!thumbs || e.virtual || !Thumbs.supports(e.kind)) return
 
         val px = (context.resources.displayMetrics.density * (if (grid) 72 else 48)).toInt()
         val key = Thumbs.key(e, px)

@@ -1,5 +1,8 @@
 package com.example.explorerpro.ui
 
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Context
 import android.content.Intent
 import android.os.Build
 import android.os.Bundle
@@ -25,19 +28,26 @@ import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.explorerpro.R
 import com.example.explorerpro.databinding.ActivityMainBinding
+import com.example.explorerpro.fs.Archives
 import com.example.explorerpro.fs.Category
+import com.example.explorerpro.fs.Entry
 import com.example.explorerpro.fs.FileKinds
 import com.example.explorerpro.fs.Formatters
 import com.example.explorerpro.fs.Kind
 import com.example.explorerpro.fs.Location
 import com.example.explorerpro.fs.SortBy
+import com.example.explorerpro.fs.TrashBin
 import com.example.explorerpro.fs.Volumes
 import com.example.explorerpro.fs.encode
 import com.example.explorerpro.fs.isUnder
 import com.example.explorerpro.util.AllFiles
+import com.example.explorerpro.util.Prefs
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.progressindicator.LinearProgressIndicator
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.io.File
 
 class MainActivity : AppCompatActivity() {
@@ -85,6 +95,24 @@ class MainActivity : AppCompatActivity() {
                 launch { vm.state.collect { render(it) } }
                 launch { vm.events.collect { showMessage(it) } }
             }
+        }
+        if (savedInstanceState == null) handleIntent(intent)
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        handleIntent(intent)
+    }
+
+    /** Long-press the app icon: Downloads, Recent files, Images. */
+    private fun handleIntent(intent: Intent?) {
+        if (intent == null) return
+        val key = intent.getStringExtra("open") ?: return
+        intent.removeExtra("open")
+        when (key) {
+            "downloads" -> vm.openLocation(Location.Dir(File(Volumes.primaryRoot(), "Download").path))
+            "recent" -> vm.openLocation(Location.Cat(Category.RECENT))
+            "images" -> vm.openLocation(Location.Cat(Category.IMAGES))
         }
     }
 
@@ -152,6 +180,14 @@ class MainActivity : AppCompatActivity() {
         binding.navLarge.setOnClickListener { openCategory(Category.LARGE) }
         binding.navDownloads.setOnClickListener { openFolder(File(Volumes.primaryRoot(), "Download").path) }
         binding.navRoot.setOnClickListener { openFolder("/") }
+        binding.navTrash.setOnClickListener {
+            binding.drawer.closeDrawer(GravityCompat.START)
+            vm.openLocation(Location.Trash)
+        }
+        binding.navDupes.setOnClickListener {
+            binding.drawer.closeDrawer(GravityCompat.START)
+            vm.openLocation(Location.Dupes(Volumes.primaryRoot().path))
+        }
         binding.navSettings.setOnClickListener {
             binding.drawer.closeDrawer(GravityCompat.START)
             startActivity(Intent(this, SettingsActivity::class.java))
@@ -219,6 +255,9 @@ class MainActivity : AppCompatActivity() {
                 when {
                     !s.query.isNullOrBlank() -> R.string.empty_search
                     s.location is Location.Cat -> R.string.empty_category
+                    s.location is Location.Trash -> R.string.empty_trash_list
+                    s.location is Location.Dupes -> R.string.empty_dupes
+                    s.location is Location.Arc -> R.string.empty_archive
                     else -> R.string.empty_folder
                 }
             )
@@ -265,14 +304,35 @@ class MainActivity : AppCompatActivity() {
             binding.toolbar.title = getString(R.string.selected_count, s.selected.size)
             val chosen = vm.selectedEntries()
             val one = if (chosen.size == 1) chosen[0] else null
-            menu.findItem(R.id.actRename).isVisible = one != null
-            menu.findItem(R.id.actExtract).isVisible =
-                one != null && one.kind == Kind.ARCHIVE && FileKinds.ext(one.name) == "zip"
-            menu.findItem(R.id.actOpenWith).isVisible = one != null && !one.dir
-            val bookmarkItem = menu.findItem(R.id.actBookmarkSel)
-            bookmarkItem.isVisible = one != null && one.dir
+            val loc = s.location
+            val inArc = loc is Location.Arc
+            val inTrash = loc is Location.Trash
+            val normal = !inArc && !inTrash // real files that can be shared and opened
+            val editable = loc is Location.Dir || loc is Location.Cat // copy, cut, rename, compress
+            fun vis(id: Int, visible: Boolean) {
+                menu.findItem(id).isVisible = visible
+            }
+            vis(R.id.actCopy, editable)
+            vis(R.id.actCut, editable)
+            vis(R.id.actDelete, !inArc)
+            vis(R.id.actShare, normal)
+            vis(R.id.actRestore, inTrash)
+            vis(R.id.actRename, editable && one != null)
+            vis(R.id.actCompress, editable)
+            vis(
+                R.id.actExtract,
+                inArc || (editable && one != null && one.kind == Kind.ARCHIVE && FileKinds.ext(one.name) == "zip")
+            )
+            vis(R.id.actOpenWith, normal && one != null && !one.dir)
+            vis(R.id.actBookmarkSel, normal && one != null && one.dir)
+            vis(R.id.actBulkRename, editable && chosen.size > 1)
+            vis(R.id.actCopyPath, normal)
+            vis(R.id.actNewTab, normal && one != null && one.dir)
+            vis(R.id.actBrowseArchive, editable && one != null && !one.dir && Archives.isZipLike(one.name))
+            vis(R.id.actProps, !inArc)
             if (one != null) {
-                bookmarkItem.setTitle(if (one.path in s.bookmarks) R.string.bookmark_remove else R.string.bookmark_add)
+                menu.findItem(R.id.actBookmarkSel)
+                    .setTitle(if (one.path in s.bookmarks) R.string.bookmark_remove else R.string.bookmark_add)
             }
         } else {
             val inFolder = s.location is Location.Dir
@@ -298,6 +358,12 @@ class MainActivity : AppCompatActivity() {
                 bookmarkItem.setTitle(if (here.path in s.bookmarks) R.string.bookmark_remove else R.string.bookmark_add)
             }
             menu.findItem(R.id.actCloseTab).isVisible = s.tabs.size > 1
+            menu.findItem(R.id.actFolderSizes).isVisible = inFolder
+            menu.findItem(R.id.actFindDupes).isVisible = inFolder
+            menu.findItem(R.id.actExtractAll).isVisible = s.location is Location.Arc
+            menu.findItem(R.id.actEmptyTrash).isVisible = s.location is Location.Trash
+            menu.findItem(R.id.actSelectDupes).isVisible = s.location is Location.Dupes
+            menu.findItem(R.id.actSearch).isVisible = s.location !is Location.Dupes
         }
     }
 
@@ -361,6 +427,21 @@ class MainActivity : AppCompatActivity() {
 
         when (val loc = s.location) {
             is Location.Cat -> addCrumb(catLabel(loc.category), null)
+            is Location.Trash -> addCrumb(getString(R.string.tool_trash), null)
+            is Location.Dupes -> {
+                addCrumb(getString(R.string.tool_dupes), null)
+                box.addView(layoutInflater.inflate(R.layout.item_crumb_sep, box, false))
+                addCrumb(File(loc.root).name.ifEmpty { "/" }, null)
+            }
+            is Location.Arc -> {
+                addCrumb(File(loc.archive).name, Location.Arc(loc.archive, ""))
+                var walked = ""
+                for (part in loc.inner.split('/').filter { it.isNotEmpty() }) {
+                    walked = if (walked.isEmpty()) part else "$walked/$part"
+                    box.addView(layoutInflater.inflate(R.layout.item_crumb_sep, box, false))
+                    addCrumb(part, Location.Arc(loc.archive, walked))
+                }
+            }
             is Location.Dir -> {
                 val volumes = Volumes.list(this)
                 val file = File(loc.path)
@@ -420,11 +501,36 @@ class MainActivity : AppCompatActivity() {
 
     // ───────────────────────────── actions ─────────────────────────────
 
-    private fun onEntryClick(e: com.example.explorerpro.fs.Entry) {
+    private fun onEntryClick(e: Entry) {
+        val state = vm.state.value
         when {
-            vm.state.value.selected.isNotEmpty() -> vm.toggle(e.path)
+            state.selected.isNotEmpty() -> vm.toggle(e.path)
+            e.virtual -> openArchiveRow(e)
             e.dir -> vm.openLocation(Location.Dir(e.path))
-            else -> FileOpener.open(this, e.file)
+            Archives.opensOnTap(e.name) -> vm.openLocation(Location.Arc(e.path, ""))
+            else -> FileOpener.open(this, e.file, state.entries.filter { !it.dir && !it.virtual }.map { it.file })
+        }
+    }
+
+    /** A folder inside an archive opens; a file is unpacked into the cache and then opened. */
+    private fun openArchiveRow(e: Entry) {
+        val loc = vm.state.value.location as? Location.Arc ?: return
+        val inner = Archives.innerOf(loc.archive, e.path)
+        if (e.dir) {
+            vm.openLocation(Location.Arc(loc.archive, inner))
+            return
+        }
+        lifecycleScope.launch {
+            try {
+                val file = withContext(Dispatchers.IO) {
+                    Archives.extractToCache(this@MainActivity, File(loc.archive), inner)
+                }
+                FileOpener.open(this@MainActivity, file)
+            } catch (ex: CancellationException) {
+                throw ex
+            } catch (ex: Exception) {
+                Toast.makeText(this@MainActivity, getString(R.string.error_fmt, ex.message ?: ""), Toast.LENGTH_LONG).show()
+            }
         }
     }
 
@@ -472,10 +578,25 @@ class MainActivity : AppCompatActivity() {
                 val base = if (chosen.size == 1) chosen[0].file.nameWithoutExtension else "archive"
                 Dialogs.input(this, R.string.zip_title, "$base.zip") { vm.zipSelected(it) }
             }
-            R.id.actExtract -> vm.unzipSelected()
+            R.id.actExtract -> if (s.location is Location.Arc) vm.extractFromArchive(false) else vm.unzipSelected()
             R.id.actOpenWith -> vm.selectedEntries().singleOrNull()?.let { FileOpener.view(this, it.file, true) }
             R.id.actBookmarkSel -> vm.selectedEntries().singleOrNull()?.let { vm.toggleBookmark(it.path) }
             R.id.actProps -> Dialogs.properties(this, vm.selectedEntries().map { it.file })
+            R.id.actRestore -> vm.restoreSelected()
+            R.id.actBulkRename -> {
+                val files = vm.selectedEntries().map { it.file }
+                Dialogs.bulkRename(this, files) { plans -> vm.bulkRename(plans) }
+            }
+            R.id.actCopyPath -> copyPaths()
+            R.id.actNewTab -> vm.selectedEntries().singleOrNull()?.let { if (it.dir) vm.openInNewTab(it.path) }
+            R.id.actBrowseArchive -> vm.selectedEntries().singleOrNull()?.let { vm.openLocation(Location.Arc(it.path, "")) }
+
+            // tools in the normal toolbar
+            R.id.actFolderSizes -> vm.computeFolderSizes()
+            R.id.actFindDupes -> (s.location as? Location.Dir)?.let { vm.openLocation(Location.Dupes(it.path)) }
+            R.id.actExtractAll -> vm.extractFromArchive(true)
+            R.id.actEmptyTrash -> confirmEmptyTrash()
+            R.id.actSelectDupes -> vm.selectDuplicates()
             else -> return false
         }
         return true
@@ -499,12 +620,32 @@ class MainActivity : AppCompatActivity() {
             vm.deleteSelected()
             return
         }
+        val toTrash = Prefs.useTrash(this) && s.location !is Location.Trash &&
+            vm.selectedEntries().none { TrashBin.isInTrash(it.file) }
         MaterialAlertDialogBuilder(this)
-            .setTitle(getString(R.string.delete_title, s.selected.size))
-            .setMessage(R.string.delete_message)
+            .setTitle(getString(if (toTrash) R.string.trash_title else R.string.delete_title, s.selected.size))
+            .setMessage(if (toTrash) R.string.trash_message else R.string.delete_message)
             .setPositiveButton(R.string.delete) { _, _ -> vm.deleteSelected() }
             .setNegativeButton(R.string.cancel, null)
             .show()
+    }
+
+    private fun confirmEmptyTrash() {
+        MaterialAlertDialogBuilder(this)
+            .setTitle(R.string.trash_empty_title)
+            .setMessage(R.string.trash_empty_message)
+            .setPositiveButton(R.string.trash_empty_action) { _, _ -> vm.emptyTrash() }
+            .setNegativeButton(R.string.cancel, null)
+            .show()
+    }
+
+    private fun copyPaths() {
+        val text = vm.selectedEntries().joinToString("\n") { it.path }
+        if (text.isEmpty()) return
+        val clipboard = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+        clipboard.setPrimaryClip(ClipData.newPlainText("path", text))
+        Toast.makeText(this, R.string.path_copied, Toast.LENGTH_SHORT).show()
+        vm.clearSelection()
     }
 
     private fun requestAccess() {
@@ -540,6 +681,9 @@ class MainActivity : AppCompatActivity() {
 
     private fun tabTitle(loc: Location): String = when (loc) {
         is Location.Cat -> catLabel(loc.category)
+        is Location.Trash -> getString(R.string.tool_trash)
+        is Location.Dupes -> getString(R.string.tool_dupes)
+        is Location.Arc -> if (loc.inner.isEmpty()) File(loc.archive).name else loc.inner.substringAfterLast('/')
         is Location.Dir -> {
             val volume = Volumes.list(this).firstOrNull { it.root.path == loc.path }
             volume?.label ?: File(loc.path).name.ifEmpty { "/" }

@@ -5,12 +5,16 @@ import android.os.SystemClock
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.explorerpro.R
+import com.example.explorerpro.fs.Archives
 import com.example.explorerpro.fs.Category
+import com.example.explorerpro.fs.Conflict
+import com.example.explorerpro.fs.Duplicates
 import com.example.explorerpro.fs.Entry
 import com.example.explorerpro.fs.FileOps
 import com.example.explorerpro.fs.Location
 import com.example.explorerpro.fs.MediaQuery
 import com.example.explorerpro.fs.SortBy
+import com.example.explorerpro.fs.TrashBin
 import com.example.explorerpro.fs.Volumes
 import com.example.explorerpro.fs.encode
 import com.example.explorerpro.fs.sortEntries
@@ -80,7 +84,13 @@ class MainViewModel(private val app: Application) : AndroidViewModel(app) {
     private fun initialState(): State {
         val home: Location = Location.Dir(Volumes.primaryRoot().path)
         val saved = Prefs.tabs(app).mapNotNull { Location.decode(it) }
-            .filter { it !is Location.Dir || File(it.path).isDirectory }
+            .filter {
+                when (it) {
+                    is Location.Dir -> File(it.path).isDirectory
+                    is Location.Arc -> File(it.archive).isFile
+                    else -> true
+                }
+            }
         val tabs = if (saved.isEmpty()) listOf(home) else saved
         return State(
             tabs = tabs,
@@ -102,7 +112,8 @@ class MainViewModel(private val app: Application) : AndroidViewModel(app) {
 
     private fun persistTabs() {
         val s = _state.value
-        Prefs.setTabs(app, s.tabs.map { it.encode() })
+        // a duplicate scan is never restarted by itself at the next launch: that tab comes back as the folder
+        Prefs.setTabs(app, s.tabs.map { (if (it is Location.Dupes) Location.Dir(it.root) else it).encode() })
         Prefs.setActiveTab(app, s.active)
     }
 
@@ -120,9 +131,20 @@ class MainViewModel(private val app: Application) : AndroidViewModel(app) {
         val loc = s.location
         _state.update { it.copy(loading = true) }
         loadJob = viewModelScope.launch {
-            val result = withContext(Dispatchers.IO) { loadEntries(loc, s) }
+            var reported = false
+            val result: List<Entry>? = try {
+                withContext(Dispatchers.IO) { loadEntries(loc, s) }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                reported = true
+                emit(R.string.error_fmt, e.message ?: e.javaClass.simpleName)
+                null
+            } finally {
+                if (loc is Location.Dupes) _state.update { it.copy(progress = null) }
+            }
             if (result == null) {
-                if (s.allFiles) emit(R.string.cannot_open)
+                if (s.allFiles && !reported) emit(R.string.cannot_open)
                 _state.update { cur ->
                     if (cur.location != loc) cur else cur.copy(entries = emptyList(), loaded = true, loading = false)
                 }
@@ -145,7 +167,7 @@ class MainViewModel(private val app: Application) : AndroidViewModel(app) {
         }
     }
 
-    private fun loadEntries(loc: Location, s: State): List<Entry>? = when (loc) {
+    private fun CoroutineScope.loadEntries(loc: Location, s: State): List<Entry>? = when (loc) {
         is Location.Dir -> {
             val files = File(loc.path).listFiles()
             if (files == null) {
@@ -168,6 +190,23 @@ class MainViewModel(private val app: Application) : AndroidViewModel(app) {
                 else -> sortEntries(list, s.sortBy, s.desc)
             }
         }
+
+        is Location.Arc -> sortEntries(Archives.list(File(loc.archive), loc.inner), s.sortBy, s.desc)
+
+        is Location.Trash -> TrashBin.list(Volumes.list(app)).sortedByDescending { it.modified }
+
+        is Location.Dupes -> scanDuplicates(loc, s)
+    }
+
+    /** Groups of identical files below the folder; a group stays together in the list. */
+    private fun CoroutineScope.scanDuplicates(loc: Location.Dupes, s: State): List<Entry> {
+        val ticker = Tick(this, R.string.scanning, 0L)
+        ticker.label("")
+        val out = ArrayList<Entry>()
+        Duplicates.find(File(loc.root), s.hidden, ticker).forEachIndexed { index, files ->
+            for (f in files) out.add(Entry.of(f).copy(group = index + 1, note = f.parent))
+        }
+        return out
     }
 
     // ───────────────────────────── navigation and tabs ─────────────────────────────
@@ -186,8 +225,22 @@ class MainViewModel(private val app: Application) : AndroidViewModel(app) {
     /** One step up. Returns false when there is nowhere to go (the screen then closes). */
     fun goUp(): Boolean {
         return when (val loc = _state.value.location) {
-            is Location.Cat -> {
+            is Location.Cat, is Location.Trash -> {
                 openLocation(Location.Dir(Volumes.primaryRoot().path))
+                true
+            }
+
+            is Location.Dupes -> {
+                openLocation(Location.Dir(loc.root))
+                true
+            }
+
+            is Location.Arc -> {
+                if (loc.inner.isEmpty()) {
+                    openLocation(Location.Dir(File(loc.archive).parent ?: Volumes.primaryRoot().path))
+                } else {
+                    openLocation(Location.Arc(loc.archive, loc.inner.substringBeforeLast('/', "")))
+                }
                 true
             }
 
@@ -404,6 +457,19 @@ class MainViewModel(private val app: Application) : AndroidViewModel(app) {
                     if (e.name.contains(q, ignoreCase = true)) out.add(e)
                 }
             }
+
+            is Location.Arc -> out.addAll(Archives.search(File(loc.archive), q, 1000))
+
+            is Location.Trash -> {
+                for (e in TrashBin.list(Volumes.list(app))) {
+                    ensureActive()
+                    if (e.name.contains(q, ignoreCase = true)) out.add(e)
+                }
+            }
+
+            is Location.Dupes -> {
+                // the duplicate list is not searchable (the menu hides the search button)
+            }
         }
         return sortEntries(out, s.sortBy, s.desc)
     }
@@ -439,7 +505,13 @@ class MainViewModel(private val app: Application) : AndroidViewModel(app) {
         }
     }
 
-    private fun launchOp(labelRes: Int, announce: Boolean, total: () -> Long, work: (FileOps.Ticker) -> Unit) {
+    private fun launchOp(
+        labelRes: Int,
+        announce: Boolean,
+        total: () -> Long,
+        refresh: Boolean = true,
+        work: (FileOps.Ticker) -> Unit
+    ) {
         if (opJob?.isActive == true) {
             emit(R.string.busy)
             return
@@ -455,13 +527,32 @@ class MainViewModel(private val app: Application) : AndroidViewModel(app) {
                 emit(R.string.error_fmt, e.message ?: e.javaClass.simpleName)
             } finally {
                 _state.update { it.copy(progress = null) }
-                reload()
+                if (refresh) afterOperation()
             }
+        }
+    }
+
+    /** The duplicate list is only pruned (a new scan would take long); everything else is read again. */
+    private fun afterOperation() {
+        if (_state.value.location is Location.Dupes) {
+            _state.update { cur -> cur.copy(entries = cur.entries.filter { it.file.exists() }, selected = emptySet()) }
+        } else {
+            reload()
         }
     }
 
     fun cancelOp() {
         opJob?.cancel()
+        if (_state.value.location is Location.Dupes && loadJob?.isActive == true) {
+            loadJob?.cancel() // a duplicate scan that is still running
+            _state.update { it.copy(loading = false, loaded = true, progress = null) }
+        }
+    }
+
+    private fun conflictPolicy(): Conflict = when (Prefs.conflict(app)) {
+        1 -> Conflict.REPLACE
+        2 -> Conflict.SKIP
+        else -> Conflict.KEEP_BOTH
     }
 
     fun paste() {
@@ -471,6 +562,7 @@ class MainViewModel(private val app: Application) : AndroidViewModel(app) {
         val move = s.cut
         if (files.isEmpty()) return
         if (move) _state.update { it.copy(clipboard = emptyList()) }
+        val policy = conflictPolicy()
         launchOp(
             labelRes = if (move) R.string.moving else R.string.copying,
             announce = true,
@@ -478,19 +570,33 @@ class MainViewModel(private val app: Application) : AndroidViewModel(app) {
         ) { ticker ->
             for (f in files) {
                 ticker.label(f.name)
-                if (move) FileOps.move(f, dir, ticker) else FileOps.copy(f, dir, ticker)
+                if (move) FileOps.move(f, dir, ticker, policy) else FileOps.copy(f, dir, ticker, policy)
             }
         }
     }
 
+    /** Moves the chosen rows to the trash (when it is on) or deletes them for good. */
     fun deleteSelected() {
         val files = selectedEntries().map { it.file }
         if (files.isEmpty()) return
+        val inTrash = _state.value.location is Location.Trash || files.any { TrashBin.isInTrash(it) }
         _state.update { it.copy(selected = emptySet()) }
-        launchOp(R.string.deleting, false, { 0L }) { ticker ->
-            for (f in files) {
-                ticker.label(f.name)
-                if (!FileOps.delete(f, ticker)) throw java.io.IOException("Could not delete ${f.name}")
+        if (Prefs.useTrash(app) && !inTrash) {
+            val volumes = Volumes.list(app)
+            launchOp(R.string.trashing, false, { 0L }) { ticker ->
+                for (f in files) {
+                    ticker.label(f.name)
+                    ticker.tick(0)
+                    if (!TrashBin.moveToTrash(volumes, f)) throw java.io.IOException("Could not move to trash: ${f.name}")
+                }
+            }
+        } else {
+            launchOp(R.string.deleting, false, { 0L }) { ticker ->
+                for (f in files) {
+                    ticker.label(f.name)
+                    val ok = if (inTrash) TrashBin.deleteForever(f, ticker) else FileOps.delete(f, ticker)
+                    if (!ok) throw java.io.IOException("Could not delete ${f.name}")
+                }
             }
         }
     }
@@ -560,7 +666,115 @@ class MainViewModel(private val app: Application) : AndroidViewModel(app) {
         launchOp(R.string.extracting, true, { 0L }) { ticker -> FileOps.unzip(zip, dst, ticker) }
     }
 
+    // ───────────────────────────── trash, archives, tools ─────────────────────────────
+
+    fun restoreSelected() {
+        val files = selectedEntries().map { it.file }
+        if (files.isEmpty()) return
+        _state.update { it.copy(selected = emptySet()) }
+        launchOp(R.string.restoring, false, { 0L }) { ticker ->
+            var failed = 0
+            for (f in files) {
+                ticker.label(f.name)
+                ticker.tick(0)
+                if (!TrashBin.restore(f)) failed++
+            }
+            if (failed > 0) throw java.io.IOException("Could not restore $failed item(s)")
+        }
+    }
+
+    fun emptyTrash() {
+        val volumes = Volumes.list(app)
+        launchOp(R.string.deleting, false, { 0L }) { ticker -> TrashBin.empty(volumes, ticker) }
+    }
+
+    /** Unpacks the chosen rows (or everything) of the open archive into a new folder next to it. */
+    fun extractFromArchive(all: Boolean) {
+        val loc = _state.value.location as? Location.Arc ?: return
+        val archive = File(loc.archive)
+        val folder = archive.parentFile ?: return
+        val inners: List<String> =
+            if (all) emptyList() else selectedEntries().map { Archives.innerOf(loc.archive, it.path) }
+        if (!all && inners.isEmpty()) return
+        val dst = FileOps.uniqueTarget(folder, archive.nameWithoutExtension)
+        _state.update { it.copy(selected = emptySet()) }
+        launchOp(R.string.extracting, true, { 0L }, false) { ticker ->
+            Archives.extract(archive, inners, loc.inner, dst, ticker)
+        }
+    }
+
+    fun openInNewTab(path: String) {
+        _state.update { s ->
+            s.copy(
+                tabs = s.tabs + Location.Dir(path),
+                active = s.tabs.size,
+                selected = emptySet(),
+                query = null,
+                entries = emptyList(),
+                loaded = false
+            )
+        }
+        persistTabs()
+        loadPlain()
+    }
+
+    /** Measures every sub-folder of the open folder and shows the size in its row. */
+    fun computeFolderSizes() {
+        val s = _state.value
+        if (s.location !is Location.Dir) return
+        val dirs = s.entries.filter { it.dir && !it.virtual }.map { it.file }
+        if (dirs.isEmpty()) return
+        launchOp(R.string.calculating_sizes, false, { 0L }, false) { ticker ->
+            for (d in dirs) {
+                ticker.label(d.name)
+                val size = FileOps.size(d, ticker)
+                _state.update { cur ->
+                    val updated = cur.entries.map { if (it.path == d.path) it.copy(size = size) else it }
+                    cur.copy(entries = if (cur.sortBy == SortBy.SIZE) sortEntries(updated, cur.sortBy, cur.desc) else updated)
+                }
+            }
+        }
+    }
+
+    /** Selects every duplicate except the first (oldest) file of each group. */
+    fun selectDuplicates() {
+        val seen = HashSet<Int>()
+        val pick = LinkedHashSet<String>()
+        for (e in _state.value.entries) {
+            if (e.group > 0 && !seen.add(e.group)) pick.add(e.path)
+        }
+        _state.update { it.copy(selected = pick) }
+    }
+
+    /** [plans] pairs each file with its new name. Names that are taken or invalid are skipped. */
+    fun bulkRename(plans: List<Pair<File, String>>) {
+        if (plans.isEmpty()) return
+        _state.update { it.copy(selected = emptySet()) }
+        viewModelScope.launch {
+            val result = withContext(Dispatchers.IO) {
+                var done = 0
+                var skipped = 0
+                for ((file, newName) in plans) {
+                    val target = File(file.parentFile, newName)
+                    val invalid = newName.isEmpty() || newName.contains('/') || newName == file.name
+                    if (invalid || target.exists() || !file.renameTo(target)) skipped++ else done++
+                }
+                Pair(done, skipped)
+            }
+            emit(R.string.bulk_done, result.first, result.second)
+            reload()
+        }
+    }
+
     init {
         loadPlain()
+        viewModelScope.launch(Dispatchers.IO) {
+            Archives.clearPreviews(app)
+            try {
+                TrashBin.purgeOld(Volumes.list(app))
+            } catch (_: Exception) {
+                // no storage access yet
+            }
+        }
     }
 }

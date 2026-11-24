@@ -14,6 +14,9 @@ import java.util.zip.ZipOutputStream
 fun File.isUnder(root: File): Boolean =
     root.path == "/" || path == root.path || path.startsWith(root.path + "/")
 
+/** What to do when the target already exists. */
+enum class Conflict { KEEP_BOTH, REPLACE, SKIP }
+
 /**
  * All blocking file work lives here, so call it from a background thread only.
  * A [Ticker] reports progress and is also where a cancelled operation stops (it throws).
@@ -53,7 +56,7 @@ object FileOps {
         return target
     }
 
-    private fun pump(input: InputStream, output: OutputStream, t: Ticker) {
+    fun pump(input: InputStream, output: OutputStream, t: Ticker) {
         val buf = ByteArray(64 * 1024)
         while (true) {
             val n = input.read(buf)
@@ -75,7 +78,7 @@ object FileOps {
         }
     }
 
-    fun copy(src: File, dstDir: File, t: Ticker) {
+    fun copy(src: File, dstDir: File, t: Ticker, policy: Conflict = Conflict.KEEP_BOTH) {
         if (isSymlink(src)) return // skipped on purpose: avoids symlink loops
         t.tick(0)
         val srcPath = src.canonicalPath
@@ -83,21 +86,52 @@ object FileOps {
         if (src.isDirectory && (dstPath == srcPath || dstPath.startsWith(srcPath + File.separator))) {
             throw IOException("Cannot copy a folder into itself")
         }
-        val dst = uniqueTarget(dstDir, src.name)
+        var dst = File(dstDir, src.name)
+        if (dst.exists()) {
+            val sameFile = dst.canonicalPath == srcPath // copying a file into its own folder
+            if (sameFile || policy == Conflict.KEEP_BOTH) {
+                dst = uniqueTarget(dstDir, src.name)
+            } else if (policy == Conflict.SKIP) {
+                return
+            } else {
+                if (src.isDirectory && dst.isDirectory) { // two folders with one name are merged
+                    src.listFiles()?.forEach { copy(it, dst, t, policy) }
+                    return
+                }
+                if (!delete(dst, t)) throw IOException("Cannot replace ${dst.name}")
+            }
+        }
         if (src.isDirectory) {
             if (!dst.mkdirs()) throw IOException("Cannot create ${dst.name}")
-            src.listFiles()?.forEach { copy(it, dst, t) }
+            src.listFiles()?.forEach { copy(it, dst, t, policy) }
         } else {
             copyFile(src, dst, t)
         }
     }
 
-    fun move(src: File, dstDir: File, t: Ticker) {
+    fun move(src: File, dstDir: File, t: Ticker, policy: Conflict = Conflict.KEEP_BOTH) {
         t.tick(0)
         if (src.parentFile?.canonicalPath == dstDir.canonicalPath) return // already there
+        if (src.isDirectory) {
+            val s = src.canonicalPath
+            val d = dstDir.canonicalPath
+            if (d == s || d.startsWith(s + File.separator)) throw IOException("Cannot move a folder into itself")
+        }
+        val existing = File(dstDir, src.name)
+        if (existing.exists()) {
+            if (policy == Conflict.SKIP) return
+            if (policy == Conflict.REPLACE) {
+                if (src.isDirectory && existing.isDirectory) { // merge: move the content, then drop the empty folder
+                    src.listFiles()?.forEach { move(it, existing, t, policy) }
+                    delete(src, t)
+                    return
+                }
+                if (!delete(existing, t)) throw IOException("Cannot replace ${existing.name}")
+            }
+        }
         val dst = uniqueTarget(dstDir, src.name)
         if (src.renameTo(dst)) return // fast path: same volume
-        copy(src, dstDir, t) // slow path: another volume
+        copy(src, dstDir, t, Conflict.KEEP_BOTH) // slow path: another volume
         if (!delete(src, t)) throw IOException("Copied, but could not remove ${src.name}")
     }
 
@@ -164,6 +198,34 @@ object FileOps {
         } else {
             f.length()
         }
+
+    /** Same as [size], but it reports to [t] so it can be cancelled. */
+    fun size(f: File, t: Ticker): Long {
+        if (!f.isDirectory) return f.length()
+        var total = 0L
+        for (x in f.walkTopDown().onEnter { !isSymlink(it) }) {
+            t.tick(0)
+            if (x.isFile) total += x.length()
+        }
+        return total
+    }
+
+    /** Number of files, number of folders and total bytes below [f]. */
+    fun stats(f: File): Triple<Int, Int, Long> {
+        var files = 0
+        var folders = 0
+        var bytes = 0L
+        for (x in f.walkTopDown().onEnter { !isSymlink(it) }) {
+            if (x == f) continue
+            if (x.isDirectory) {
+                folders++
+            } else {
+                files++
+                bytes += x.length()
+            }
+        }
+        return Triple(files, folders, bytes)
+    }
 
     fun hash(f: File, algorithm: String, t: Ticker = NoTicker): String {
         val md = MessageDigest.getInstance(algorithm)

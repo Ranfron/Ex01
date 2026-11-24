@@ -9,6 +9,8 @@ import android.widget.Toast
 import androidx.core.content.FileProvider
 import com.example.explorerpro.R
 import com.example.explorerpro.fs.FileKinds
+import com.example.explorerpro.fs.Kind
+import com.example.explorerpro.util.Prefs
 import java.io.File
 
 /** Opening and sharing files through other apps (always with a content:// Uri from our FileProvider). */
@@ -17,11 +19,22 @@ object FileOpener {
     private fun uriFor(activity: Activity, file: File): Uri =
         FileProvider.getUriForFile(activity, "${activity.packageName}.fileprovider", file)
 
-    /** Text opens in the built-in editor, APKs go to the installer, everything else to a matching app. */
-    fun open(activity: Activity, file: File) {
+    /**
+     * Pictures, videos, songs and PDFs open in the built-in viewers (when that is on in Settings),
+     * text in the editor, APKs in the installer, everything else in a matching app.
+     * [siblings] are the other files of the list, so a viewer can go to the next or previous one.
+     */
+    fun open(activity: Activity, file: File, siblings: List<File> = emptyList()) {
         val ext = FileKinds.ext(file.name)
+        val kind = FileKinds.of(file.name, false)
+        val builtin = Prefs.viewers(activity)
         when {
             ext == "apk" -> install(activity, file)
+            builtin && kind == Kind.IMAGE ->
+                ImageViewerActivity.start(activity, file, siblings.filter { FileKinds.of(it.name, false) == Kind.IMAGE })
+            builtin && (kind == Kind.VIDEO || kind == Kind.AUDIO) ->
+                MediaPlayerActivity.start(activity, file, siblings.filter { FileKinds.of(it.name, false) == kind })
+            builtin && kind == Kind.PDF -> PdfViewerActivity.start(activity, file)
             ext in FileKinds.textExt && file.length() <= EditorActivity.MAX_BYTES -> EditorActivity.start(activity, file)
             else -> view(activity, file, false)
         }

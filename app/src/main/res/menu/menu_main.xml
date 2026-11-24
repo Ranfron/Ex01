@@ -48,6 +48,31 @@
         app:showAsAction="never" />
 
     <item
+        android:id="@+id/actFolderSizes"
+        android:title="@string/folder_sizes"
+        app:showAsAction="never" />
+
+    <item
+        android:id="@+id/actFindDupes"
+        android:title="@string/find_dupes"
+        app:showAsAction="never" />
+
+    <item
+        android:id="@+id/actExtractAll"
+        android:title="@string/extract_all"
+        app:showAsAction="never" />
+
+    <item
+        android:id="@+id/actEmptyTrash"
+        android:title="@string/trash_empty_action"
+        app:showAsAction="never" />
+
+    <item
+        android:id="@+id/actSelectDupes"
+        android:title="@string/select_dupes"
+        app:showAsAction="never" />
+
+    <item
         android:id="@+id/actBookmark"
         android:title="@string/bookmark_add"
         app:showAsAction="never" />

@@ -458,6 +458,14 @@
                 android:text="@string/tool_dupes" />
 
             <TextView
+                android:id="@+id/navServer"
+                style="@style/Widget.App.DrawerItem"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:drawableStart="@drawable/ic_wifi"
+                android:text="@string/tool_server" />
+
+            <TextView
                 android:id="@+id/navRoot"
                 style="@style/Widget.App.DrawerItem"
                 android:layout_width="match_parent"

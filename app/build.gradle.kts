@@ -12,8 +12,8 @@ android {
         applicationId = "com.example.explorerpro"
         minSdk = 26
         targetSdk = 36
-        versionCode = 2
-        versionName = "1.1.0"
+        versionCode = 3
+        versionName = "1.2.0"
         vectorDrawables {
             useSupportLibrary = true
         }
@@ -96,4 +96,6 @@ dependencies {
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.2")
     // repeatOnLifecycle / lifecycleScope (the screens collect the view model state)
     implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.8.7")
+    // QR code of the Wi-Fi server address (pure Java, same version as the WifiP2P sample)
+    implementation("com.google.zxing:core:3.5.4")
 }

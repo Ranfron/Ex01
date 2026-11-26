@@ -48,6 +48,11 @@
         app:showAsAction="never" />
 
     <item
+        android:id="@+id/actShareWifi"
+        android:title="@string/share_wifi"
+        app:showAsAction="never" />
+
+    <item
         android:id="@+id/actFolderSizes"
         android:title="@string/folder_sizes"
         app:showAsAction="never" />

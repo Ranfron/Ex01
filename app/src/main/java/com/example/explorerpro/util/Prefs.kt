@@ -90,6 +90,13 @@ object Prefs {
         sp(context).edit().putInt("conflict", value).apply()
     }
 
+    /** The Wi-Fi server lets the browser upload files. */
+    fun serverUpload(context: Context): Boolean = sp(context).getBoolean("server_upload", true)
+
+    fun setServerUpload(context: Context, value: Boolean) {
+        sp(context).edit().putBoolean("server_upload", value).apply()
+    }
+
     fun bookmarks(context: Context): List<String> = readList(context, "bookmarks")
 
     fun setBookmarks(context: Context, list: List<String>) = writeList(context, "bookmarks", list)

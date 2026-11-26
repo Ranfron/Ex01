@@ -179,6 +179,10 @@ class MainActivity : AppCompatActivity() {
         binding.navApks.setOnClickListener { openCategory(Category.APKS) }
         binding.navLarge.setOnClickListener { openCategory(Category.LARGE) }
         binding.navDownloads.setOnClickListener { openFolder(File(Volumes.primaryRoot(), "Download").path) }
+        binding.navServer.setOnClickListener {
+            binding.drawer.closeDrawer(GravityCompat.START)
+            ServerActivity.start(this, Volumes.primaryRoot().path)
+        }
         binding.navRoot.setOnClickListener { openFolder("/") }
         binding.navTrash.setOnClickListener {
             binding.drawer.closeDrawer(GravityCompat.START)
@@ -359,6 +363,7 @@ class MainActivity : AppCompatActivity() {
             }
             menu.findItem(R.id.actCloseTab).isVisible = s.tabs.size > 1
             menu.findItem(R.id.actFolderSizes).isVisible = inFolder
+            menu.findItem(R.id.actShareWifi).isVisible = inFolder
             menu.findItem(R.id.actFindDupes).isVisible = inFolder
             menu.findItem(R.id.actExtractAll).isVisible = s.location is Location.Arc
             menu.findItem(R.id.actEmptyTrash).isVisible = s.location is Location.Trash
@@ -593,6 +598,7 @@ class MainActivity : AppCompatActivity() {
 
             // tools in the normal toolbar
             R.id.actFolderSizes -> vm.computeFolderSizes()
+            R.id.actShareWifi -> (s.location as? Location.Dir)?.let { ServerActivity.start(this, it.path) }
             R.id.actFindDupes -> (s.location as? Location.Dir)?.let { vm.openLocation(Location.Dupes(it.path)) }
             R.id.actExtractAll -> vm.extractFromArchive(true)
             R.id.actEmptyTrash -> confirmEmptyTrash()

@@ -38,6 +38,14 @@ First start: tap **Allow** on the banner and switch on **All files access** for 
 - Rename in bulk with a pattern ({name}, {n}, {n:3}, {date}) and find / replace, with a live preview
 - If a file already exists: keep both, replace (folders are merged) or skip, chosen in Settings
 
+**Wi-Fi file server** (Drawer -> Wi-Fi server, or the folder menu -> "Share this folder over Wi-Fi")
+- Open the shown address in a browser on any phone or computer on the same Wi-Fi (or hotspot): browse, download files,
+  download a whole folder as ZIP (packed while it is sent), upload files from the browser
+- Protected by a random PIN (password; the user name can be anything), 5 wrong tries block an address for a minute,
+  nothing outside the shared folder is reachable, uploads can be switched off
+- Runs as a foreground service with a notification and a Stop button, so it keeps working with the screen off;
+  QR code of the address on the screen
+
 **Tools**
 - Duplicate finder (same size, then MD5) with "select duplicates, keep the oldest" and folder size calculation
 - English, Hindi and Hinglish (Settings -> Language), light / dark / system theme
@@ -75,7 +83,7 @@ and keeps updates compatible. For a real release create your own key with `keyto
 
 - All files access is allowed for sideloaded apps. Google Play only allows it for file-manager apps after a review.
 - Android 11+ still blocks other apps' `Android/data` and `Android/obb` folders for every app without special tools.
-- Not included yet: root access, FTP / SFTP / SMB / cloud storage, a Wi-Fi file server, browsing inside RAR / 7z archives, background music playback.
+- Not included yet: root access, an FTP server, SFTP / SMB / cloud storage, browsing inside RAR / 7z archives, background music playback.
 
 ## Credits
 

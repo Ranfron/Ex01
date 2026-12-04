@@ -9,6 +9,44 @@
         app:showAsAction="always" />
 
     <item
+        android:id="@+id/actUndo"
+        android:enabled="false"
+        android:icon="@drawable/ic_undo"
+        android:title="@string/editor_undo"
+        app:showAsAction="ifRoom" />
+
+    <item
+        android:id="@+id/actRedo"
+        android:enabled="false"
+        android:icon="@drawable/ic_redo"
+        android:title="@string/editor_redo"
+        app:showAsAction="ifRoom" />
+
+    <item
+        android:id="@+id/actFind"
+        android:icon="@drawable/ic_search"
+        android:title="@string/find_replace"
+        app:showAsAction="always" />
+
+    <item
+        android:id="@+id/actGoto"
+        android:title="@string/editor_goto"
+        app:showAsAction="never" />
+
+    <item
+        android:id="@+id/actLineNumbers"
+        android:checkable="true"
+        android:title="@string/editor_line_numbers"
+        app:showAsAction="never" />
+
+    <item
+        android:id="@+id/actHighlight"
+        android:checkable="true"
+        android:checked="true"
+        android:title="@string/editor_highlight"
+        app:showAsAction="never" />
+
+    <item
         android:id="@+id/actWrap"
         android:checkable="true"
         android:checked="true"

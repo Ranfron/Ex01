@@ -1,6 +1,7 @@
 package com.example.explorerpro.ui
 
 import android.os.Bundle
+import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.app.AppCompatDelegate
@@ -8,6 +9,7 @@ import androidx.core.os.LocaleListCompat
 import com.example.explorerpro.R
 import com.example.explorerpro.databinding.ActivitySettingsBinding
 import com.example.explorerpro.util.AllFiles
+import com.example.explorerpro.util.AppLock
 import com.example.explorerpro.util.Prefs
 
 class SettingsActivity : AppCompatActivity() {
@@ -39,6 +41,7 @@ class SettingsActivity : AppCompatActivity() {
         binding.swGrid.isChecked = Prefs.grid(this)
         binding.swViewers.isChecked = Prefs.viewers(this)
         binding.swTrash.isChecked = Prefs.useTrash(this)
+        binding.swAppLock.isChecked = Prefs.appLock(this)
         when (Prefs.conflict(this)) {
             1 -> binding.rbReplace.isChecked = true
             2 -> binding.rbSkip.isChecked = true
@@ -74,6 +77,15 @@ class SettingsActivity : AppCompatActivity() {
         binding.swGrid.setOnCheckedChangeListener { _, checked -> Prefs.setGrid(this, checked) }
         binding.swViewers.setOnCheckedChangeListener { _, checked -> Prefs.setViewers(this, checked) }
         binding.swTrash.setOnCheckedChangeListener { _, checked -> Prefs.setUseTrash(this, checked) }
+        binding.swAppLock.setOnCheckedChangeListener { button, checked ->
+            if (checked && !AppLock.deviceHasLock(this)) {
+                button.isChecked = false // this runs the listener again with "false", which saves it
+                Toast.makeText(this, R.string.lock_no_screenlock, Toast.LENGTH_LONG).show()
+            } else {
+                Prefs.setAppLock(this, checked)
+                if (checked) AppLock.markUnlocked() // the person who just switched it on is already in
+            }
+        }
         binding.rgConflict.setOnCheckedChangeListener { _, checkedId ->
             val value = when (checkedId) {
                 R.id.rbReplace -> 1

@@ -69,6 +69,20 @@ object Prefs {
         sp(context).edit().putBoolean("confirm_delete", value).apply()
     }
 
+    /** The editor shows line numbers. */
+    fun editorLineNumbers(context: Context): Boolean = sp(context).getBoolean("editor_line_numbers", false)
+
+    fun setEditorLineNumbers(context: Context, value: Boolean) {
+        sp(context).edit().putBoolean("editor_line_numbers", value).apply()
+    }
+
+    /** The editor colours source code. */
+    fun editorHighlight(context: Context): Boolean = sp(context).getBoolean("editor_highlight", true)
+
+    fun setEditorHighlight(context: Context, value: Boolean) {
+        sp(context).edit().putBoolean("editor_highlight", value).apply()
+    }
+
     /** Pictures, videos, audio and PDFs open in the built-in viewers. */
     fun viewers(context: Context): Boolean = sp(context).getBoolean("viewers", true)
 
@@ -90,11 +104,25 @@ object Prefs {
         sp(context).edit().putInt("conflict", value).apply()
     }
 
+    /** Ask for the phone's screen lock when the app opens. */
+    fun appLock(context: Context): Boolean = sp(context).getBoolean("app_lock", false)
+
+    fun setAppLock(context: Context, value: Boolean) {
+        sp(context).edit().putBoolean("app_lock", value).apply()
+    }
+
     /** The Wi-Fi server lets the browser upload files. */
     fun serverUpload(context: Context): Boolean = sp(context).getBoolean("server_upload", true)
 
     fun setServerUpload(context: Context, value: Boolean) {
         sp(context).edit().putBoolean("server_upload", value).apply()
+    }
+
+    /** Also start an FTP server next to the web server. */
+    fun serverFtp(context: Context): Boolean = sp(context).getBoolean("server_ftp", false)
+
+    fun setServerFtp(context: Context, value: Boolean) {
+        sp(context).edit().putBoolean("server_ftp", value).apply()
     }
 
     fun bookmarks(context: Context): List<String> = readList(context, "bookmarks")

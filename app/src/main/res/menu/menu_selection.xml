@@ -87,6 +87,16 @@
         app:showAsAction="never" />
 
     <item
+        android:id="@+id/actEncrypt"
+        android:title="@string/encrypt"
+        app:showAsAction="never" />
+
+    <item
+        android:id="@+id/actDecrypt"
+        android:title="@string/decrypt"
+        app:showAsAction="never" />
+
+    <item
         android:id="@+id/actProps"
         android:title="@string/properties"
         app:showAsAction="never" />

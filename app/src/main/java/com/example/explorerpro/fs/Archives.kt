@@ -15,8 +15,24 @@ object Archives {
 
     fun isZipLike(name: String): Boolean = FileKinds.ext(name) in zipLike
 
+    /** Everything "Browse as archive" can open: ZIP-like files, .tar, .tar.gz, .tgz and .gz. */
+    fun canBrowse(name: String): Boolean = isZipLike(name) || Tar.handles(name)
+
     /** Archives that open as a folder when tapped (the others open in their own app first). */
-    fun opensOnTap(name: String): Boolean = FileKinds.ext(name).let { it == "zip" || it == "jar" }
+    fun opensOnTap(name: String): Boolean = FileKinds.ext(name).let { it == "zip" || it == "jar" } || Tar.handles(name)
+
+    /** Archives that the toolbar's Extract button unpacks. */
+    fun canExtract(name: String): Boolean = FileKinds.ext(name) == "zip" || Tar.handles(name)
+
+    /** "photos.tar.gz" -> "photos": the name of the folder an archive is unpacked into. */
+    fun baseName(name: String): String {
+        val lower = name.lowercase()
+        for (suffix in listOf(".tar.gz", ".tgz", ".tar", ".gz")) {
+            if (lower.endsWith(suffix) && name.length > suffix.length) return name.substring(0, name.length - suffix.length)
+        }
+        val dot = name.lastIndexOf('.')
+        return if (dot > 0) name.substring(0, dot) else name
+    }
 
     fun virtualFile(archive: File, inner: String): File = File(archive.path + "!/" + inner)
 
@@ -25,33 +41,45 @@ object Archives {
 
     private fun time(t: Long): Long = if (t < 0) 0L else t
 
+    /** What every archive format gives us for each entry. A folder name ends with "/". */
+    private class Item(val name: String, val dir: Boolean, val size: Long, val time: Long)
+
+    private fun items(archive: File): List<Item> {
+        if (Tar.handles(archive.name)) return Tar.index(archive).map { Item(it.name, it.dir, it.size, it.time) }
+        val out = ArrayList<Item>()
+        ZipFile(archive).use { zip ->
+            val all = zip.entries()
+            while (all.hasMoreElements()) {
+                val e = all.nextElement()
+                out.add(Item(e.name, e.isDirectory, e.size, e.time))
+            }
+        }
+        return out
+    }
+
     /** The files and folders directly inside [inner]. */
     fun list(archive: File, inner: String): List<Entry> {
         val prefix = if (inner.isEmpty()) "" else "$inner/"
         val dirs = LinkedHashMap<String, Long>()
         val files = ArrayList<Entry>()
-        ZipFile(archive).use { zip ->
-            val all = zip.entries()
-            while (all.hasMoreElements()) {
-                val e = all.nextElement()
-                val name = e.name
-                if (!name.startsWith(prefix) || name.length == prefix.length) continue
-                val rest = name.substring(prefix.length)
-                val slash = rest.indexOf('/')
-                if (slash > 0) {
-                    if (!dirs.containsKey(rest.substring(0, slash))) dirs[rest.substring(0, slash)] = time(e.time)
-                } else if (slash < 0) {
-                    files.add(
-                        Entry(
-                            file = virtualFile(archive, prefix + rest),
-                            dir = false,
-                            size = maxOf(e.size, 0L),
-                            modified = time(e.time),
-                            kind = FileKinds.of(rest, false),
-                            virtual = true
-                        )
+        for (e in items(archive)) {
+            val name = e.name
+            if (!name.startsWith(prefix) || name.length == prefix.length) continue
+            val rest = name.substring(prefix.length)
+            val slash = rest.indexOf('/')
+            if (slash > 0) {
+                if (!dirs.containsKey(rest.substring(0, slash))) dirs[rest.substring(0, slash)] = time(e.time)
+            } else if (slash < 0) {
+                files.add(
+                    Entry(
+                        file = virtualFile(archive, prefix + rest),
+                        dir = false,
+                        size = maxOf(e.size, 0L),
+                        modified = time(e.time),
+                        kind = FileKinds.of(rest, false),
+                        virtual = true
                     )
-                }
+                )
             }
         }
         val out = ArrayList<Entry>(dirs.size + files.size)
@@ -72,26 +100,27 @@ object Archives {
     }
 
     /** Every entry whose name contains [query], anywhere in the archive. */
-    fun search(archive: File, query: String, limit: Int): List<Entry> {
+    fun search(archive: File, query: String, limit: Int): List<Entry> =
+        search(archive, { it.contains(query, ignoreCase = true) }, limit)
+
+    /** Every entry whose name passes [match] (see NameMatch), anywhere in the archive. */
+    fun search(archive: File, match: (String) -> Boolean, limit: Int): List<Entry> {
         val out = ArrayList<Entry>()
-        ZipFile(archive).use { zip ->
-            val all = zip.entries()
-            while (all.hasMoreElements() && out.size < limit) {
-                val e = all.nextElement()
-                val path = e.name.trimEnd('/')
-                val leaf = path.substringAfterLast('/')
-                if (leaf.isNotEmpty() && leaf.contains(query, ignoreCase = true)) {
-                    out.add(
-                        Entry(
-                            file = virtualFile(archive, path),
-                            dir = e.isDirectory,
-                            size = maxOf(e.size, 0L),
-                            modified = time(e.time),
-                            kind = FileKinds.of(leaf, e.isDirectory),
-                            virtual = true
-                        )
+        for (e in items(archive)) {
+            if (out.size >= limit) break
+            val path = e.name.trimEnd('/')
+            val leaf = path.substringAfterLast('/')
+            if (leaf.isNotEmpty() && match(leaf)) {
+                out.add(
+                    Entry(
+                        file = virtualFile(archive, path),
+                        dir = e.dir,
+                        size = maxOf(e.size, 0L),
+                        modified = time(e.time),
+                        kind = FileKinds.of(leaf, e.dir),
+                        virtual = true
                     )
-                }
+                )
             }
         }
         return out
@@ -102,17 +131,26 @@ object Archives {
      * [baseInner], the folder that was open when the user picked them.
      */
     fun extract(archive: File, inners: List<String>, baseInner: String, dstDir: File, t: FileOps.Ticker) {
+        val basePrefix = if (baseInner.isEmpty()) "" else "$baseInner/"
+        val wanted = { name: String ->
+            inners.isEmpty() || inners.any { name == it || name == "$it/" || name.startsWith("$it/") }
+        }
+        val relative = { name: String -> if (name.startsWith(basePrefix)) name.substring(basePrefix.length) else name }
+
+        if (Tar.handles(archive.name)) {
+            Tar.extract(archive, wanted, relative, dstDir, t)
+            return
+        }
+
         if (!dstDir.mkdirs() && !dstDir.isDirectory) throw IOException("Cannot create ${dstDir.name}")
         val root = dstDir.canonicalPath
-        val basePrefix = if (baseInner.isEmpty()) "" else "$baseInner/"
         ZipFile(archive).use { zip ->
             val all = zip.entries()
             while (all.hasMoreElements()) {
                 val e = all.nextElement()
                 val name = e.name
-                val wanted = inners.isEmpty() || inners.any { name == it || name == "$it/" || name.startsWith("$it/") }
-                if (!wanted) continue
-                val rel = if (name.startsWith(basePrefix)) name.substring(basePrefix.length) else name
+                if (!wanted(name)) continue
+                val rel = relative(name)
                 if (rel.isEmpty()) continue
                 t.label(rel)
                 val target = File(dstDir, rel)
@@ -139,6 +177,10 @@ object Archives {
         val folder = File(File(context.cacheDir, "preview"), System.nanoTime().toString())
         if (!folder.mkdirs()) throw IOException("Cannot create the preview folder")
         val out = File(folder, inner.substringAfterLast('/'))
+        if (Tar.handles(archive.name)) {
+            Tar.readTo(archive, inner, out)
+            return out
+        }
         ZipFile(archive).use { zip ->
             val e = zip.getEntry(inner) ?: throw IOException("Not found: $inner")
             zip.getInputStream(e).use { input ->

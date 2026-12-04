@@ -50,4 +50,10 @@
     <color name="kind_doc">#FF8AB4F8</color>
     <color name="kind_text">#FFBDC1C6</color>
     <color name="kind_other">#FFC4C7C5</color>
+    <!-- Source code colours in the editor -->
+    <color name="syntax_keyword">#FFCE93D8</color>
+    <color name="syntax_string">#FFA5D6A7</color>
+    <color name="syntax_comment">#FF9E9E9E</color>
+    <color name="syntax_number">#FF90CAF9</color>
+    <color name="syntax_tag">#FFEF9A9A</color>
 </resources>

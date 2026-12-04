@@ -8,7 +8,20 @@
     <string name="access_off">Not allowed. Explorer Pro cannot see most of your files.</string>
     <string name="access_on">Allowed. Explorer Pro can browse all your files.</string>
     <string name="allow_install">Allow Explorer Pro to install apps, then tap the APK again.</string>
+    <string name="app_backup">Back up APK</string>
+    <string name="app_info">App info</string>
+    <string name="app_open">Open</string>
+    <string name="app_share">Share APK</string>
+    <string name="app_uninstall">Uninstall</string>
     <string name="app_version">Version %1$s</string>
+    <string name="apps_backing_up">Backing up…</string>
+    <string name="apps_backup_done">Saved to %1$s</string>
+    <string name="apps_count">%1$d apps</string>
+    <string name="apps_filter_hint">Search apps</string>
+    <string name="apps_show_system">Show system apps</string>
+    <string name="apps_sort_installed">Install date</string>
+    <string name="apps_sort_updated">Update date</string>
+    <string name="apps_title">Apps</string>
     <string name="bookmark_add">Add to bookmarks</string>
     <string name="bookmark_added">Added to bookmarks</string>
     <string name="bookmark_remove">Remove from bookmarks</string>
@@ -56,6 +69,7 @@
     <string name="deleting">Deleting…</string>
     <string name="discard">Discard</string>
     <string name="done">Done</string>
+    <string name="editor_replace_hint">Replace with</string>
     <string name="editor_text_bigger">Larger text</string>
     <string name="editor_text_smaller">Smaller text</string>
     <string name="editor_wrap">Word wrap</string>
@@ -69,7 +83,12 @@
     <string name="extract">Extract</string>
     <string name="extract_all">Extract all</string>
     <string name="extracting">Extracting…</string>
+    <string name="find_count">%1$d matches</string>
     <string name="find_dupes">Find duplicate files here</string>
+    <string name="find_hint">Find</string>
+    <string name="find_next">Next</string>
+    <string name="find_none">Not found</string>
+    <string name="find_replace">Find and replace</string>
     <string name="folder_label">Folder</string>
     <string name="folder_sizes">Calculate folder sizes</string>
     <string name="invert_selection">Invert selection</string>
@@ -131,6 +150,9 @@
     <string name="rename">Rename</string>
     <string name="rename_failed">Could not rename</string>
     <string name="rename_title">Rename</string>
+    <string name="replace_all">Replace all</string>
+    <string name="replace_one">Replace</string>
+    <string name="replaced_count">%1$d replaced</string>
     <string name="restore">Restore</string>
     <string name="restoring">Restoring…</string>
     <string name="save">Save</string>
@@ -146,6 +168,8 @@
     <string name="server_channel_desc">Shows that the file server is running</string>
     <string name="server_channel_name">Wi-Fi server</string>
     <string name="server_failed">Could not start the server: %1$s</string>
+    <string name="server_ftp">Also start an FTP server (for PC programs like FileZilla)</string>
+    <string name="server_ftp_info">FTP address: %1$s\nUser name: anything. Password: the PIN above.</string>
     <string name="server_how">Open this address in a browser on a phone or computer connected to the same Wi-Fi. User name: anything. Password: the PIN above.</string>
     <string name="server_no_network">No Wi-Fi or hotspot found. Connect to Wi-Fi first.</string>
     <string name="server_notification_stop">Stop</string>
@@ -183,6 +207,7 @@
     <string name="theme_dark">Dark</string>
     <string name="theme_light">Light</string>
     <string name="theme_system">System default</string>
+    <string name="tool_apps">Apps and backup</string>
     <string name="tool_downloads">Downloads</string>
     <string name="tool_dupes">Duplicate files</string>
     <string name="tool_root">System root (/)</string>
@@ -203,5 +228,77 @@
     <string name="viewer_position">%1$d / %2$d</string>
     <string name="volume_internal">Internal storage</string>
     <string name="volume_sd">SD card %1$d</string>
-    <string name="zip_title">ZIP file name</string>
+    <string name="zip_title">Archive name (.zip, .tar.gz or .tar)</string>
+
+    <!-- v1.4: search filters, junk cleaner, storage analyzer, app lock -->
+    <string name="junk_empty_folder">Empty folder</string>
+    <string name="junk_empty_file">Empty file</string>
+    <string name="junk_temp_file">Temporary file</string>
+    <string name="junk_thumbnails">Thumbnail cache</string>
+    <string name="junk_installer">Installer file (APK)</string>
+    <string name="empty_junk">No junk found. Your storage is clean.</string>
+    <string name="find_junk">Find junk files here</string>
+    <string name="select_junk">Select all</string>
+    <string name="tool_junk">Junk cleaner</string>
+    <string name="tool_storage">Storage analyzer</string>
+    <string name="filter_title">Search filters</string>
+    <string name="filter_help">Wildcards work too: *.jpg or IMG_20??*. Start with re: for a regular expression.</string>
+    <string name="filter_type">Type</string>
+    <string name="filter_size">Size</string>
+    <string name="filter_date">Modified</string>
+    <string name="filter_apply">Apply</string>
+    <string name="filter_reset">Reset</string>
+    <string name="filter_any_type">Any type</string>
+    <string name="filter_folders">Folders</string>
+    <string name="filter_any_size">Any size</string>
+    <string name="filter_at_least">At least %1$s</string>
+    <string name="filter_any_date">Any time</string>
+    <string name="filter_today">Today</string>
+    <string name="filter_week">Last 7 days</string>
+    <string name="filter_month">Last 30 days</string>
+    <string name="filter_year">Last year</string>
+    <string name="storage_title">Storage analyzer</string>
+    <string name="storage_rescan">Scan again</string>
+    <string name="storage_used_of">%1$s used of %2$s</string>
+    <string name="storage_scanning">Scanning… %1$d files, %2$s</string>
+    <string name="storage_scanned">%1$d files scanned (%2$s)</string>
+    <string name="storage_files_count">%1$d files</string>
+    <string name="storage_other_files">Other files</string>
+    <string name="storage_system">System and app data</string>
+    <string name="storage_system_hint">No file manager can read this</string>
+    <string name="storage_of_used">of the used space</string>
+    <string name="storage_biggest_folders">Biggest folders</string>
+    <string name="storage_biggest_files">Biggest files</string>
+    <string name="storage_no_access">Allow “All files access” first (Settings), otherwise most files cannot be counted.</string>
+    <string name="pref_app_lock">Lock the app with the phone screen lock</string>
+    <string name="lock_prompt">Unlock Explorer Pro</string>
+    <string name="lock_no_screenlock">First set a PIN, pattern, password or fingerprint in the phone settings.</string>
+
+    <!-- v1.5: encryption -->
+    <string name="encrypt">Encrypt…</string>
+    <string name="decrypt">Decrypt…</string>
+    <string name="encrypting">Encrypting…</string>
+    <string name="decrypting">Decrypting…</string>
+    <string name="vault_encrypt_title">Encrypt with a password</string>
+    <string name="vault_decrypt_title">Decrypt %1$s</string>
+    <string name="vault_password">Password</string>
+    <string name="vault_confirm">Repeat the password</string>
+    <string name="vault_delete_original">Delete the original after encrypting</string>
+    <string name="vault_note">AES-256. If you forget the password, nobody can get the files back, not even us. A folder is packed first (.tar.epro).</string>
+    <string name="vault_too_short">Use at least 6 characters</string>
+    <string name="vault_mismatch">The passwords do not match</string>
+    <string name="vault_wrong_password">Wrong password, or this is not an Explorer Pro file</string>
+    <string name="vault_damaged">The file is damaged or was changed</string>
+    <string name="vault_start_encrypt">Encrypt</string>
+    <string name="vault_start_decrypt">Decrypt</string>
+
+    <!-- v1.5: editor -->
+    <string name="editor_undo">Undo</string>
+    <string name="editor_redo">Redo</string>
+    <string name="editor_goto">Go to line…</string>
+    <string name="goto_title">Go to line number</string>
+    <string name="editor_line_numbers">Line numbers</string>
+    <string name="editor_highlight">Syntax colours</string>
+    <string name="editor_status">Ln %1$d, Col %2$d • %3$d lines • %4$d characters</string>
+    <string name="editor_status_sel">%1$d selected</string>
 </resources>

@@ -3,7 +3,20 @@
     <string name="access_off">Ijazat nahi hai. Explorer Pro aapki zyaadatar files nahi dekh sakta.</string>
     <string name="access_on">Ijazat mil gayi hai. Explorer Pro aapki saari files dekh sakta hai.</string>
     <string name="allow_install">Explorer Pro ko apps install karne ki ijazat dein, phir APK par dobara tap karein.</string>
+    <string name="app_backup">APK ka backup lein</string>
+    <string name="app_info">App ki jaankari</string>
+    <string name="app_open">Kholein</string>
+    <string name="app_share">APK share karein</string>
+    <string name="app_uninstall">Uninstall karein</string>
     <string name="app_version">Version %1$s</string>
+    <string name="apps_backing_up">Backup ho raha hai…</string>
+    <string name="apps_backup_done">%1$s mein save ho gaya</string>
+    <string name="apps_count">%1$d apps</string>
+    <string name="apps_filter_hint">App khojein</string>
+    <string name="apps_show_system">System apps dikhayein</string>
+    <string name="apps_sort_installed">Install ki tareekh</string>
+    <string name="apps_sort_updated">Update ki tareekh</string>
+    <string name="apps_title">Apps</string>
     <string name="bookmark_add">Bookmark mein jodein</string>
     <string name="bookmark_added">Bookmark mein jod diya</string>
     <string name="bookmark_remove">Bookmark se hatayein</string>
@@ -51,6 +64,7 @@
     <string name="deleting">Delete ho raha hai…</string>
     <string name="discard">Chhodein</string>
     <string name="done">Ho gaya</string>
+    <string name="editor_replace_hint">Isse badlein</string>
     <string name="editor_text_bigger">Bada text</string>
     <string name="editor_text_smaller">Chhota text</string>
     <string name="editor_wrap">Word wrap</string>
@@ -64,7 +78,12 @@
     <string name="extract">Extract karein</string>
     <string name="extract_all">Sab extract karein</string>
     <string name="extracting">Extract ho raha hai…</string>
+    <string name="find_count">%1$d matches</string>
     <string name="find_dupes">Yahan duplicate files khojein</string>
+    <string name="find_hint">Khojein</string>
+    <string name="find_next">Agla</string>
+    <string name="find_none">Nahi mila</string>
+    <string name="find_replace">Dhoondhein aur badlein</string>
     <string name="folder_label">Folder</string>
     <string name="folder_sizes">Folder ka size nikalein</string>
     <string name="invert_selection">Selection ulta karein</string>
@@ -126,6 +145,9 @@
     <string name="rename">Naam badlein</string>
     <string name="rename_failed">Naam nahi badla ja saka</string>
     <string name="rename_title">Naam badlein</string>
+    <string name="replace_all">Sab badlein</string>
+    <string name="replace_one">Badlein</string>
+    <string name="replaced_count">%1$d badle gaye</string>
     <string name="restore">Wapas laayein</string>
     <string name="restoring">Wapas rakha ja raha hai…</string>
     <string name="save">Save karein</string>
@@ -141,6 +163,8 @@
     <string name="server_channel_desc">Dikhata hai ki file server chal raha hai</string>
     <string name="server_channel_name">Wi-Fi server</string>
     <string name="server_failed">Server shuru nahi ho saka: %1$s</string>
+    <string name="server_ftp">FTP server bhi chalu karein (FileZilla jaise PC programs ke liye)</string>
+    <string name="server_ftp_info">FTP address: %1$s\nUser name: kuch bhi. Password: upar ka PIN.</string>
     <string name="server_how">Is address ko usi Wi-Fi se jude phone ya computer ke browser mein kholein. User name: kuch bhi. Password: upar diya gaya PIN.</string>
     <string name="server_no_network">Wi-Fi ya hotspot nahi mila. Pehle Wi-Fi se judein.</string>
     <string name="server_notification_stop">Band karein</string>
@@ -178,6 +202,7 @@
     <string name="theme_dark">Dark</string>
     <string name="theme_light">Light</string>
     <string name="theme_system">System ke hisaab se</string>
+    <string name="tool_apps">Apps aur backup</string>
     <string name="tool_downloads">Downloads</string>
     <string name="tool_dupes">Duplicate files</string>
     <string name="tool_root">System root (/)</string>
@@ -198,5 +223,77 @@
     <string name="viewer_position">%1$d / %2$d</string>
     <string name="volume_internal">Internal storage</string>
     <string name="volume_sd">SD card %1$d</string>
-    <string name="zip_title">ZIP file ka naam</string>
+    <string name="zip_title">Archive ka naam (.zip, .tar.gz ya .tar)</string>
+
+    <!-- v1.4: search filters, junk cleaner, storage analyzer, app lock -->
+    <string name="junk_empty_folder">Khali folder</string>
+    <string name="junk_empty_file">Khali file</string>
+    <string name="junk_temp_file">Temporary file</string>
+    <string name="junk_thumbnails">Thumbnail cache</string>
+    <string name="junk_installer">Installer file (APK)</string>
+    <string name="empty_junk">Koi kachra nahi mila. Aapka storage saaf hai.</string>
+    <string name="find_junk">Yahan junk files khojein</string>
+    <string name="select_junk">Sab chunein</string>
+    <string name="tool_junk">Junk cleaner</string>
+    <string name="tool_storage">Storage analyzer</string>
+    <string name="filter_title">Search filters</string>
+    <string name="filter_help">Wildcard bhi chalte hain: *.jpg ya IMG_20??*. Regular expression ke liye re: se shuru karein.</string>
+    <string name="filter_type">Type</string>
+    <string name="filter_size">Size</string>
+    <string name="filter_date">Kab badla</string>
+    <string name="filter_apply">Lagu karein</string>
+    <string name="filter_reset">Reset</string>
+    <string name="filter_any_type">Koi bhi type</string>
+    <string name="filter_folders">Folders</string>
+    <string name="filter_any_size">Koi bhi size</string>
+    <string name="filter_at_least">Kam se kam %1$s</string>
+    <string name="filter_any_date">Kabhi bhi</string>
+    <string name="filter_today">Aaj</string>
+    <string name="filter_week">Pichhle 7 din</string>
+    <string name="filter_month">Pichhle 30 din</string>
+    <string name="filter_year">Pichhla saal</string>
+    <string name="storage_title">Storage analyzer</string>
+    <string name="storage_rescan">Dobara scan karein</string>
+    <string name="storage_used_of">%2$s me se %1$s use hua</string>
+    <string name="storage_scanning">Scan ho raha hai… %1$d files, %2$s</string>
+    <string name="storage_scanned">%1$d files scan hui (%2$s)</string>
+    <string name="storage_files_count">%1$d files</string>
+    <string name="storage_other_files">Baaki files</string>
+    <string name="storage_system">System aur app data</string>
+    <string name="storage_system_hint">Koi file manager ise nahi padh sakta</string>
+    <string name="storage_of_used">use hui jagah ka</string>
+    <string name="storage_biggest_folders">Sabse bade folders</string>
+    <string name="storage_biggest_files">Sabse badi files</string>
+    <string name="storage_no_access">Pehle “All files access” dein (Settings), warna zyadatar files gini nahi ja sakengi.</string>
+    <string name="pref_app_lock">Phone ke screen lock se app lock karein</string>
+    <string name="lock_prompt">Explorer Pro unlock karein</string>
+    <string name="lock_no_screenlock">Pehle phone ki settings me PIN, pattern, password ya fingerprint set karein.</string>
+
+    <!-- v1.5: encryption -->
+    <string name="encrypt">Encrypt karein…</string>
+    <string name="decrypt">Decrypt karein…</string>
+    <string name="encrypting">Encrypt ho raha hai…</string>
+    <string name="decrypting">Decrypt ho raha hai…</string>
+    <string name="vault_encrypt_title">Password se encrypt karein</string>
+    <string name="vault_decrypt_title">%1$s decrypt karein</string>
+    <string name="vault_password">Password</string>
+    <string name="vault_confirm">Password dobara likhein</string>
+    <string name="vault_delete_original">Encrypt ke baad original file mita dein</string>
+    <string name="vault_note">AES-256. Password bhool gaye toh files koi wapas nahi la sakta, hum bhi nahi. Folder pehle pack hota hai (.tar.epro).</string>
+    <string name="vault_too_short">Kam se kam 6 akshar rakhein</string>
+    <string name="vault_mismatch">Dono password same nahi hain</string>
+    <string name="vault_wrong_password">Password galat hai, ya yeh Explorer Pro ki file nahi hai</string>
+    <string name="vault_damaged">File kharab hai ya badal di gayi hai</string>
+    <string name="vault_start_encrypt">Encrypt karein</string>
+    <string name="vault_start_decrypt">Decrypt karein</string>
+
+    <!-- v1.5: editor -->
+    <string name="editor_undo">Undo</string>
+    <string name="editor_redo">Redo</string>
+    <string name="editor_goto">Line par jayein…</string>
+    <string name="goto_title">Line number par jayein</string>
+    <string name="editor_line_numbers">Line numbers</string>
+    <string name="editor_highlight">Code ke rang</string>
+    <string name="editor_status">Line %1$d, Col %2$d • %3$d lines • %4$d akshar</string>
+    <string name="editor_status_sel">%1$d chune gaye</string>
 </resources>

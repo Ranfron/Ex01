@@ -11,9 +11,15 @@ import com.example.explorerpro.fs.Conflict
 import com.example.explorerpro.fs.Duplicates
 import com.example.explorerpro.fs.Entry
 import com.example.explorerpro.fs.FileOps
+import com.example.explorerpro.fs.JunkFinder
+import com.example.explorerpro.fs.JunkKind
 import com.example.explorerpro.fs.Location
 import com.example.explorerpro.fs.MediaQuery
+import com.example.explorerpro.fs.NameMatch
+import com.example.explorerpro.fs.SearchFilter
 import com.example.explorerpro.fs.SortBy
+import com.example.explorerpro.fs.Vault
+import com.example.explorerpro.fs.Tar
 import com.example.explorerpro.fs.TrashBin
 import com.example.explorerpro.fs.Volumes
 import com.example.explorerpro.fs.encode
@@ -56,6 +62,8 @@ class MainViewModel(private val app: Application) : AndroidViewModel(app) {
         val loading: Boolean = false,
         val selected: Set<String> = emptySet(),
         val query: String? = null,
+        /** Type / size / date conditions of the open search (see [SearchFilter]). */
+        val filter: SearchFilter = SearchFilter.NONE,
         val clipboard: List<File> = emptyList(),
         val cut: Boolean = false,
         val progress: Progress? = null,
@@ -112,16 +120,25 @@ class MainViewModel(private val app: Application) : AndroidViewModel(app) {
 
     private fun persistTabs() {
         val s = _state.value
-        // a duplicate scan is never restarted by itself at the next launch: that tab comes back as the folder
-        Prefs.setTabs(app, s.tabs.map { (if (it is Location.Dupes) Location.Dir(it.root) else it).encode() })
+        // a duplicate or junk scan is never restarted by itself at the next launch: that tab comes back as the folder
+        Prefs.setTabs(app, s.tabs.map { loc ->
+            val saved: Location = when (loc) {
+                is Location.Dupes -> Location.Dir(loc.root)
+                is Location.Junk -> Location.Dir(loc.root)
+                else -> loc
+            }
+            saved.encode()
+        })
         Prefs.setActiveTab(app, s.active)
     }
 
     // ───────────────────────────── loading ─────────────────────────────
 
     fun reload() {
-        val q = _state.value.query
-        if (!q.isNullOrBlank()) search(q) else loadPlain()
+        val s = _state.value
+        val q = s.query
+        // a filter alone (empty search box) is a search too
+        if (q != null && (q.isNotBlank() || s.filter.active)) search(q) else loadPlain()
     }
 
     private fun loadPlain() {
@@ -141,7 +158,7 @@ class MainViewModel(private val app: Application) : AndroidViewModel(app) {
                 emit(R.string.error_fmt, e.message ?: e.javaClass.simpleName)
                 null
             } finally {
-                if (loc is Location.Dupes) _state.update { it.copy(progress = null) }
+                if (loc is Location.Dupes || loc is Location.Junk) _state.update { it.copy(progress = null) }
             }
             if (result == null) {
                 if (s.allFiles && !reported) emit(R.string.cannot_open)
@@ -196,6 +213,8 @@ class MainViewModel(private val app: Application) : AndroidViewModel(app) {
         is Location.Trash -> TrashBin.list(Volumes.list(app)).sortedByDescending { it.modified }
 
         is Location.Dupes -> scanDuplicates(loc, s)
+
+        is Location.Junk -> scanJunk(loc, s)
     }
 
     /** Groups of identical files below the folder; a group stays together in the list. */
@@ -207,6 +226,29 @@ class MainViewModel(private val app: Application) : AndroidViewModel(app) {
             for (f in files) out.add(Entry.of(f).copy(group = index + 1, note = f.parent))
         }
         return out
+    }
+
+    /** Junk below the folder, the biggest first. Each row says why it is listed and where it lives. */
+    private fun CoroutineScope.scanJunk(loc: Location.Junk, s: State): List<Entry> {
+        val ticker = Tick(this, R.string.scanning, 0L)
+        ticker.label("")
+        val out = ArrayList<Entry>()
+        for (item in JunkFinder.find(File(loc.root), s.hidden, ticker)) {
+            ensureActive()
+            val base = Entry.of(item.file)
+            val size = if (item.kind == JunkKind.THUMBNAILS) FileOps.size(item.file) else base.size
+            val note = app.getString(junkReason(item.kind)) + " • " + (item.file.parent ?: "")
+            out.add(base.copy(size = size, note = note))
+        }
+        return out.sortedByDescending { it.size }
+    }
+
+    private fun junkReason(kind: JunkKind): Int = when (kind) {
+        JunkKind.EMPTY_FOLDER -> R.string.junk_empty_folder
+        JunkKind.EMPTY_FILE -> R.string.junk_empty_file
+        JunkKind.TEMP_FILE -> R.string.junk_temp_file
+        JunkKind.THUMBNAILS -> R.string.junk_thumbnails
+        JunkKind.INSTALLER -> R.string.junk_installer
     }
 
     // ───────────────────────────── navigation and tabs ─────────────────────────────
@@ -231,6 +273,11 @@ class MainViewModel(private val app: Application) : AndroidViewModel(app) {
             }
 
             is Location.Dupes -> {
+                openLocation(Location.Dir(loc.root))
+                true
+            }
+
+            is Location.Junk -> {
                 openLocation(Location.Dir(loc.root))
                 true
             }
@@ -405,20 +452,27 @@ class MainViewModel(private val app: Application) : AndroidViewModel(app) {
     // ───────────────────────────── search (this folder and everything below it) ─────────────────────────────
 
     fun startSearch() {
-        _state.update { it.copy(query = "") }
+        _state.update { it.copy(query = "", filter = SearchFilter.NONE) }
     }
 
     fun endSearch() {
         searchJob?.cancel()
-        _state.update { it.copy(query = null) }
+        _state.update { it.copy(query = null, filter = SearchFilter.NONE) }
         loadPlain()
+    }
+
+    /** Applies the type / size / date conditions to the open search (works with an empty search box too). */
+    fun setFilter(filter: SearchFilter) {
+        if (_state.value.query == null) return
+        _state.update { it.copy(filter = filter) }
+        search(_state.value.query ?: "")
     }
 
     fun search(q: String) {
         searchJob?.cancel()
         loadJob?.cancel()
         _state.update { it.copy(query = q, selected = emptySet()) }
-        if (q.isBlank()) {
+        if (q.isBlank() && !_state.value.filter.active) {
             loadPlain()
             return
         }
@@ -434,6 +488,8 @@ class MainViewModel(private val app: Application) : AndroidViewModel(app) {
 
     private fun CoroutineScope.runSearch(loc: Location, q: String, s: State): List<Entry> {
         val out = ArrayList<Entry>()
+        val match = NameMatch.of(q) // plain text, wildcards (*.jpg) or re:regex
+        val filter = s.filter
         when (loc) {
             is Location.Dir -> {
                 val root = File(loc.path)
@@ -444,9 +500,12 @@ class MainViewModel(private val app: Application) : AndroidViewModel(app) {
                     ensureActive()
                     if (f == root) continue
                     if (!s.hidden && f.name.startsWith(".")) continue
-                    if (f.name.contains(q, ignoreCase = true)) {
-                        out.add(Entry.of(f))
-                        if (out.size >= 1000) break
+                    if (match(f.name)) {
+                        val e = Entry.of(f)
+                        if (filter.accept(e)) {
+                            out.add(e)
+                            if (out.size >= 1000) break
+                        }
                     }
                 }
             }
@@ -454,21 +513,25 @@ class MainViewModel(private val app: Application) : AndroidViewModel(app) {
             is Location.Cat -> {
                 for (e in MediaQuery.query(app, loc.category, s.hidden)) {
                     ensureActive()
-                    if (e.name.contains(q, ignoreCase = true)) out.add(e)
+                    if (match(e.name) && filter.accept(e)) out.add(e)
                 }
             }
 
-            is Location.Arc -> out.addAll(Archives.search(File(loc.archive), q, 1000))
+            is Location.Arc -> {
+                for (e in Archives.search(File(loc.archive), match, 1000)) {
+                    if (filter.accept(e)) out.add(e)
+                }
+            }
 
             is Location.Trash -> {
                 for (e in TrashBin.list(Volumes.list(app))) {
                     ensureActive()
-                    if (e.name.contains(q, ignoreCase = true)) out.add(e)
+                    if (match(e.name) && filter.accept(e)) out.add(e)
                 }
             }
 
-            is Location.Dupes -> {
-                // the duplicate list is not searchable (the menu hides the search button)
+            is Location.Dupes, is Location.Junk -> {
+                // these lists are not searchable (the menu hides the search button)
             }
         }
         return sortEntries(out, s.sortBy, s.desc)
@@ -532,19 +595,21 @@ class MainViewModel(private val app: Application) : AndroidViewModel(app) {
         }
     }
 
-    /** The duplicate list is only pruned (a new scan would take long); everything else is read again. */
+    /** The duplicate and junk lists are only pruned (a new scan would take long); everything else is read again. */
     private fun afterOperation() {
-        if (_state.value.location is Location.Dupes) {
+        if (isScanList(_state.value.location)) {
             _state.update { cur -> cur.copy(entries = cur.entries.filter { it.file.exists() }, selected = emptySet()) }
         } else {
             reload()
         }
     }
 
+    private fun isScanList(loc: Location): Boolean = loc is Location.Dupes || loc is Location.Junk
+
     fun cancelOp() {
         opJob?.cancel()
-        if (_state.value.location is Location.Dupes && loadJob?.isActive == true) {
-            loadJob?.cancel() // a duplicate scan that is still running
+        if (isScanList(_state.value.location) && loadJob?.isActive == true) {
+            loadJob?.cancel() // a duplicate or junk scan that is still running
             _state.update { it.copy(loading = false, loaded = true, progress = null) }
         }
     }
@@ -646,11 +711,22 @@ class MainViewModel(private val app: Application) : AndroidViewModel(app) {
         val files = selectedEntries().map { it.file }
         val folder = files.firstOrNull()?.parentFile ?: return
         val clean = name.trim().ifEmpty { "archive" }
-        val out = FileOps.uniqueTarget(folder, if (clean.endsWith(".zip", ignoreCase = true)) clean else "$clean.zip")
+        // the name decides the format: .tar.gz / .tgz, .tar, or ZIP (the default)
+        val lower = clean.lowercase()
+        val format = when {
+            lower.endsWith(".tar.gz") || lower.endsWith(".tgz") -> 1
+            lower.endsWith(".tar") -> 2
+            else -> 0
+        }
+        val out = FileOps.uniqueTarget(folder, if (format != 0 || lower.endsWith(".zip")) clean else "$clean.zip")
         _state.update { it.copy(selected = emptySet()) }
         launchOp(R.string.compressing, true, { files.sumOf { FileOps.size(it) } }) { ticker ->
             try {
-                FileOps.zip(files, out, ticker)
+                when (format) {
+                    1 -> Tar.create(files, out, true, ticker)
+                    2 -> Tar.create(files, out, false, ticker)
+                    else -> FileOps.zip(files, out, ticker)
+                }
             } catch (e: Throwable) {
                 out.delete() // no half-finished archive
                 throw e
@@ -661,9 +737,11 @@ class MainViewModel(private val app: Application) : AndroidViewModel(app) {
     fun unzipSelected() {
         val zip = selectedEntries().singleOrNull()?.file ?: return
         val folder = zip.parentFile ?: return
-        val dst = FileOps.uniqueTarget(folder, zip.nameWithoutExtension)
+        val dst = FileOps.uniqueTarget(folder, Archives.baseName(zip.name))
         _state.update { it.copy(selected = emptySet()) }
-        launchOp(R.string.extracting, true, { 0L }) { ticker -> FileOps.unzip(zip, dst, ticker) }
+        launchOp(R.string.extracting, true, { 0L }) { ticker ->
+            if (Tar.handles(zip.name)) Archives.extract(zip, emptyList(), "", dst, ticker) else FileOps.unzip(zip, dst, ticker)
+        }
     }
 
     // ───────────────────────────── trash, archives, tools ─────────────────────────────
@@ -696,10 +774,65 @@ class MainViewModel(private val app: Application) : AndroidViewModel(app) {
         val inners: List<String> =
             if (all) emptyList() else selectedEntries().map { Archives.innerOf(loc.archive, it.path) }
         if (!all && inners.isEmpty()) return
-        val dst = FileOps.uniqueTarget(folder, archive.nameWithoutExtension)
+        val dst = FileOps.uniqueTarget(folder, Archives.baseName(archive.name))
         _state.update { it.copy(selected = emptySet()) }
         launchOp(R.string.extracting, true, { 0L }, false) { ticker ->
             Archives.extract(archive, inners, loc.inner, dst, ticker)
+        }
+    }
+
+    /**
+     * Encrypts the chosen files (a folder is packed into a .tar first) next to the originals, as "name.epro".
+     * With [deleteOriginals] the originals are deleted for good: a copy in the trash would defeat the point.
+     */
+    fun encryptSelected(password: String, deleteOriginals: Boolean) {
+        val files = selectedEntries().map { it.file }
+        if (files.isEmpty() || password.isEmpty()) return
+        val chars = password.toCharArray()
+        _state.update { it.copy(selected = emptySet()) }
+        launchOp(R.string.encrypting, true, { files.sumOf { FileOps.size(it) } }) { ticker ->
+            try {
+                for (f in files) {
+                    ticker.label(f.name)
+                    val folder = f.parentFile ?: continue
+                    if (f.isDirectory) {
+                        val tmp = File(app.cacheDir, "vault-" + System.nanoTime() + ".tar")
+                        try {
+                            Tar.create(listOf(f), tmp, false, ticker)
+                            Vault.encrypt(tmp, FileOps.uniqueTarget(folder, f.name + ".tar." + Vault.EXT), chars, ticker)
+                        } finally {
+                            tmp.delete()
+                        }
+                    } else {
+                        Vault.encrypt(f, FileOps.uniqueTarget(folder, f.name + "." + Vault.EXT), chars, ticker)
+                    }
+                    if (deleteOriginals && !FileOps.delete(f, ticker)) throw java.io.IOException("Could not delete ${f.name}")
+                }
+            } finally {
+                chars.fill('\u0000')
+            }
+        }
+    }
+
+    /** Decrypts ".epro" files next to themselves. A wrong password or a damaged file gets its own message. */
+    fun decryptFiles(files: List<File>, password: String) {
+        if (files.isEmpty() || password.isEmpty()) return
+        val chars = password.toCharArray()
+        _state.update { it.copy(selected = emptySet()) }
+        launchOp(R.string.decrypting, true, { files.sumOf { it.length() } }) { ticker ->
+            try {
+                for (f in files) {
+                    ticker.label(f.name)
+                    val folder = f.parentFile ?: continue
+                    Vault.decrypt(f, FileOps.uniqueTarget(folder, Vault.plainName(f.name)), chars, ticker)
+                }
+            } catch (_: Vault.WrongPasswordException) {
+                throw java.io.IOException(app.getString(R.string.vault_wrong_password))
+            } catch (_: Vault.DamagedException) {
+                throw java.io.IOException(app.getString(R.string.vault_damaged))
+            } finally {
+                chars.fill('\u0000')
+            }
         }
     }
 

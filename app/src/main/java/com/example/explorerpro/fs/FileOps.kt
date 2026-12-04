@@ -45,7 +45,8 @@ object FileOps {
     fun uniqueTarget(dir: File, name: String): File {
         var target = File(dir, name)
         if (!target.exists()) return target
-        val dot = name.lastIndexOf('.')
+        // ".tar.gz" is one extension: "a.tar.gz" becomes "a (1).tar.gz", not "a.tar (1).gz"
+        val dot = if (name.lowercase().endsWith(".tar.gz") && name.length > 7) name.length - 7 else name.lastIndexOf('.')
         val base = if (dot > 0) name.substring(0, dot) else name
         val ext = if (dot > 0) name.substring(dot) else ""
         var i = 1

@@ -63,6 +63,11 @@
         app:showAsAction="never" />
 
     <item
+        android:id="@+id/actFindJunk"
+        android:title="@string/find_junk"
+        app:showAsAction="never" />
+
+    <item
         android:id="@+id/actExtractAll"
         android:title="@string/extract_all"
         app:showAsAction="never" />
@@ -75,6 +80,11 @@
     <item
         android:id="@+id/actSelectDupes"
         android:title="@string/select_dupes"
+        app:showAsAction="never" />
+
+    <item
+        android:id="@+id/actSelectJunk"
+        android:title="@string/select_junk"
         app:showAsAction="never" />
 
     <item

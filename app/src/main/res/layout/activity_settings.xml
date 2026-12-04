@@ -173,6 +173,13 @@
                 android:minHeight="48dp"
                 android:text="@string/pref_trash"
                 android:textAppearance="?attr/textAppearanceBodyLarge" />
+            <com.google.android.material.materialswitch.MaterialSwitch
+                android:id="@+id/swAppLock"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:minHeight="48dp"
+                android:text="@string/pref_app_lock"
+                android:textAppearance="?attr/textAppearanceBodyLarge" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
         <TextView

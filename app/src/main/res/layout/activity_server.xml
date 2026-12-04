@@ -65,6 +65,14 @@
                         android:text="@string/server_allow_upload"
                         android:textAppearance="?attr/textAppearanceBodyLarge" />
 
+                    <com.google.android.material.materialswitch.MaterialSwitch
+                        android:id="@+id/swFtp"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:minHeight="48dp"
+                        android:text="@string/server_ftp"
+                        android:textAppearance="?attr/textAppearanceBodyLarge" />
+
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/btnServerToggle"
                         android:layout_width="match_parent"
@@ -113,6 +121,16 @@
                         android:textAppearance="?attr/textAppearanceTitleMedium"
                         android:textColor="?attr/colorOnSurface"
                         android:textIsSelectable="true" />
+
+                    <TextView
+                        android:id="@+id/tvFtp"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp"
+                        android:textAppearance="?attr/textAppearanceBodyMedium"
+                        android:textColor="?attr/colorOnSurface"
+                        android:textIsSelectable="true"
+                        android:visibility="gone" />
 
                     <ImageView
                         android:id="@+id/ivQr"

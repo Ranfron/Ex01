@@ -37,10 +37,12 @@ import com.example.explorerpro.fs.Kind
 import com.example.explorerpro.fs.Location
 import com.example.explorerpro.fs.SortBy
 import com.example.explorerpro.fs.TrashBin
+import com.example.explorerpro.fs.Vault
 import com.example.explorerpro.fs.Volumes
 import com.example.explorerpro.fs.encode
 import com.example.explorerpro.fs.isUnder
 import com.example.explorerpro.util.AllFiles
+import com.example.explorerpro.util.AppLock
 import com.example.explorerpro.util.Prefs
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.progressindicator.LinearProgressIndicator
@@ -66,6 +68,18 @@ class MainActivity : AppCompatActivity() {
     // Android 10 and older: the normal storage permission dialog.
     private val legacyPermission =
         registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { checkAccess() }
+
+    // App lock: the phone's own screen lock (PIN / pattern / fingerprint) has to be passed first.
+    private val unlockLauncher =
+        registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+            AppLock.asking = false
+            if (result.resultCode == RESULT_OK) {
+                AppLock.markUnlocked()
+                binding.root.visibility = View.VISIBLE
+            } else {
+                finish()
+            }
+        }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
@@ -107,6 +121,11 @@ class MainActivity : AppCompatActivity() {
     /** Long-press the app icon: Downloads, Recent files, Images. */
     private fun handleIntent(intent: Intent?) {
         if (intent == null) return
+        // The storage analyzer sends the folder that should open.
+        intent.getStringExtra(EXTRA_OPEN_PATH)?.let { path ->
+            intent.removeExtra(EXTRA_OPEN_PATH)
+            if (File(path).isDirectory) vm.openLocation(Location.Dir(path))
+        }
         val key = intent.getStringExtra("open") ?: return
         intent.removeExtra("open")
         when (key) {
@@ -114,6 +133,18 @@ class MainActivity : AppCompatActivity() {
             "recent" -> vm.openLocation(Location.Cat(Category.RECENT))
             "images" -> vm.openLocation(Location.Cat(Category.IMAGES))
         }
+    }
+
+    override fun onStart() {
+        super.onStart()
+        if (AppLock.needed(this)) askUnlock()
+    }
+
+    private fun askUnlock() {
+        val intent = AppLock.intent(this) ?: return // the phone has no screen lock: nothing to ask
+        AppLock.asking = true
+        binding.root.visibility = View.INVISIBLE
+        unlockLauncher.launch(intent)
     }
 
     override fun onResume() {
@@ -158,6 +189,9 @@ class MainActivity : AppCompatActivity() {
             }
         }
         binding.btnSearchClose.setOnClickListener { vm.endSearch() }
+        binding.btnSearchFilter.setOnClickListener {
+            SearchFilterDialog.show(this, vm.state.value.filter) { vm.setFilter(it) }
+        }
     }
 
     private fun setupButtons() {
@@ -183,6 +217,10 @@ class MainActivity : AppCompatActivity() {
             binding.drawer.closeDrawer(GravityCompat.START)
             ServerActivity.start(this, Volumes.primaryRoot().path)
         }
+        binding.navApps.setOnClickListener {
+            binding.drawer.closeDrawer(GravityCompat.START)
+            startActivity(Intent(this, AppsActivity::class.java))
+        }
         binding.navRoot.setOnClickListener { openFolder("/") }
         binding.navTrash.setOnClickListener {
             binding.drawer.closeDrawer(GravityCompat.START)
@@ -191,6 +229,14 @@ class MainActivity : AppCompatActivity() {
         binding.navDupes.setOnClickListener {
             binding.drawer.closeDrawer(GravityCompat.START)
             vm.openLocation(Location.Dupes(Volumes.primaryRoot().path))
+        }
+        binding.navJunk.setOnClickListener {
+            binding.drawer.closeDrawer(GravityCompat.START)
+            vm.openLocation(Location.Junk(Volumes.primaryRoot().path))
+        }
+        binding.navStorage.setOnClickListener {
+            binding.drawer.closeDrawer(GravityCompat.START)
+            startActivity(Intent(this, StorageActivity::class.java))
         }
         binding.navSettings.setOnClickListener {
             binding.drawer.closeDrawer(GravityCompat.START)
@@ -257,10 +303,11 @@ class MainActivity : AppCompatActivity() {
         if (empty) {
             binding.tvEmpty.setText(
                 when {
-                    !s.query.isNullOrBlank() -> R.string.empty_search
+                    !s.query.isNullOrBlank() || (searching && s.filter.active) -> R.string.empty_search
                     s.location is Location.Cat -> R.string.empty_category
                     s.location is Location.Trash -> R.string.empty_trash_list
                     s.location is Location.Dupes -> R.string.empty_dupes
+                    s.location is Location.Junk -> R.string.empty_junk
                     s.location is Location.Arc -> R.string.empty_archive
                     else -> R.string.empty_folder
                 }
@@ -325,14 +372,16 @@ class MainActivity : AppCompatActivity() {
             vis(R.id.actCompress, editable)
             vis(
                 R.id.actExtract,
-                inArc || (editable && one != null && one.kind == Kind.ARCHIVE && FileKinds.ext(one.name) == "zip")
+                inArc || (editable && one != null && one.kind == Kind.ARCHIVE && Archives.canExtract(one.name))
             )
             vis(R.id.actOpenWith, normal && one != null && !one.dir)
             vis(R.id.actBookmarkSel, normal && one != null && one.dir)
             vis(R.id.actBulkRename, editable && chosen.size > 1)
             vis(R.id.actCopyPath, normal)
             vis(R.id.actNewTab, normal && one != null && one.dir)
-            vis(R.id.actBrowseArchive, editable && one != null && !one.dir && Archives.isZipLike(one.name))
+            vis(R.id.actBrowseArchive, editable && one != null && !one.dir && Archives.canBrowse(one.name))
+            vis(R.id.actEncrypt, editable && chosen.isNotEmpty() && chosen.none { Vault.isEncrypted(it.name) })
+            vis(R.id.actDecrypt, editable && chosen.isNotEmpty() && chosen.all { !it.dir && Vault.isEncrypted(it.name) })
             vis(R.id.actProps, !inArc)
             if (one != null) {
                 menu.findItem(R.id.actBookmarkSel)
@@ -368,12 +417,15 @@ class MainActivity : AppCompatActivity() {
             menu.findItem(R.id.actExtractAll).isVisible = s.location is Location.Arc
             menu.findItem(R.id.actEmptyTrash).isVisible = s.location is Location.Trash
             menu.findItem(R.id.actSelectDupes).isVisible = s.location is Location.Dupes
-            menu.findItem(R.id.actSearch).isVisible = s.location !is Location.Dupes
+            menu.findItem(R.id.actFindJunk).isVisible = inFolder
+            menu.findItem(R.id.actSelectJunk).isVisible = s.location is Location.Junk
+            menu.findItem(R.id.actSearch).isVisible = s.location !is Location.Dupes && s.location !is Location.Junk
         }
     }
 
     private fun renderSearchBar(s: MainViewModel.State, prev: MainViewModel.State?, searching: Boolean) {
         binding.searchBar.showIf(searching)
+        binding.btnSearchFilter.alpha = if (s.filter.active) 1f else 0.6f // full strength = a filter is on
         val text = s.query ?: ""
         if (binding.etSearch.text.toString() != text) {
             ignoreSearchText = true
@@ -435,6 +487,11 @@ class MainActivity : AppCompatActivity() {
             is Location.Trash -> addCrumb(getString(R.string.tool_trash), null)
             is Location.Dupes -> {
                 addCrumb(getString(R.string.tool_dupes), null)
+                box.addView(layoutInflater.inflate(R.layout.item_crumb_sep, box, false))
+                addCrumb(File(loc.root).name.ifEmpty { "/" }, null)
+            }
+            is Location.Junk -> {
+                addCrumb(getString(R.string.tool_junk), null)
                 box.addView(layoutInflater.inflate(R.layout.item_crumb_sep, box, false))
                 addCrumb(File(loc.root).name.ifEmpty { "/" }, null)
             }
@@ -512,6 +569,8 @@ class MainActivity : AppCompatActivity() {
             state.selected.isNotEmpty() -> vm.toggle(e.path)
             e.virtual -> openArchiveRow(e)
             e.dir -> vm.openLocation(Location.Dir(e.path))
+            Vault.isEncrypted(e.name) && (state.location is Location.Dir || state.location is Location.Cat) ->
+                PasswordDialog.decrypt(this, e.name) { vm.decryptFiles(listOf(e.file), it) }
             Archives.opensOnTap(e.name) -> vm.openLocation(Location.Arc(e.path, ""))
             else -> FileOpener.open(this, e.file, state.entries.filter { !it.dir && !it.virtual }.map { it.file })
         }
@@ -588,6 +647,15 @@ class MainActivity : AppCompatActivity() {
             R.id.actBookmarkSel -> vm.selectedEntries().singleOrNull()?.let { vm.toggleBookmark(it.path) }
             R.id.actProps -> Dialogs.properties(this, vm.selectedEntries().map { it.file })
             R.id.actRestore -> vm.restoreSelected()
+            R.id.actEncrypt -> PasswordDialog.encrypt(this) { password, delete -> vm.encryptSelected(password, delete) }
+            R.id.actDecrypt -> {
+                val files = vm.selectedEntries().map { it.file }
+                if (files.isNotEmpty()) {
+                    PasswordDialog.decrypt(this, if (files.size == 1) files[0].name else getString(R.string.selected_count, files.size)) {
+                        vm.decryptFiles(files, it)
+                    }
+                }
+            }
             R.id.actBulkRename -> {
                 val files = vm.selectedEntries().map { it.file }
                 Dialogs.bulkRename(this, files) { plans -> vm.bulkRename(plans) }
@@ -603,6 +671,8 @@ class MainActivity : AppCompatActivity() {
             R.id.actExtractAll -> vm.extractFromArchive(true)
             R.id.actEmptyTrash -> confirmEmptyTrash()
             R.id.actSelectDupes -> vm.selectDuplicates()
+            R.id.actFindJunk -> (s.location as? Location.Dir)?.let { vm.openLocation(Location.Junk(it.path)) }
+            R.id.actSelectJunk -> vm.selectAll()
             else -> return false
         }
         return true
@@ -689,11 +759,17 @@ class MainActivity : AppCompatActivity() {
         is Location.Cat -> catLabel(loc.category)
         is Location.Trash -> getString(R.string.tool_trash)
         is Location.Dupes -> getString(R.string.tool_dupes)
+        is Location.Junk -> getString(R.string.tool_junk)
         is Location.Arc -> if (loc.inner.isEmpty()) File(loc.archive).name else loc.inner.substringAfterLast('/')
         is Location.Dir -> {
             val volume = Volumes.list(this).firstOrNull { it.root.path == loc.path }
             volume?.label ?: File(loc.path).name.ifEmpty { "/" }
         }
+    }
+
+    companion object {
+        /** Intent extra: a folder path that the main screen should open. */
+        const val EXTRA_OPEN_PATH = "openPath"
     }
 
     private fun gridSpan(): Int {

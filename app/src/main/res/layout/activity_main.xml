@@ -53,6 +53,15 @@
                 android:textColorHint="?attr/colorOnSurfaceVariant" />
 
             <ImageButton
+                android:id="@+id/btnSearchFilter"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:alpha="0.6"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/filter_title"
+                android:src="@drawable/ic_filter" />
+
+            <ImageButton
                 android:id="@+id/btnSearchClose"
                 android:layout_width="48dp"
                 android:layout_height="48dp"
@@ -458,12 +467,36 @@
                 android:text="@string/tool_dupes" />
 
             <TextView
+                android:id="@+id/navJunk"
+                style="@style/Widget.App.DrawerItem"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:drawableStart="@drawable/ic_clean"
+                android:text="@string/tool_junk" />
+
+            <TextView
+                android:id="@+id/navStorage"
+                style="@style/Widget.App.DrawerItem"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:drawableStart="@drawable/ic_stats"
+                android:text="@string/tool_storage" />
+
+            <TextView
                 android:id="@+id/navServer"
                 style="@style/Widget.App.DrawerItem"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:drawableStart="@drawable/ic_wifi"
                 android:text="@string/tool_server" />
+
+            <TextView
+                android:id="@+id/navApps"
+                style="@style/Widget.App.DrawerItem"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:drawableStart="@drawable/ic_apk"
+                android:text="@string/tool_apps" />
 
             <TextView
                 android:id="@+id/navRoot"

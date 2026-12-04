@@ -20,6 +20,9 @@ sealed interface Location {
     /** The inside of a ZIP-like archive; [inner] is the folder in it ("" = top level). */
     data class Arc(val archive: String, val inner: String) : Location
 
+    /** Junk (empty folders, temp files, caches...) found below [root]. */
+    data class Junk(val root: String) : Location
+
     /** Everything that was moved to the trash. */
     data object Trash : Location
 
@@ -30,6 +33,7 @@ sealed interface Location {
         fun decode(text: String): Location? {
             if (text.startsWith("d:")) return Dir(text.substring(2))
             if (text.startsWith("u:")) return Dupes(text.substring(2))
+            if (text.startsWith("j:")) return Junk(text.substring(2))
             if (text == "t:") return Trash
             if (text.startsWith("a:")) {
                 val body = text.substring(2)
@@ -50,6 +54,7 @@ fun Location.encode(): String = when (this) {
     is Location.Cat -> "c:${category.name}"
     is Location.Arc -> "a:$archive\t$inner"
     is Location.Dupes -> "u:$root"
+    is Location.Junk -> "j:$root"
     is Location.Trash -> "t:"
 }
 

@@ -62,6 +62,8 @@ class ServerActivity : AppCompatActivity() {
 
         binding.swUpload.isChecked = Prefs.serverUpload(this)
         binding.swUpload.setOnCheckedChangeListener { _, checked -> Prefs.setServerUpload(this, checked) }
+        binding.swFtp.isChecked = Prefs.serverFtp(this)
+        binding.swFtp.setOnCheckedChangeListener { _, checked -> Prefs.setServerFtp(this, checked) }
         binding.btnServerToggle.setOnClickListener { toggle() }
 
         lifecycleScope.launch {
@@ -99,6 +101,7 @@ class ServerActivity : AppCompatActivity() {
         val intent = Intent(this, ServerService::class.java)
             .putExtra(ServerService.EXTRA_ROOT, root)
             .putExtra(ServerService.EXTRA_UPLOAD, binding.swUpload.isChecked)
+            .putExtra(ServerService.EXTRA_FTP, binding.swFtp.isChecked)
         try {
             ContextCompat.startForegroundService(this, intent)
         } catch (e: Exception) {
@@ -121,6 +124,7 @@ class ServerActivity : AppCompatActivity() {
         binding.tvServerRoot.text = getString(R.string.server_sharing, if (on) s.root else root)
         binding.btnServerToggle.setText(if (on || starting) R.string.server_stop else R.string.server_start)
         binding.swUpload.isEnabled = !on && !starting
+        binding.swFtp.isEnabled = !on && !starting
         binding.cardAddress.showIf(on)
         binding.tvServerError.showIf(s.error != null)
         if (s.error != null) binding.tvServerError.text = getString(R.string.server_failed, s.error)
@@ -134,6 +138,8 @@ class ServerActivity : AppCompatActivity() {
                 showQr(first)
             }
             binding.tvPin.text = getString(R.string.server_pin, s.pin)
+            binding.tvFtp.showIf(s.ftpUrls.isNotEmpty())
+            if (s.ftpUrls.isNotEmpty()) binding.tvFtp.text = getString(R.string.server_ftp_info, s.ftpUrls.joinToString("\n"))
             binding.tvServerStats.text =
                 getString(R.string.server_stats, s.clients, Formatters.size(s.sent), Formatters.size(s.received))
         }

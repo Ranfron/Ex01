@@ -73,11 +73,12 @@ class ServerService : Service() {
             starting = true
             val path = intent?.getStringExtra(EXTRA_ROOT)
             val upload = intent?.getBooleanExtra(EXTRA_UPLOAD, true) ?: true
+            val withFtp = intent?.getBooleanExtra(EXTRA_FTP, false) ?: false
             val chosen = File(path ?: Volumes.primaryRoot().path)
             val root = if (chosen.isDirectory && chosen.path != "/") chosen else Volumes.primaryRoot()
             Thread {
                 try {
-                    ServerHub.start(root, upload)
+                    ServerHub.start(root, upload, withFtp)
                 } finally {
                     starting = false
                 }
@@ -191,6 +192,7 @@ class ServerService : Service() {
         const val ACTION_STOP = "com.example.explorerpro.action.STOP_SERVER"
         const val EXTRA_ROOT = "root"
         const val EXTRA_UPLOAD = "upload"
+        const val EXTRA_FTP = "ftp"
         private const val CHANNEL_ID = "wifi_server"
         private const val NOTIFICATION_ID = 2001
         private const val WAKE_LOCK_TIMEOUT_MS = 6 * 60 * 60 * 1000L

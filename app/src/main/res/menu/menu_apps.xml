@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <item
+        android:id="@+id/actSortMenu"
+        android:title="@string/sort"
+        app:showAsAction="never">
+        <menu>
+            <group android:checkableBehavior="single">
+                <item
+                    android:id="@+id/appSortName"
+                    android:title="@string/sort_name" />
+                <item
+                    android:id="@+id/appSortSize"
+                    android:title="@string/sort_size" />
+                <item
+                    android:id="@+id/appSortInstalled"
+                    android:title="@string/apps_sort_installed" />
+                <item
+                    android:id="@+id/appSortUpdated"
+                    android:title="@string/apps_sort_updated" />
+            </group>
+        </menu>
+    </item>
+
+    <item
+        android:id="@+id/actSystemApps"
+        android:checkable="true"
+        android:title="@string/apps_show_system"
+        app:showAsAction="never" />
+</menu>

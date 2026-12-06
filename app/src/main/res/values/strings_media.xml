@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="speed_menu">Speed</string>
+    <string name="speed_title_video">Video speed</string>
+    <string name="speed_title_music">Music speed</string>
+    <string name="sleep_menu">Sleep timer</string>
+    <string name="sleep_title">Stop playing after</string>
+    <string name="sleep_15">15 minutes</string>
+    <string name="sleep_30">30 minutes</string>
+    <string name="sleep_60">1 hour</string>
+    <string name="sleep_song">When this song ends</string>
+    <string name="sleep_off">Turn the timer off</string>
+    <string name="sleep_set">Sleep timer updated</string>
+    <string name="info_menu">About this file</string>
+    <string name="info_title">About this file</string>
+    <string name="info_taken">Taken: %1$s</string>
+    <string name="info_camera">Camera: %1$s</string>
+    <string name="info_exposure">Exposure: %1$s</string>
+    <string name="info_aperture">Aperture: %1$s</string>
+    <string name="info_iso">ISO: %1$s</string>
+    <string name="info_focal">Focal length: %1$s</string>
+    <string name="info_picture">Picture size: %1$s</string>
+    <string name="info_place">Place: %1$s</string>
+    <string name="info_map">Open in maps</string>
+    <string name="info_size">Size: %1$s</string>
+    <string name="info_length">Length: %1$s</string>
+    <string name="info_rate">Bit rate: %1$s</string>
+    <string name="info_type">Type: %1$s</string>
+    <string name="info_unknown">No details were found in this file.</string>
+    <string name="slideshow_menu">Slideshow</string>
+    <string name="slideshow_on">Slideshow on: next picture every 4 seconds</string>
+    <string name="slideshow_off">Slideshow off</string>
+    <string name="tool_similar">Similar photos</string>
+    <string name="similar_scanning">Looking at picture %1$d…</string>
+    <string name="similar_found">%1$d groups of similar photos</string>
+    <string name="similar_none">No similar photos were found in DCIM or Pictures.</string>
+    <string name="similar_group">%1$d look alike</string>
+</resources>

@@ -52,6 +52,7 @@ class ServerActivity : AppCompatActivity() {
         registerForActivityResult(ActivityResultContracts.RequestPermission()) { startNow() }
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        AccentTheme.apply(this)
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
         root = intent.getStringExtra(EXTRA_ROOT) ?: Volumes.primaryRoot().path

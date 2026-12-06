@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="crash_title">Pichli baar ExplorerPro achanak band ho gaya tha</string>
+    <string name="crash_message">Ek crash report is phone par save hai. Share karne tak kuch bhi bahar nahi jata. Share karne se problem theek karne me madad milti hai.</string>
+    <string name="crash_share">Report share karo</string>
+    <string name="crash_dismiss">Nahi, hata do</string>
+    <string name="crash_chooser">Report is se bhejo</string>
+    <string name="home_tile_open">%1$s kholo</string>
+</resources>

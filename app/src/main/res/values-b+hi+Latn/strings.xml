@@ -296,4 +296,60 @@
     <string name="editor_highlight">Code ke rang</string>
     <string name="editor_status">Line %1$d, Col %2$d • %3$d lines • %4$d akshar</string>
     <string name="editor_status_sel">%1$d chune gaye</string>
+
+    <!-- v1.6: organize, shred, compare, hex, picture tools, background music -->
+    <string name="organize_menu">Files vyavasthit karein…</string>
+    <string name="organize_title">Bikhri files ko is aadhar par vyavasthit karein</string>
+    <string name="organize_by_type">Type (Images, Videos, Documents…)</string>
+    <string name="organize_by_month">Aakhri badlav ka mahina</string>
+    <string name="organize_by_ext">Extension</string>
+    <string name="organize_confirm_title">%1$d files folders me rakhein?</string>
+    <string name="organize_confirm_message">Yeh isi folder ke andar %1$d naye ya maujood folders me jayengi:
+
+%2$s</string>
+    <string name="organize_move">Yahan rakhein</string>
+    <string name="organize_nothing">Yahan vyavasthit karne layak koi bikhri file nahi hai</string>
+    <string name="organizing">Vyavasthit ho raha hai…</string>
+    <string name="shred">Shred (surakshit mitayein)…</string>
+    <string name="shred_title">%1$d item shred karein?</string>
+    <string name="shred_message">Content par random data likha jayega aur phir items hamesha ke liye mita diye jayenge. Ise wapas nahi kiya ja sakta. Flash memory me kuch purana data aisi jagah bach sakta hai jahan yeh app nahi pahunch sakta, isliye asli gopniyata ke liye pehle files encrypt karein.</string>
+    <string name="shred_action">Shred karein</string>
+    <string name="shredding">Shred ho raha hai…</string>
+    <string name="compare_files">Files ki tulna karein</string>
+    <string name="diff_summary">%1$d lines judi, %2$d lines hati</string>
+    <string name="diff_identical">Dono files ek jaisi hain</string>
+    <string name="diff_too_different">Dono files bahut alag hain, isliye ek hataye aur ek jode gaye block ke roop me dikhayi gayi hain</string>
+    <string name="diff_skipped">⋯ %1$d unchanged lines ⋯</string>
+    <string name="diff_truncated">⋯ %1$d aur lines nahi dikhayi gayi ⋯</string>
+    <string name="diff_too_big">2 MB se badi files ki tulna nahi ho sakti</string>
+    <string name="diff_loading">Tulna ho rahi hai…</string>
+    <string name="hex_view">Hex me kholein</string>
+    <string name="hex_goto">Offset par jayein…</string>
+    <string name="hex_goto_title">Offset (hex number)</string>
+    <string name="hex_bad_offset">Yeh hex number nahi hai</string>
+    <string name="hex_empty">File khali hai</string>
+    <string name="img_tools">Pictures ka size badlein / convert karein…</string>
+    <string name="img_title">Size badlein / convert karein</string>
+    <string name="img_size">Sabse lambi side</string>
+    <string name="img_format">Format</string>
+    <string name="img_quality">Quality</string>
+    <string name="img_size_original">Size wahi rakhein</string>
+    <string name="img_px">%1$d px</string>
+    <string name="img_q_high">Unchi (95)</string>
+    <string name="img_q_good">Achhi (85)</string>
+    <string name="img_q_medium">Madhyam (70)</string>
+    <string name="img_q_low">Chhoti file (50)</string>
+    <string name="img_note">Original files ke paas copies banti hain. Copies sahi disha me hoti hain aur unme camera ya location ka data nahi hota.</string>
+    <string name="img_start">Copies banayein</string>
+    <string name="converting_images">Pictures badli ja rahi hain…</string>
+    <string name="play_background">Background me chalayein</string>
+    <string name="music_started">Background me chal raha hai</string>
+    <string name="music_channel_name">Music playback</string>
+    <string name="music_channel_desc">Background me chal rahe music ke controls</string>
+    <string name="music_play">Chalayein</string>
+    <string name="music_pause">Rokein</string>
+    <string name="music_next">Agla</string>
+    <string name="music_prev">Pichhla</string>
+    <string name="music_stop">Band karein</string>
+    <string name="music_position">%2$d me se %1$d</string>
 </resources>

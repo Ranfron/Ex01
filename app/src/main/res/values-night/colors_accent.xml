@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="accent_monsoon_primary">#FF80D4D5</color>
+    <color name="accent_monsoon_on_primary">#FF003737</color>
+    <color name="accent_monsoon_container">#FF004F50</color>
+    <color name="accent_monsoon_on_container">#FF9CF0F1</color>
+    <color name="accent_saffron_primary">#FFFFB86B</color>
+    <color name="accent_saffron_on_primary">#FF4A2800</color>
+    <color name="accent_saffron_container">#FF6A3D00</color>
+    <color name="accent_saffron_on_container">#FFFFDCB8</color>
+    <color name="accent_lotus_primary">#FFFFAFD0</color>
+    <color name="accent_lotus_on_primary">#FF5C0F3A</color>
+    <color name="accent_lotus_container">#FF7C2A52</color>
+    <color name="accent_lotus_on_container">#FFFFD9E6</color>
+    <color name="accent_peepal_primary">#FFA5D6A7</color>
+    <color name="accent_peepal_on_primary">#FF0E3A16</color>
+    <color name="accent_peepal_container">#FF1F5423</color>
+    <color name="accent_peepal_on_container">#FFC4EFC4</color>
+    <color name="accent_graphite_primary">#FFB9C3D6</color>
+    <color name="accent_graphite_on_primary">#FF242C3A</color>
+    <color name="accent_graphite_container">#FF3B4352</color>
+    <color name="accent_graphite_on_container">#FFDCE2EE</color>
+</resources>

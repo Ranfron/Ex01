@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tool_nearby">Nearby share</string>
+    <string name="nearby_title">Nearby share</string>
+    <string name="nearby_receive_title">Files lo</string>
+    <string name="nearby_receive_hint">Jab tak ye screen khuli hai, paas ke phone aapko files bhej sakte hain. Dono phones ek hi Wi-Fi par hon.</string>
+    <string name="nearby_pin_hint">Bhejne wale ko ye PIN bataao</string>
+    <string name="nearby_last_received">Abhi mili: %1$s</string>
+    <string name="nearby_devices">Paas ke phone</string>
+    <string name="nearby_empty">Abhi koi ExplorerPro phone nahi mila. Dono phones ek hi Wi-Fi par hone chahiye.</string>
+    <string name="nearby_pin_title">%1$s ka PIN daalo</string>
+    <string name="nearby_pin_field">6 digit ka PIN</string>
+    <string name="nearby_bad_pin">PIN 6 digit ka hona chahiye</string>
+    <string name="nearby_blocked">%1$s ne galat PIN bahut baar daala, isliye kuch minute ke liye block hai.</string>
+    <string name="nearby_sending">%1$d file(s) %2$s ko bhejne ke liye line me lagayi</string>
+    <string name="nearby_received">%1$s mili</string>
+    <string name="nearby_failed">Receive shuru nahi ho paya: %1$s</string>
+</resources>

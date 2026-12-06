@@ -145,4 +145,11 @@ object Prefs {
     private fun writeList(context: Context, key: String, list: List<String>) {
         sp(context).edit().putString(key, list.joinToString("\n")).apply()
     }
+
+    /** The accent the user picked: sapphire (default), monsoon, saffron, lotus, peepal, graphite or dynamic. */
+    fun accent(context: Context): String = sp(context).getString("accent", "sapphire") ?: "sapphire"
+
+    fun setAccent(context: Context, id: String) {
+        sp(context).edit().putString("accent", id).apply()
+    }
 }

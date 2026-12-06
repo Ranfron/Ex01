@@ -301,4 +301,60 @@
     <string name="editor_highlight">Syntax colours</string>
     <string name="editor_status">Ln %1$d, Col %2$d • %3$d lines • %4$d characters</string>
     <string name="editor_status_sel">%1$d selected</string>
+
+    <!-- v1.6: organize, shred, compare, hex, picture tools, background music -->
+    <string name="organize_menu">Organize files…</string>
+    <string name="organize_title">Organize the loose files by</string>
+    <string name="organize_by_type">Type (Images, Videos, Documents…)</string>
+    <string name="organize_by_month">Month of the last change</string>
+    <string name="organize_by_ext">Extension</string>
+    <string name="organize_confirm_title">Move %1$d files?</string>
+    <string name="organize_confirm_message">They go into %1$d new or existing folders inside this folder:
+
+%2$s</string>
+    <string name="organize_move">Move</string>
+    <string name="organize_nothing">There are no loose files to organize here</string>
+    <string name="organizing">Organizing…</string>
+    <string name="shred">Shred (secure delete)…</string>
+    <string name="shred_title">Shred %1$d items?</string>
+    <string name="shred_message">The contents are overwritten with random data and then the items are deleted for good. This cannot be undone. On flash memory some old data can survive in places this app cannot reach, so for real secrecy encrypt files first.</string>
+    <string name="shred_action">Shred</string>
+    <string name="shredding">Shredding…</string>
+    <string name="compare_files">Compare files</string>
+    <string name="diff_summary">%1$d lines added, %2$d lines removed</string>
+    <string name="diff_identical">The files are identical</string>
+    <string name="diff_too_different">The files are very different, so they are shown as one removed and one added block</string>
+    <string name="diff_skipped">⋯ %1$d unchanged lines ⋯</string>
+    <string name="diff_truncated">⋯ %1$d more lines are not shown ⋯</string>
+    <string name="diff_too_big">Files over 2 MB cannot be compared</string>
+    <string name="diff_loading">Comparing…</string>
+    <string name="hex_view">Open as hex</string>
+    <string name="hex_goto">Go to offset…</string>
+    <string name="hex_goto_title">Offset (hex number)</string>
+    <string name="hex_bad_offset">That is not a hex number</string>
+    <string name="hex_empty">The file is empty</string>
+    <string name="img_tools">Resize / convert pictures…</string>
+    <string name="img_title">Resize / convert</string>
+    <string name="img_size">Longest side</string>
+    <string name="img_format">Format</string>
+    <string name="img_quality">Quality</string>
+    <string name="img_size_original">Keep the size</string>
+    <string name="img_px">%1$d px</string>
+    <string name="img_q_high">High (95)</string>
+    <string name="img_q_good">Good (85)</string>
+    <string name="img_q_medium">Medium (70)</string>
+    <string name="img_q_low">Small file (50)</string>
+    <string name="img_note">Makes copies next to the originals. The copies are turned the right way up and carry no camera or location data.</string>
+    <string name="img_start">Create copies</string>
+    <string name="converting_images">Converting pictures…</string>
+    <string name="play_background">Play in background</string>
+    <string name="music_started">Playing in the background</string>
+    <string name="music_channel_name">Music playback</string>
+    <string name="music_channel_desc">Controls for the music that plays in the background</string>
+    <string name="music_play">Play</string>
+    <string name="music_pause">Pause</string>
+    <string name="music_next">Next</string>
+    <string name="music_prev">Previous</string>
+    <string name="music_stop">Stop</string>
+    <string name="music_position">%1$d of %2$d</string>
 </resources>

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="root_profile_name">Root access, इस फ़ोन पर</string>
+    <string name="root_title">Root access से खोलें</string>
+    <string name="root_warning">Root से ExplorerPro इस फ़ोन की हर फ़ाइल पढ़ सकता है, सिस्टम फ़ाइलें भी। केवल पढ़ना सबसे सुरक्षित है। Root से किया गया बदलाव वापस नहीं होता।</string>
+    <string name="root_open_read_only">केवल पढ़ें</string>
+    <string name="root_open_write">बदलाव की अनुमति दें</string>
+    <string name="root_denied">Root की अनुमति नहीं है। अपने superuser ऐप (जैसे Magisk) में ExplorerPro को root दें, फिर से कोशिश करें।</string>
+    <string name="net_hint_root">इस कनेक्शन के लिए ज़रूरी नहीं</string>
+    <string name="net_root_menu">Root access</string>
+</resources>

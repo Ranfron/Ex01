@@ -12,8 +12,8 @@ android {
         applicationId = "com.example.explorerpro"
         minSdk = 26
         targetSdk = 36
-        versionCode = 6
-        versionName = "1.5.0"
+        versionCode = 21
+        versionName = "1.20.0"
         vectorDrawables {
             useSupportLibrary = true
         }
@@ -98,4 +98,17 @@ dependencies {
     implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.8.7")
     // QR code of the Wi-Fi server address (pure Java, same version as the WifiP2P sample)
     implementation("com.google.zxing:core:3.5.4")
+    // Network locations (open-source libraries; check each licence before a store release):
+    // SMB2/3 shares, SFTP over SSH, and HTTP for WebDAV. BouncyCastle is needed by SFTP on Android.
+    implementation("com.hierynomus:smbj:0.13.0")
+    implementation("com.hierynomus:sshj:0.38.0")
+    implementation("org.bouncycastle:bcprov-jdk18on:1.78.1")
+    implementation("com.squareup.okhttp3:okhttp:4.12.0")
+    // Transfer queue and scheduled backups (WorkManager, Apache 2.0)
+    implementation("androidx.work:work-runtime-ktx:2.10.0")
+    // 7z archives: Apache Commons Compress (Apache 2.0) and the XZ decoder it uses for LZMA (public domain)
+    implementation("org.apache.commons:commons-compress:1.27.1")
+    implementation("org.tukaani:xz:1.10")
+    // Unit tests for the pure logic (run on the JVM, no phone needed)
+    testImplementation("junit:junit:4.13.2")
 }

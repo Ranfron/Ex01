@@ -79,13 +79,31 @@ object FileInfo {
     @Suppress("DEPRECATION")
     private fun apk(context: Context, f: File, out: MutableList<Pair<String, String>>) {
         val pm = context.packageManager
-        val info = pm.getPackageArchiveInfo(f.path, 0) ?: return
+        val flags = android.content.pm.PackageManager.GET_PERMISSIONS or
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) android.content.pm.PackageManager.GET_SIGNING_CERTIFICATES
+            else android.content.pm.PackageManager.GET_SIGNATURES
+        val info = pm.getPackageArchiveInfo(f.path, flags) ?: return
         out.add(context.getString(R.string.prop_package) to info.packageName)
         val code = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) info.longVersionCode else info.versionCode.toLong()
         out.add(context.getString(R.string.prop_version) to "${info.versionName ?: "?"} ($code)")
         val app = info.applicationInfo
         if (app != null) {
             out.add(context.getString(R.string.prop_sdk) to "min ${app.minSdkVersion} / target ${app.targetSdkVersion}")
+        }
+        val perms = info.requestedPermissions?.toList().orEmpty()
+        out.add(context.getString(R.string.apk_perm_count) to perms.size.toString())
+        val sensitive = ApkSecurity.sensitiveOf(perms)
+        out.add(
+            context.getString(R.string.apk_sensitive) to
+                sensitive.ifEmpty { listOf(context.getString(R.string.apk_none)) }.joinToString(", ")
+        )
+        val signers: List<ByteArray> = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            info.signingInfo?.apkContentsSigners?.map { it.toByteArray() }.orEmpty()
+        } else {
+            info.signatures?.map { it.toByteArray() }.orEmpty()
+        }
+        if (signers.isNotEmpty()) {
+            out.add(context.getString(R.string.apk_signer) to signers.joinToString("\n") { ApkSecurity.fingerprint(it) })
         }
     }
 

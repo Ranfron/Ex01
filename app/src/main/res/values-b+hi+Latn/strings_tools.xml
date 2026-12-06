@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="eq_menu">Equalizer</string>
+    <string name="eq_title">Equalizer</string>
+    <string name="eq_enable">Equalizer chalu</string>
+    <string name="eq_preset">Preset</string>
+    <string name="eq_custom">Apna (custom)</string>
+    <string name="eq_reset">Reset karo</string>
+    <string name="eq_nothing">Pehle koi gaana ya video chalao, phir equalizer kholo.</string>
+    <string name="eq_unsupported">Is phone me equalizer nahi milta.</string>
+    <string name="tool_terminal">Terminal</string>
+    <string name="term_title">Terminal</string>
+    <string name="term_hint">Commands ExplorerPro ke roop me chalti hain, root me nahi. Delete wali command me dhyan rakho.</string>
+    <string name="term_run">Chalao</string>
+    <string name="term_stop">Rok do</string>
+    <string name="term_older">Pichli</string>
+    <string name="term_newer">Agli</string>
+    <string name="term_cwd">Folder: %1$s</string>
+    <string name="term_cd_missing">cd: aisa folder nahi hai: %1$s</string>
+    <string name="term_exit">exit %1$d</string>
+    <string name="term_stopped">Ruk gaya</string>
+</resources>

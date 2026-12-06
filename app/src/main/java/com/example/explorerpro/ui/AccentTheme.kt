@@ -1,0 +1,28 @@
+package com.example.explorerpro.ui
+
+import android.app.Activity
+import com.example.explorerpro.R
+import com.example.explorerpro.util.Prefs
+import com.google.android.material.color.DynamicColors
+
+/**
+ * Applies the accent colour the user picked. Call it first in onCreate, BEFORE super.onCreate.
+ * Every palette is checked for contrast by docs/tools/contrast_check.py.
+ */
+object AccentTheme {
+
+    fun apply(activity: Activity) {
+        activity.setTheme(
+            when (Prefs.accent(activity)) {
+                "monsoon" -> R.style.Theme_ExplorerPro_Monsoon
+                "saffron" -> R.style.Theme_ExplorerPro_Saffron
+                "lotus" -> R.style.Theme_ExplorerPro_Lotus
+                "peepal" -> R.style.Theme_ExplorerPro_Peepal
+                "graphite" -> R.style.Theme_ExplorerPro_Graphite
+                else -> R.style.Theme_ExplorerPro
+            }
+        )
+        // Android 12 and newer: take the colours from the wallpaper. Older phones keep the chosen palette.
+        if (Prefs.accent(activity) == "dynamic") DynamicColors.applyToActivityIfAvailable(activity)
+    }
+}

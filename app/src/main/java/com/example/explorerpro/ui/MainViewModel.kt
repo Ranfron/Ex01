@@ -1,6 +1,7 @@
 package com.example.explorerpro.ui
 
 import android.app.Application
+import android.os.FileObserver
 import android.os.SystemClock
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
@@ -15,12 +16,17 @@ import com.example.explorerpro.fs.JunkFinder
 import com.example.explorerpro.fs.JunkKind
 import com.example.explorerpro.fs.Location
 import com.example.explorerpro.fs.MediaQuery
+import com.example.explorerpro.fs.ImageTools
 import com.example.explorerpro.fs.NameMatch
+import com.example.explorerpro.fs.OrganizeBy
+import com.example.explorerpro.fs.Organizer
 import com.example.explorerpro.fs.SearchFilter
+import com.example.explorerpro.fs.Shred
 import com.example.explorerpro.fs.SortBy
 import com.example.explorerpro.fs.Vault
 import com.example.explorerpro.fs.Tar
 import com.example.explorerpro.fs.TrashBin
+import com.example.explorerpro.fs.TypeGroup
 import com.example.explorerpro.fs.Volumes
 import com.example.explorerpro.fs.encode
 import com.example.explorerpro.fs.sortEntries
@@ -141,12 +147,14 @@ class MainViewModel(private val app: Application) : AndroidViewModel(app) {
         if (q != null && (q.isNotBlank() || s.filter.active)) search(q) else loadPlain()
     }
 
-    private fun loadPlain() {
+    /** [silent] = a refresh the user did not ask for (the folder changed on its own): no spinner, no error message. */
+    private fun loadPlain(silent: Boolean = false) {
         loadJob?.cancel()
         searchJob?.cancel()
         val s = _state.value
         val loc = s.location
-        _state.update { it.copy(loading = true) }
+        watch(loc)
+        if (!silent) _state.update { it.copy(loading = true) }
         loadJob = viewModelScope.launch {
             var reported = false
             val result: List<Entry>? = try {
@@ -155,12 +163,13 @@ class MainViewModel(private val app: Application) : AndroidViewModel(app) {
                 throw e
             } catch (e: Exception) {
                 reported = true
-                emit(R.string.error_fmt, e.message ?: e.javaClass.simpleName)
+                if (!silent) emit(R.string.error_fmt, e.message ?: e.javaClass.simpleName)
                 null
             } finally {
                 if (loc is Location.Dupes || loc is Location.Junk) _state.update { it.copy(progress = null) }
             }
             if (result == null) {
+                if (silent) return@launch // the list on screen stays as it is
                 if (s.allFiles && !reported) emit(R.string.cannot_open)
                 _state.update { cur ->
                     if (cur.location != loc) cur else cur.copy(entries = emptyList(), loaded = true, loading = false)
@@ -778,6 +787,106 @@ class MainViewModel(private val app: Application) : AndroidViewModel(app) {
         _state.update { it.copy(selected = emptySet()) }
         launchOp(R.string.extracting, true, { 0L }, false) { ticker ->
             Archives.extract(archive, inners, loc.inner, dst, ticker)
+        }
+    }
+
+    // ───────────────────────────── the open folder refreshes itself ─────────────────────────────
+
+    private var observer: FileObserver? = null
+    private var observedPath: String? = null
+    @Volatile
+    private var refreshJob: Job? = null
+
+    /** Watches the open folder, so a new download, a deleted file or a file another app saved shows up by itself. */
+    private fun watch(loc: Location) {
+        val path = (loc as? Location.Dir)?.path
+        if (path == observedPath) return
+        observer?.stopWatching()
+        observer = null
+        observedPath = path
+        if (path == null) return
+        val mask = FileObserver.CREATE or FileObserver.DELETE or FileObserver.MOVED_FROM or FileObserver.MOVED_TO or
+            FileObserver.CLOSE_WRITE or FileObserver.DELETE_SELF or FileObserver.MOVE_SELF
+        @Suppress("DEPRECATION") // the File constructor needs Android 10; this one works on all versions
+        val o = object : FileObserver(path, mask) {
+            override fun onEvent(event: Int, name: String?) {
+                scheduleAutoRefresh(path)
+            }
+        }
+        o.startWatching()
+        observer = o
+    }
+
+    /** Many events arrive together (a file being copied in): one refresh after things have calmed down. */
+    private fun scheduleAutoRefresh(path: String) {
+        refreshJob?.cancel()
+        refreshJob = viewModelScope.launch {
+            delay(700)
+            val s = _state.value
+            val here = (s.location as? Location.Dir)?.path == path
+            if (here && s.query == null && !s.loading && opJob?.isActive != true) loadPlain(silent = true)
+        }
+    }
+
+    override fun onCleared() {
+        observer?.stopWatching()
+        super.onCleared()
+    }
+
+    // ───────────────────────────── organize, shred, pictures ─────────────────────────────
+
+    /** The folder names "Organize by type" uses. Fixed English names, so two runs never make two sets of folders. */
+    private fun typeFolder(g: TypeGroup): String = when (g) {
+        TypeGroup.IMAGES -> "Images"
+        TypeGroup.VIDEOS -> "Videos"
+        TypeGroup.AUDIO -> "Audio"
+        TypeGroup.DOCUMENTS -> "Documents"
+        TypeGroup.ARCHIVES -> "Archives"
+        TypeGroup.APPS -> "Apps"
+        TypeGroup.OTHER -> "Other"
+    }
+
+    /** Works out what "organize" would do with the open folder, and hands the plan to [onPlan] (on the main thread). */
+    fun planOrganize(by: OrganizeBy, onPlan: (Organizer.Plan) -> Unit) {
+        val dir = (_state.value.location as? Location.Dir)?.let { File(it.path) } ?: return
+        val hidden = _state.value.hidden
+        viewModelScope.launch {
+            val plan = withContext(Dispatchers.IO) { Organizer.plan(dir, by, hidden, ::typeFolder) }
+            onPlan(plan)
+        }
+    }
+
+    fun organize(plan: Organizer.Plan) {
+        val dir = (_state.value.location as? Location.Dir)?.let { File(it.path) } ?: return
+        _state.update { it.copy(selected = emptySet()) }
+        launchOp(R.string.organizing, true, { 0L }) { ticker -> Organizer.apply(dir, plan, ticker) }
+    }
+
+    /** Overwrites and then deletes the chosen files and folders for good (the trash is not used). */
+    fun shredSelected() {
+        val files = selectedEntries().map { it.file }
+        if (files.isEmpty()) return
+        _state.update { it.copy(selected = emptySet()) }
+        launchOp(R.string.shredding, true, { files.sumOf { FileOps.size(it) } }) { ticker ->
+            for (f in files) {
+                ticker.label(f.name)
+                if (!Shred.delete(f, ticker)) throw java.io.IOException("Could not shred ${f.name}")
+            }
+        }
+    }
+
+    /** Makes a resized / converted copy of each picture next to the original. */
+    fun convertImages(files: List<File>, maxSide: Int, format: ImageTools.Format, quality: Int) {
+        if (files.isEmpty()) return
+        _state.update { it.copy(selected = emptySet()) }
+        launchOp(R.string.converting_images, true, { files.size.toLong() }) { ticker ->
+            for (f in files) {
+                ticker.label(f.name)
+                ticker.tick(0)
+                val folder = f.parentFile ?: continue
+                ImageTools.convert(f, FileOps.uniqueTarget(folder, ImageTools.outputName(f, maxSide, format)), maxSide, format, quality)
+                ticker.tick(1)
+            }
         }
     }
 

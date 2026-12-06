@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="apk_perm_count">Mangi gayi permissions</string>
+    <string name="apk_sensitive">Sensitive permissions</string>
+    <string name="apk_none">Koi nahi</string>
+    <string name="apk_signer">Signature (SHA-256)</string>
+</resources>

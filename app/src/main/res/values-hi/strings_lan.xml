@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="lan_find">Wi-Fi पर ढूँढें</string>
+    <string name="lan_title">इस Wi-Fi पर खोज हो रही है</string>
+    <string name="lan_progress">इस नेटवर्क के पते जाँचे जा रहे हैं… %1$d%%</string>
+    <string name="lan_none">कुछ नहीं मिला। जाँचें कि NAS या PC चालू है और इसी Wi-Fi पर है।</string>
+    <string name="lan_not_on_wifi">पहले Wi-Fi से जुड़ें</string>
+    <string name="lan_found_title">इस Wi-Fi पर मिले</string>
+    <string name="lan_item">%1$s, पोर्ट %2$d: %3$s</string>
+</resources>

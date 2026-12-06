@@ -24,7 +24,7 @@
             android:id="@+id/ivIcon"
             android:layout_width="48dp"
             android:layout_height="48dp"
-            android:background="@drawable/bg_badge_neutral"
+            android:background="@drawable/bg_kind_badge"
             android:clipToOutline="true"
             android:importantForAccessibility="no"
             android:padding="10dp"

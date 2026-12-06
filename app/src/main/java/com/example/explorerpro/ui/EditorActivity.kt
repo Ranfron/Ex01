@@ -78,6 +78,7 @@ class EditorActivity : AppCompatActivity() {
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        AccentTheme.apply(this)
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
         val path = intent.getStringExtra(EXTRA_PATH)

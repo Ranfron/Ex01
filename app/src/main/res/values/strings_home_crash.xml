@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="crash_title">ExplorerPro closed unexpectedly last time</string>
+    <string name="crash_message">A crash report was saved on this phone. Nothing is sent unless you share it, and sharing helps fix the problem.</string>
+    <string name="crash_share">Share report</string>
+    <string name="crash_dismiss">No thanks, delete it</string>
+    <string name="crash_chooser">Send the report with</string>
+    <string name="home_tile_open">Open %1$s</string>
+</resources>

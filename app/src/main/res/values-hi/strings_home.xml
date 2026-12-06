@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_not_counted">अभी गिनती नहीं हुई</string>
+    <string name="home_counted">आखिरी गिनती: %1$s</string>
+    <string name="home_need_access">सेटिंग्स में \"All files access\" दें, तभी हर फ़ाइल गिनी जाएगी।</string>
+    <string name="home_scan_failed">फ़ाइलें गिनी नहीं जा सकीं। फिर से कोशिश करें।</string>
+    <string name="home_recount">फिर से गिनें</string>
+</resources>

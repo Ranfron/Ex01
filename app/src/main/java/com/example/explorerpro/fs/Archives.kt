@@ -16,13 +16,14 @@ object Archives {
     fun isZipLike(name: String): Boolean = FileKinds.ext(name) in zipLike
 
     /** Everything "Browse as archive" can open: ZIP-like files, .tar, .tar.gz, .tgz and .gz. */
-    fun canBrowse(name: String): Boolean = isZipLike(name) || Tar.handles(name)
+    fun canBrowse(name: String): Boolean = isZipLike(name) || Tar.handles(name) || SevenZip.handles(name)
 
     /** Archives that open as a folder when tapped (the others open in their own app first). */
-    fun opensOnTap(name: String): Boolean = FileKinds.ext(name).let { it == "zip" || it == "jar" } || Tar.handles(name)
+    fun opensOnTap(name: String): Boolean =
+        FileKinds.ext(name).let { it == "zip" || it == "jar" } || Tar.handles(name) || SevenZip.handles(name)
 
     /** Archives that the toolbar's Extract button unpacks. */
-    fun canExtract(name: String): Boolean = FileKinds.ext(name) == "zip" || Tar.handles(name)
+    fun canExtract(name: String): Boolean = FileKinds.ext(name) == "zip" || Tar.handles(name) || SevenZip.handles(name)
 
     /** "photos.tar.gz" -> "photos": the name of the folder an archive is unpacked into. */
     fun baseName(name: String): String {
@@ -45,6 +46,7 @@ object Archives {
     private class Item(val name: String, val dir: Boolean, val size: Long, val time: Long)
 
     private fun items(archive: File): List<Item> {
+        if (SevenZip.handles(archive.name)) return SevenZip.index(archive).map { Item(it.name, it.dir, it.size, it.time) }
         if (Tar.handles(archive.name)) return Tar.index(archive).map { Item(it.name, it.dir, it.size, it.time) }
         val out = ArrayList<Item>()
         ZipFile(archive).use { zip ->
@@ -141,6 +143,10 @@ object Archives {
             Tar.extract(archive, wanted, relative, dstDir, t)
             return
         }
+        if (SevenZip.handles(archive.name)) {
+            SevenZip.extract(archive, wanted, relative, dstDir, t)
+            return
+        }
 
         if (!dstDir.mkdirs() && !dstDir.isDirectory) throw IOException("Cannot create ${dstDir.name}")
         val root = dstDir.canonicalPath
@@ -179,6 +185,10 @@ object Archives {
         val out = File(folder, inner.substringAfterLast('/'))
         if (Tar.handles(archive.name)) {
             Tar.readTo(archive, inner, out)
+            return out
+        }
+        if (SevenZip.handles(archive.name)) {
+            SevenZip.readTo(archive, inner, out)
             return out
         }
         ZipFile(archive).use { zip ->

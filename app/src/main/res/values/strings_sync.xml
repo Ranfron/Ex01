@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sy_title">Two-way sync</string>
+    <string name="sy_empty">No sync set up yet. A sync keeps a phone folder and a folder on a connection matched, so a change on either side reaches the other.</string>
+    <string name="sy_new">New sync</string>
+    <string name="sy_close">Close</string>
+    <string name="sy_cancel">Cancel</string>
+    <string name="sy_save">Save</string>
+    <string name="sy_never">not run yet</string>
+    <string name="sy_preview">Preview</string>
+    <string name="sy_run">Run now</string>
+    <string name="sy_delete">Delete</string>
+    <string name="sy_confirm_delete">Delete the sync \"%1$s\"? The files on both sides are kept.</string>
+    <string name="sy_name">Sync name</string>
+    <string name="sy_local">Phone folder, e.g. /storage/emulated/0/Documents/Work</string>
+    <string name="sy_remote">Folder on the connection, e.g. /Sync/Work</string>
+    <string name="sy_rule">When both sides changed</string>
+    <string name="sy_rule_newer">Keep the newer copy</string>
+    <string name="sy_rule_skip">Report it and leave both</string>
+    <string name="sy_propagate">Deletions follow on the other side</string>
+    <string name="sy_propagate_hint">Off (the default): a file deleted on one side is copied back, so nothing disappears by accident.</string>
+    <string name="sy_err_folder">This folder does not exist</string>
+    <string name="sy_err_no_profile">Add a connection first (Network locations)</string>
+    <string name="sy_started">Sync started</string>
+    <string name="sy_checking">Checking both sides…</string>
+    <string name="sy_preview_title">Preview: %1$s</string>
+    <string name="sy_preview_none">Both sides already match.</string>
+    <string name="sy_send">Send: %1$s</string>
+    <string name="sy_receive">Receive: %1$s</string>
+    <string name="sy_conflict">Changed on both sides: %1$s</string>
+    <string name="sy_delete_item">Delete: %1$s</string>
+    <string name="sy_skip">Skipped (%2$s): %1$s</string>
+    <string name="sy_more">And %1$d more</string>
+    <string name="sy_counts">%1$d to send, %2$d to receive, %3$d conflicts, %4$d deletions</string>
+</resources>

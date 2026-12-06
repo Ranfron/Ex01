@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_not_counted">Not counted yet</string>
+    <string name="home_counted">Last counted %1$s</string>
+    <string name="home_need_access">Allow \"All files access\" in Settings to count every file.</string>
+    <string name="home_scan_failed">Could not count the files. Try again.</string>
+    <string name="home_recount">Count again</string>
+</resources>

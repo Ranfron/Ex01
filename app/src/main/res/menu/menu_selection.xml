@@ -87,6 +87,31 @@
         app:showAsAction="never" />
 
     <item
+        android:id="@+id/actCompare"
+        android:title="@string/compare_files"
+        app:showAsAction="never" />
+
+    <item
+        android:id="@+id/actPlayBg"
+        android:title="@string/play_background"
+        app:showAsAction="never" />
+
+    <item
+        android:id="@+id/actImageTools"
+        android:title="@string/img_tools"
+        app:showAsAction="never" />
+
+    <item
+        android:id="@+id/actHex"
+        android:title="@string/hex_view"
+        app:showAsAction="never" />
+
+    <item
+        android:id="@+id/actShred"
+        android:title="@string/shred"
+        app:showAsAction="never" />
+
+    <item
         android:id="@+id/actEncrypt"
         android:title="@string/encrypt"
         app:showAsAction="never" />

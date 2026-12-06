@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_accent">एक्सेंट रंग</string>
+    <string name="accent_sapphire">नीलम (डिफ़ॉल्ट)</string>
+    <string name="accent_monsoon">मानसून टील</string>
+    <string name="accent_saffron">केसरिया</string>
+    <string name="accent_lotus">कमल गुलाबी</string>
+    <string name="accent_peepal">पीपल हरा</string>
+    <string name="accent_graphite">ग्रेफ़ाइट</string>
+    <string name="accent_dynamic">वॉलपेपर के रंग (Android 12 और उसके बाद)</string>
+</resources>

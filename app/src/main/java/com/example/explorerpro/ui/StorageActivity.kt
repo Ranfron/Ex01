@@ -58,6 +58,7 @@ class StorageActivity : AppCompatActivity() {
     )
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        AccentTheme.apply(this)
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
         binding = ActivityStorageBinding.inflate(layoutInflater)

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_not_counted">Abhi ginti nahi hui</string>
+    <string name="home_counted">Aakhri ginti: %1$s</string>
+    <string name="home_need_access">Settings me \"All files access\" allow karo, tabhi har file ginti hogi.</string>
+    <string name="home_scan_failed">Files ginti nahi ho payi. Phir se try karo.</string>
+    <string name="home_recount">Phir se ginti karo</string>
+</resources>

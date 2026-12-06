@@ -37,7 +37,10 @@ import com.example.explorerpro.fs.Kind
 import com.example.explorerpro.fs.Location
 import com.example.explorerpro.fs.SortBy
 import com.example.explorerpro.fs.TrashBin
+import com.example.explorerpro.fs.OrganizeBy
+import com.example.explorerpro.fs.Organizer
 import com.example.explorerpro.fs.Vault
+import com.example.explorerpro.media.MusicService
 import com.example.explorerpro.fs.Volumes
 import com.example.explorerpro.fs.encode
 import com.example.explorerpro.fs.isUnder
@@ -53,6 +56,7 @@ import kotlinx.coroutines.withContext
 import java.io.File
 
 class MainActivity : AppCompatActivity() {
+    private var storageHome: StorageHomePanel? = null
 
     private lateinit var binding: ActivityMainBinding
     private lateinit var vm: MainViewModel
@@ -82,6 +86,7 @@ class MainActivity : AppCompatActivity() {
         }
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        AccentTheme.apply(this)
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
         binding = ActivityMainBinding.inflate(layoutInflater)
@@ -204,6 +209,14 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun setupDrawer() {
+        storageHome = StorageHomePanel(this, binding.drawerPanel) { category -> openCategory(category) }
+        NowPlayingBar.attach(this, binding.content)
+        CrashReporter.offerReport(this)
+        binding.drawer.addDrawerListener(object : androidx.drawerlayout.widget.DrawerLayout.SimpleDrawerListener() {
+            override fun onDrawerOpened(drawerView: View) {
+                storageHome?.refresh(force = false)
+            }
+        })
         binding.navRecent.setOnClickListener { openCategory(Category.RECENT) }
         binding.navImages.setOnClickListener { openCategory(Category.IMAGES) }
         binding.navVideos.setOnClickListener { openCategory(Category.VIDEOS) }
@@ -220,6 +233,22 @@ class MainActivity : AppCompatActivity() {
         binding.navApps.setOnClickListener {
             binding.drawer.closeDrawer(GravityCompat.START)
             startActivity(Intent(this, AppsActivity::class.java))
+        }
+        binding.navNetwork.setOnClickListener {
+            binding.drawer.closeDrawer(GravityCompat.START)
+            startActivity(Intent(this, NetworkActivity::class.java))
+        }
+        binding.navNearby.setOnClickListener {
+            binding.drawer.closeDrawer(GravityCompat.START)
+            startActivity(Intent(this, NearbyActivity::class.java))
+        }
+        binding.navSimilar.setOnClickListener {
+            binding.drawer.closeDrawer(GravityCompat.START)
+            startActivity(Intent(this, SimilarPhotosActivity::class.java))
+        }
+        binding.navTerminal.setOnClickListener {
+            binding.drawer.closeDrawer(GravityCompat.START)
+            startActivity(Intent(this, TerminalActivity::class.java))
         }
         binding.navRoot.setOnClickListener { openFolder("/") }
         binding.navTrash.setOnClickListener {
@@ -380,6 +409,11 @@ class MainActivity : AppCompatActivity() {
             vis(R.id.actCopyPath, normal)
             vis(R.id.actNewTab, normal && one != null && one.dir)
             vis(R.id.actBrowseArchive, editable && one != null && !one.dir && Archives.canBrowse(one.name))
+            vis(R.id.actCompare, editable && chosen.size == 2 && chosen.all { !it.dir && it.size <= DiffActivity.MAX_BYTES && FileKinds.ext(it.name) in FileKinds.textExt })
+            vis(R.id.actPlayBg, normal && chosen.isNotEmpty() && chosen.all { !it.dir && it.kind == Kind.AUDIO })
+            vis(R.id.actImageTools, editable && chosen.isNotEmpty() && chosen.all { !it.dir && it.kind == Kind.IMAGE && FileKinds.ext(it.name) != "gif" })
+            vis(R.id.actHex, normal && one != null && !one.dir)
+            vis(R.id.actShred, editable && chosen.isNotEmpty())
             vis(R.id.actEncrypt, editable && chosen.isNotEmpty() && chosen.none { Vault.isEncrypted(it.name) })
             vis(R.id.actDecrypt, editable && chosen.isNotEmpty() && chosen.all { !it.dir && Vault.isEncrypted(it.name) })
             vis(R.id.actProps, !inArc)
@@ -418,6 +452,7 @@ class MainActivity : AppCompatActivity() {
             menu.findItem(R.id.actEmptyTrash).isVisible = s.location is Location.Trash
             menu.findItem(R.id.actSelectDupes).isVisible = s.location is Location.Dupes
             menu.findItem(R.id.actFindJunk).isVisible = inFolder
+            menu.findItem(R.id.actOrganize).isVisible = inFolder
             menu.findItem(R.id.actSelectJunk).isVisible = s.location is Location.Junk
             menu.findItem(R.id.actSearch).isVisible = s.location !is Location.Dupes && s.location !is Location.Junk
         }
@@ -647,6 +682,27 @@ class MainActivity : AppCompatActivity() {
             R.id.actBookmarkSel -> vm.selectedEntries().singleOrNull()?.let { vm.toggleBookmark(it.path) }
             R.id.actProps -> Dialogs.properties(this, vm.selectedEntries().map { it.file })
             R.id.actRestore -> vm.restoreSelected()
+            R.id.actOrganize -> chooseOrganize()
+            R.id.actShred -> confirmShred()
+            R.id.actCompare -> {
+                val two = vm.selectedEntries().map { it.file }
+                if (two.size == 2) DiffActivity.start(this, two[0], two[1])
+            }
+            R.id.actHex -> vm.selectedEntries().singleOrNull()?.let { HexActivity.start(this, it.file) }
+            R.id.actImageTools -> {
+                val pictures = vm.selectedEntries().map { it.file }
+                if (pictures.isNotEmpty()) {
+                    ImageToolsDialog.show(this) { maxSide, format, quality -> vm.convertImages(pictures, maxSide, format, quality) }
+                }
+            }
+            R.id.actPlayBg -> {
+                val songs = vm.selectedEntries().map { it.file }
+                if (songs.isNotEmpty()) {
+                    MusicService.start(this, songs, 0)
+                    Toast.makeText(this, R.string.music_started, Toast.LENGTH_SHORT).show()
+                    vm.clearSelection()
+                }
+            }
             R.id.actEncrypt -> PasswordDialog.encrypt(this) { password, delete -> vm.encryptSelected(password, delete) }
             R.id.actDecrypt -> {
                 val files = vm.selectedEntries().map { it.file }
@@ -687,6 +743,44 @@ class MainActivity : AppCompatActivity() {
                     Dialogs.input(this, R.string.new_file_title, "") { vm.create(it, false) }
                 }
             }
+            .show()
+    }
+
+    /** "Organize files": pick how, look at what would happen, then do it. */
+    private fun chooseOrganize() {
+        val labels = listOf(R.string.organize_by_type, R.string.organize_by_month, R.string.organize_by_ext)
+            .map { getString(it) }.toTypedArray()
+        MaterialAlertDialogBuilder(this)
+            .setTitle(R.string.organize_title)
+            .setItems(labels) { _, which ->
+                vm.planOrganize(OrganizeBy.entries[which]) { plan -> confirmOrganize(plan) }
+            }
+            .show()
+    }
+
+    private fun confirmOrganize(plan: Organizer.Plan) {
+        if (plan.moves.isEmpty()) {
+            Toast.makeText(this, R.string.organize_nothing, Toast.LENGTH_SHORT).show()
+            return
+        }
+        val folders = plan.folders
+        val list = folders.take(8).joinToString("\n") { "${it.first}  (${it.second})" } + if (folders.size > 8) "\n…" else ""
+        MaterialAlertDialogBuilder(this)
+            .setTitle(getString(R.string.organize_confirm_title, plan.moves.size))
+            .setMessage(getString(R.string.organize_confirm_message, folders.size, list))
+            .setPositiveButton(R.string.organize_move) { _, _ -> vm.organize(plan) }
+            .setNegativeButton(R.string.cancel, null)
+            .show()
+    }
+
+    private fun confirmShred() {
+        val count = vm.selectedEntries().size
+        if (count == 0) return
+        MaterialAlertDialogBuilder(this)
+            .setTitle(getString(R.string.shred_title, count))
+            .setMessage(R.string.shred_message)
+            .setPositiveButton(R.string.shred_action) { _, _ -> vm.shredSelected() }
+            .setNegativeButton(R.string.cancel, null)
             .show()
     }
 

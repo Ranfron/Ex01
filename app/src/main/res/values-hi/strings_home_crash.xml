@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="crash_title">पिछली बार ExplorerPro अचानक बंद हो गया था</string>
+    <string name="crash_message">इस फ़ोन पर एक क्रैश रिपोर्ट सेव है। शेयर किए बिना कुछ भी बाहर नहीं जाता। शेयर करने से समस्या ठीक करने में मदद मिलती है।</string>
+    <string name="crash_share">रिपोर्ट शेयर करें</string>
+    <string name="crash_dismiss">नहीं, हटा दें</string>
+    <string name="crash_chooser">रिपोर्ट इससे भेजें</string>
+    <string name="home_tile_open">%1$s खोलें</string>
+</resources>

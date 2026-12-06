@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tr_title">ट्रांसफ़र</string>
+    <string name="tr_empty">अभी कोई कॉपी नहीं हो रही।\nनेटवर्क लोकेशन से डाउनलोड और अपलोड यहाँ दिखेंगे।</string>
+    <string name="tr_backups">बैकअप</string>
+    <string name="tr_clear">पूरे हो चुके हटाएँ</string>
+    <string name="tr_pause">रोकें</string>
+    <string name="tr_resume">फिर शुरू करें</string>
+    <string name="tr_cancel">रद्द करें</string>
+    <string name="tr_state_queued">कतार में</string>
+    <string name="tr_state_running">चल रहा है</string>
+    <string name="tr_state_paused">रुका हुआ</string>
+    <string name="tr_state_done">हो गया</string>
+    <string name="tr_state_failed">नहीं हुआ</string>
+    <string name="tr_state_cancelled">रद्द किया</string>
+    <string name="tr_channel">ट्रांसफ़र और बैकअप</string>
+    <string name="tr_notif_title">फ़ाइलें कॉपी हो रही हैं</string>
+    <string name="tr_notif_text">%1$d चल रहे, %2$d कतार में</string>
+    <string name="net_transfers">ट्रांसफ़र</string>
+    <string name="net_queued">ट्रांसफ़र में जोड़ा गया: %1$s</string>
+    <string name="net_queued_count">%1$d फ़ाइल(एँ) ट्रांसफ़र में जोड़ी गईं</string>
+    <string name="bk_title">शेड्यूल्ड बैकअप</string>
+    <string name="bk_empty">अभी कोई बैकअप नहीं है। बैकअप एक फ़ोन फ़ोल्डर को तय समय पर किसी कनेक्शन पर कॉपी करता है। फ़ाइलें सिर्फ़ जुड़ती या अपडेट होती हैं, कभी हटाई नहीं जातीं।</string>
+    <string name="bk_new">नया बैकअप</string>
+    <string name="bk_close">बंद करें</string>
+    <string name="bk_cancel">रद्द करें</string>
+    <string name="bk_save">सेव करें</string>
+    <string name="bk_never">अभी तक नहीं चला</string>
+    <string name="bk_paused">रुका हुआ</string>
+    <string name="bk_run_now">अभी चलाएँ</string>
+    <string name="bk_pause">शेड्यूल रोकें</string>
+    <string name="bk_resume">शेड्यूल फिर शुरू करें</string>
+    <string name="bk_delete">हटाएँ</string>
+    <string name="bk_confirm_delete">\"%1$s\" बैकअप हटाएँ? कनेक्शन पर मौजूद फ़ाइलें बनी रहेंगी।</string>
+    <string name="bk_name">बैकअप का नाम</string>
+    <string name="bk_local">फ़ोन का फ़ोल्डर, जैसे /storage/emulated/0/DCIM</string>
+    <string name="bk_remote">कनेक्शन पर फ़ोल्डर, जैसे /Backups/Phone</string>
+    <string name="bk_daily">हर दिन</string>
+    <string name="bk_weekly">हर हफ़्ते</string>
+    <string name="bk_wifi_only">सिर्फ़ Wi-Fi पर (मोबाइल डेटा नहीं)</string>
+    <string name="bk_err_folder">यह फ़ोल्डर मौजूद नहीं है</string>
+    <string name="bk_err_no_profile">पहले एक कनेक्शन जोड़ें (नेटवर्क लोकेशन)</string>
+    <string name="bk_started">बैकअप शुरू हो गया</string>
+    <string name="bk_notif_title">बैकअप चल रहा है</string>
+</resources>

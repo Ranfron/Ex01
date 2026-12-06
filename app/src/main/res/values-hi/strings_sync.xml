@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sy_title">टू-वे सिंक</string>
+    <string name="sy_empty">अभी कोई सिंक नहीं है। सिंक एक फ़ोन फ़ोल्डर और कनेक्शन के फ़ोल्डर को एक जैसा रखता है। किसी भी जगह का बदलाव दूसरी जगह पहुँचता है।</string>
+    <string name="sy_new">नया सिंक</string>
+    <string name="sy_close">बंद करें</string>
+    <string name="sy_cancel">रद्द करें</string>
+    <string name="sy_save">सेव करें</string>
+    <string name="sy_never">अभी तक नहीं चला</string>
+    <string name="sy_preview">पूर्वावलोकन देखें</string>
+    <string name="sy_run">अभी चलाएँ</string>
+    <string name="sy_delete">हटाएँ</string>
+    <string name="sy_confirm_delete">\"%1$s\" सिंक हटाएँ? दोनों तरफ़ की फ़ाइलें बनी रहेंगी।</string>
+    <string name="sy_name">सिंक का नाम</string>
+    <string name="sy_local">फ़ोन का फ़ोल्डर, जैसे /storage/emulated/0/Documents/Work</string>
+    <string name="sy_remote">कनेक्शन पर फ़ोल्डर, जैसे /Sync/Work</string>
+    <string name="sy_rule">दोनों तरफ़ बदलाव हो तो</string>
+    <string name="sy_rule_newer">नई कॉपी रखें</string>
+    <string name="sy_rule_skip">बताएँ और दोनों को वैसे ही छोड़ें</string>
+    <string name="sy_propagate">हटाना दूसरी तरफ़ भी हो</string>
+    <string name="sy_propagate_hint">बंद (डिफ़ॉल्ट): हटाई गई फ़ाइल वापस कॉपी होती है, ताकि कुछ गलती से न खो जाए।</string>
+    <string name="sy_err_folder">यह फ़ोल्डर मौजूद नहीं है</string>
+    <string name="sy_err_no_profile">पहले एक कनेक्शन जोड़ें (नेटवर्क लोकेशन)</string>
+    <string name="sy_started">सिंक शुरू हो गया</string>
+    <string name="sy_checking">दोनों तरफ़ जाँचा जा रहा है…</string>
+    <string name="sy_preview_title">पूर्वावलोकन: %1$s</string>
+    <string name="sy_preview_none">दोनों तरफ़ पहले से एक जैसा है।</string>
+    <string name="sy_send">भेजना: %1$s</string>
+    <string name="sy_receive">लेना: %1$s</string>
+    <string name="sy_conflict">दोनों तरफ़ बदलाव: %1$s</string>
+    <string name="sy_delete_item">हटाना: %1$s</string>
+    <string name="sy_skip">छोड़ा (%2$s): %1$s</string>
+    <string name="sy_more">और %1$d</string>
+    <string name="sy_counts">%1$d भेजने, %2$d लेने, %3$d टकराव, %4$d हटाने</string>
+</resources>

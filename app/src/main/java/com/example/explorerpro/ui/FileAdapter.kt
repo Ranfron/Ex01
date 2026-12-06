@@ -2,6 +2,8 @@ package com.example.explorerpro.ui
 
 import android.content.Context
 import android.content.res.ColorStateList
+import androidx.core.graphics.ColorUtils
+import androidx.core.view.ViewCompat
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -117,9 +119,10 @@ class FileAdapter(
         icon.setPadding(pad, pad, pad, pad)
         icon.scaleType = ImageView.ScaleType.CENTER_INSIDE
         icon.setImageResource(Icons.icon(e.kind))
-        ImageViewCompat.setImageTintList(
-            icon, ColorStateList.valueOf(ContextCompat.getColor(context, Icons.color(e.kind)))
-        )
+        val kindColor = ContextCompat.getColor(context, Icons.color(e.kind))
+        ImageViewCompat.setImageTintList(icon, ColorStateList.valueOf(kindColor))
+        // The badge behind the icon gets the same colour at low strength.
+        ViewCompat.setBackgroundTintList(icon, ColorStateList.valueOf(ColorUtils.setAlphaComponent(kindColor, 0x26)))
         if (!thumbs || e.virtual || !Thumbs.supports(e.kind)) return
 
         val px = (context.resources.displayMetrics.density * (if (grid) 72 else 48)).toInt()

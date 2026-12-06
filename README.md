@@ -53,6 +53,76 @@ First start: tap **Allow** on the banner and switch on **All files access** for 
   `ftp://<phone-ip>:2121`, user name anything, password the PIN. Passive mode. It is read-only when uploads are off.
   FTP sends the password without encryption: use it only on a Wi-Fi you trust.
 
+**Network locations** (v1.7, Drawer -> Network locations)
+- Save connections to a **Windows PC or NAS (SMB)**, an **SSH server (SFTP)** or a **WebDAV** server (Nextcloud, ownCloud, Synology, QNAP ...)
+- Browse them like folders: open, rename, delete, new folder, download to `Download/ExplorerPro`, upload from any app
+- Passwords are encrypted with a key kept in the Android Keystore. An SFTP server is trusted on its first connection: if its key changes later, the connection is refused
+- Plain `http://` WebDAV works but shows a warning, because the password is not encrypted on the way
+
+**Transfers and backups** (v1.8, Network locations -> Transfers icon)
+- A transfer queue runs downloads and uploads in the background: it keeps going when you leave the screen, shows a notification with progress, and lets you pause, resume or cancel every job
+- Downloads resume where they stopped after a dropped connection (partial file kept as `name.part`), and retry automatically with a growing pause
+- **Scheduled backups**: copy a phone folder (e.g. DCIM) to a saved connection every day or every week. Only new and changed files are copied, unchanged ones are skipped, and nothing is ever deleted on the connection. Optional "Wi-Fi only" uses no mobile data
+- Run a backup now from the Backups list, pause its schedule, or delete it
+
+**Look and colours** (v1.9, Settings -> Accent colour)
+- Six accent colours: Sapphire (default), Monsoon teal, Saffron, Lotus rose, Peepal green and Graphite. On Android 12 and newer you can also match the wallpaper. Changing the accent restarts the app so every screen gets it
+- Each file type has its own colour, shown as a soft tint behind its icon: folders ochre, photos green, videos violet, music magenta, apps teal, PDFs red, documents blue, archives brown. The colours are tuned separately for light and dark mode
+- Every colour is checked for contrast with `python3 docs/tools/contrast_check.py`. The check reads the app's real colour files, so it tests what ships
+- The design plan, colour tokens and the review of this pass are in `docs/DESIGN.md`
+
+**Storage at a glance** (v1.10, top of the navigation drawer)
+- A bar shows how the used space splits by file type, with one tile per type showing its size and file count. Tapping a tile opens that category
+- The numbers are saved between launches, so the drawer opens instantly. It counts again in the background when the last count is more than six hours old, or when you tap "Count again"
+- Hindi, Hinglish and English for the new screens (network, transfers, backups, accent colours, storage panel)
+
+**Nearby share** (v1.11, drawer -> Nearby share)
+- Two phones with ExplorerPro on the same Wi-Fi find each other automatically
+- The receiving phone turns on "Receive files" and shows a 4-digit PIN. The sender picks the phone, types the PIN and chooses the files
+- Files go into the transfer queue, so they show progress, can be paused, and are retried if the Wi-Fi drops. They land in `Download/ExplorerPro/Received`
+- Receiving works only while the Nearby screen is open, and a wrong PIN is refused at once
+
+**Archives and network** (v1.12)
+- 7z archives can be browsed, opened and extracted, like ZIP and TAR
+- Network locations -> "Find on Wi-Fi" looks for NAS boxes, PCs and servers on the same Wi-Fi and fills in the address for you
+- Nearby share uses a six-digit PIN from a secure random source. A phone that enters the wrong PIN five times is blocked for five minutes, and a sender checks the PIN before uploading anything
+
+**Root access** (v1.13, Network locations -> menu -> Root access)
+- On a rooted phone, browse the whole device, including folders that normal apps cannot see
+- Opens **read only** by default. Changes need the "Allow changes" choice, made each time you open it
+- System partitions (`/system`, `/vendor`, `/product`, `/apex`, `/boot`, `/data/adb`) cannot be changed from here
+- Each action runs as one command through `su`, so nothing keeps running in the background
+
+**Faster root and checks** (v1.14)
+- Root access keeps one `su` shell open for the whole session, instead of starting a new process for every action. If the shell dies, it is opened again by itself
+- Every push runs the unit tests and the colour contrast check in a separate `test` job on GitHub Actions
+
+**Two-way sync** (v1.15, Transfers -> Two-way sync)
+- Keep a phone folder and a folder on a saved connection matched. A change on either side reaches the other
+- Preview first: the plan lists what will be sent, received, kept aside or deleted, before anything moves
+- A file changed on both sides keeps the newer copy. The older copy goes to `.sync-conflicts` on the phone, so nothing is lost
+- Deletions do not follow by default: a file deleted on one side is copied back. Turn "Deletions follow" on only when you are sure
+
+**Pictures, videos and songs** (v1.17)
+- Videos continue from where you left them, even after the app is closed
+- Speed (0.5x to 2x) for videos and for songs in the background
+- Sleep timer: 15, 30 or 60 minutes, or when the current song ends
+- "About this file": camera, date, exposure and the place on a map for pictures; length, picture size and bit rate for videos and songs
+- Slideshow in the picture viewer
+- Similar photos: finds pictures that look alike in DCIM and Pictures
+
+**Video, pictures and songs, redesigned** (v1.18)
+- Video screen with its own controls: a seek bar, the time, play/pause, previous and next, and a speed chip. The controls fade while the video plays
+- Mini player at the bottom of the main screen while a song plays in the background, with its cover and a colour taken from it
+- Image viewer: name, date and size under the picture, and a filmstrip of small pictures to jump between
+
+**APK details** (v1.20)
+- Properties of an APK now also show the signing certificate fingerprint (SHA-256), how many permissions it asks for, and which of them are sensitive (camera, SMS, location, storage and similar)
+
+**Equalizer and terminal** (v1.19)
+- Equalizer for songs and videos: presets, one slider per band, kept between launches (menu on the video screen)
+- Terminal from the drawer: type a command, see its output, "cd" to move, arrows for earlier commands. Runs as ExplorerPro, never as root
+
 **Apps**
 - App manager (Drawer -> Apps and backup): all installed apps with icon, size and dates; search; sort by name, size,
   install or update date; show system apps; open, app info, share the APK, uninstall
@@ -77,6 +147,21 @@ First start: tap **Allow** on the banner and switch on **All files access** for 
 - **Better text editor** (v1.5): undo / redo (typing and backspace runs count as one step), go to line, a "Ln / Col / lines /
   characters" bar, optional line numbers, and colours for Kotlin, Java, JavaScript, C / C++, Python, shell, JSON, CSS, SQL,
   YAML / TOML / ini and HTML / XML (files up to 300,000 characters; switch them off in the menu)
+- **Organize files** (v1.6, folder menu): sorts the loose files of the open folder into sub-folders by type, by month of
+  the last change, or by extension. It shows what will move first; folders and hidden files stay; a name that is taken
+  gets "(1)" instead of being overwritten
+- **Secure delete / Shred** (v1.6, selection menu): overwrites the contents with random data, then deletes; folders too,
+  links are never followed. (Flash memory can keep old copies out of reach of any app: encrypt first for real secrecy)
+- **Compare files** (v1.6): select two text files (up to 2 MB each) to see removed / added lines side by side in colour, with
+  line numbers and unchanged parts folded away. Fewest-changes (Myers) algorithm
+- **Hex viewer** (v1.6, selection menu -> Open as hex): any file, only the visible rows are read, so gigabyte files open at
+  once; "Go to offset" in the menu
+- **Resize / convert pictures** (v1.6): copies with a chosen longest side, format (JPEG, WebP, PNG) and quality; turned the right
+  way up, with no camera or location data. The originals stay
+- **Background music** (v1.6, "Play in background" in the selection menu or the player): a foreground service with a
+  notification (previous, play / pause, next, stop), headset and Bluetooth buttons, pauses for calls, stops when the
+  headphones come out
+- **Auto refresh** (v1.6): the open folder updates by itself when a file appears, changes or disappears
 - **App lock** (v1.4, Settings): asks for the phone's own PIN / pattern / password / fingerprint when the app comes back after
   30 seconds in the background. No password of its own is stored. While it is on, screenshots and the recent-apps preview
   are blocked on every screen of the app
@@ -106,6 +191,9 @@ app/src/main/java/com/example/explorerpro/
   fs/JunkFinder.kt       junk cleaner scan
   fs/Tar.kt              tar / tar.gz / gz reader and writer (no library)
   fs/Vault.kt            password encryption (.epro files)
+  media/MusicService.kt  background music (service, notification, media session)
+  fs/Organizer.kt, fs/Shred.kt, fs/ImageTools.kt   organize, secure delete, picture copies
+  ui/DiffActivity.kt, ui/HexActivity.kt   file comparison and hex viewer (text/TextDiff.kt, text/HexDump.kt)
   text/                  EditHistory (undo / redo), Highlighter (source colours), TextLines (line / column)
   ui/PasswordDialog.kt   password prompt for Vault; ui/EditorEditText.kt the editor field with the line-number gutter
   ui/EditorActivity.kt   text editor            ui/SettingsActivity.kt   language, theme, switches
@@ -122,10 +210,12 @@ and keeps updates compatible. For a real release create your own key with `keyto
 
 - All files access is allowed for sideloaded apps. Google Play only allows it for file-manager apps after a review.
 - Android 11+ still blocks other apps' `Android/data` and `Android/obb` folders for every app without special tools.
-- Not included yet: root access, SFTP / SMB / cloud storage, browsing inside RAR / 7z archives, background music playback.
+- Not included yet: root access, cloud storage (S3, Google Drive), browsing inside RAR / 7z archives.
 The app manager uses QUERY_ALL_PACKAGES, which Google Play only allows for certain app types (sideloaded APKs are fine).
 
 ## Credits
 
 Fonts: Poppins (SIL Open Font License, see `FONT-LICENSE-Poppins-OFL.txt`).
 Icons: Material Symbols (Apache License 2.0).
+
+**Releasing:** see `docs/RELEASE_CHECKLIST.md` and `docs/CHANGELOG.md`.

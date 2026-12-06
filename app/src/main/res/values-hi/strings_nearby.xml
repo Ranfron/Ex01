@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tool_nearby">पास में शेयर</string>
+    <string name="nearby_title">पास में शेयर</string>
+    <string name="nearby_receive_title">फ़ाइलें लें</string>
+    <string name="nearby_receive_hint">जब तक यह स्क्रीन खुली है, पास के फ़ोन आपको फ़ाइलें भेज सकते हैं। दोनों फ़ोन एक ही Wi-Fi पर हों।</string>
+    <string name="nearby_pin_hint">भेजने वाले को यह PIN बताएँ</string>
+    <string name="nearby_last_received">अभी मिली: %1$s</string>
+    <string name="nearby_devices">पास के फ़ोन</string>
+    <string name="nearby_empty">अभी कोई ExplorerPro फ़ोन नहीं मिला। दोनों फ़ोन एक ही Wi-Fi पर होने चाहिए।</string>
+    <string name="nearby_pin_title">%1$s का PIN डालें</string>
+    <string name="nearby_pin_field">6 अंकों का PIN</string>
+    <string name="nearby_bad_pin">PIN 6 अंकों का होना चाहिए</string>
+    <string name="nearby_blocked">%1$s ने गलत PIN बहुत बार डाला, इसलिए कुछ मिनट के लिए ब्लॉक है।</string>
+    <string name="nearby_sending">%1$d फ़ाइल(एँ) %2$s को भेजने के लिए कतार में</string>
+    <string name="nearby_received">%1$s मिली</string>
+    <string name="nearby_failed">रिसीव शुरू नहीं हो सका: %1$s</string>
+</resources>

@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="eq_menu">इक्वलाइज़र</string>
+    <string name="eq_title">इक्वलाइज़र</string>
+    <string name="eq_enable">इक्वलाइज़र चालू</string>
+    <string name="eq_preset">प्रीसेट</string>
+    <string name="eq_custom">अपना (कस्टम)</string>
+    <string name="eq_reset">रीसेट करें</string>
+    <string name="eq_nothing">पहले कोई गाना या वीडियो चलाएँ, फिर इक्वलाइज़र खोलें।</string>
+    <string name="eq_unsupported">इस फ़ोन में इक्वलाइज़र उपलब्ध नहीं है।</string>
+    <string name="tool_terminal">टर्मिनल</string>
+    <string name="term_title">टर्मिनल</string>
+    <string name="term_hint">कमांड ExplorerPro के रूप में चलती हैं, root के रूप में नहीं। delete वाली कमांड में सावधानी रखें।</string>
+    <string name="term_run">चलाएँ</string>
+    <string name="term_stop">रोकें</string>
+    <string name="term_older">पिछली</string>
+    <string name="term_newer">अगली</string>
+    <string name="term_cwd">फ़ोल्डर: %1$s</string>
+    <string name="term_cd_missing">cd: ऐसा फ़ोल्डर नहीं है: %1$s</string>
+    <string name="term_exit">exit %1$d</string>
+    <string name="term_stopped">रुक गया</string>
+</resources>

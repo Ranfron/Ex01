@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_accent">Accent colour</string>
+    <string name="accent_sapphire">Sapphire (default)</string>
+    <string name="accent_monsoon">Monsoon teal</string>
+    <string name="accent_saffron">Saffron</string>
+    <string name="accent_lotus">Lotus rose</string>
+    <string name="accent_peepal">Peepal green</string>
+    <string name="accent_graphite">Graphite</string>
+    <string name="accent_dynamic">Match my wallpaper (Android 12 and newer)</string>
+</resources>

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="lan_find">Wi-Fi par dhoondo</string>
+    <string name="lan_title">Is Wi-Fi par dhoond rahe hain</string>
+    <string name="lan_progress">Is network ke addresses check ho rahe hain… %1$d%%</string>
+    <string name="lan_none">Kuch nahi mila. Check karo ki NAS ya PC on hai aur isi Wi-Fi par hai.</string>
+    <string name="lan_not_on_wifi">Pehle Wi-Fi se connect karo</string>
+    <string name="lan_found_title">Is Wi-Fi par mila</string>
+    <string name="lan_item">%1$s, port %2$d: %3$s</string>
+</resources>

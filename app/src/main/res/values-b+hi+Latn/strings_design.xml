@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_accent">Accent colour</string>
+    <string name="accent_sapphire">Sapphire (default)</string>
+    <string name="accent_monsoon">Monsoon teal</string>
+    <string name="accent_saffron">Kesari (saffron)</string>
+    <string name="accent_lotus">Lotus gulabi</string>
+    <string name="accent_peepal">Peepal hara</string>
+    <string name="accent_graphite">Graphite (slate)</string>
+    <string name="accent_dynamic">Wallpaper ke rang (Android 12 aur uske baad)</string>
+</resources>

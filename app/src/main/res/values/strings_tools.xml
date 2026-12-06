@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="eq_menu">Equalizer</string>
+    <string name="eq_title">Equalizer</string>
+    <string name="eq_enable">Equalizer on</string>
+    <string name="eq_preset">Preset</string>
+    <string name="eq_custom">Custom</string>
+    <string name="eq_reset">Reset</string>
+    <string name="eq_nothing">Start a song or a video first, then open the equalizer.</string>
+    <string name="eq_unsupported">This phone does not offer an equalizer.</string>
+    <string name="tool_terminal">Terminal</string>
+    <string name="term_title">Terminal</string>
+    <string name="term_hint">Commands run as ExplorerPro, not as root. Be careful with delete commands.</string>
+    <string name="term_run">Run</string>
+    <string name="term_stop">Stop</string>
+    <string name="term_older">Older</string>
+    <string name="term_newer">Newer</string>
+    <string name="term_cwd">Folder: %1$s</string>
+    <string name="term_cd_missing">cd: no such folder: %1$s</string>
+    <string name="term_exit">exit %1$d</string>
+    <string name="term_stopped">Stopped</string>
+</resources>

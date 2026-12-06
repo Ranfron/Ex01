@@ -148,6 +148,7 @@ class AppsActivity : AppCompatActivity() {
     private var filter = ""
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        AccentTheme.apply(this)
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
         binding = ActivityAppsBinding.inflate(layoutInflater)

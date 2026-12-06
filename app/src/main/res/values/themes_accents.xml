@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.ExplorerPro.Monsoon" parent="Theme.ExplorerPro">
+        <item name="colorPrimary">@color/accent_monsoon_primary</item>
+        <item name="colorOnPrimary">@color/accent_monsoon_on_primary</item>
+        <item name="colorPrimaryContainer">@color/accent_monsoon_container</item>
+        <item name="colorOnPrimaryContainer">@color/accent_monsoon_on_container</item>
+    </style>
+
+    <style name="Theme.ExplorerPro.Saffron" parent="Theme.ExplorerPro">
+        <item name="colorPrimary">@color/accent_saffron_primary</item>
+        <item name="colorOnPrimary">@color/accent_saffron_on_primary</item>
+        <item name="colorPrimaryContainer">@color/accent_saffron_container</item>
+        <item name="colorOnPrimaryContainer">@color/accent_saffron_on_container</item>
+    </style>
+
+    <style name="Theme.ExplorerPro.Lotus" parent="Theme.ExplorerPro">
+        <item name="colorPrimary">@color/accent_lotus_primary</item>
+        <item name="colorOnPrimary">@color/accent_lotus_on_primary</item>
+        <item name="colorPrimaryContainer">@color/accent_lotus_container</item>
+        <item name="colorOnPrimaryContainer">@color/accent_lotus_on_container</item>
+    </style>
+
+    <style name="Theme.ExplorerPro.Peepal" parent="Theme.ExplorerPro">
+        <item name="colorPrimary">@color/accent_peepal_primary</item>
+        <item name="colorOnPrimary">@color/accent_peepal_on_primary</item>
+        <item name="colorPrimaryContainer">@color/accent_peepal_container</item>
+        <item name="colorOnPrimaryContainer">@color/accent_peepal_on_container</item>
+    </style>
+
+    <style name="Theme.ExplorerPro.Graphite" parent="Theme.ExplorerPro">
+        <item name="colorPrimary">@color/accent_graphite_primary</item>
+        <item name="colorOnPrimary">@color/accent_graphite_on_primary</item>
+        <item name="colorPrimaryContainer">@color/accent_graphite_container</item>
+        <item name="colorOnPrimaryContainer">@color/accent_graphite_on_container</item>
+    </style>
+</resources>

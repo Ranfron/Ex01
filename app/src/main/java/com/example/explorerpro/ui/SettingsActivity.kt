@@ -8,6 +8,11 @@ import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.os.LocaleListCompat
 import com.example.explorerpro.R
 import com.example.explorerpro.databinding.ActivitySettingsBinding
+import android.content.Intent
+import android.graphics.drawable.GradientDrawable
+import android.os.Build
+import android.view.View
+import androidx.core.content.ContextCompat
 import com.example.explorerpro.util.AllFiles
 import com.example.explorerpro.util.AppLock
 import com.example.explorerpro.util.Prefs
@@ -17,6 +22,7 @@ class SettingsActivity : AppCompatActivity() {
     private lateinit var binding: ActivitySettingsBinding
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        AccentTheme.apply(this)
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
         binding = ActivitySettingsBinding.inflate(layoutInflater)
@@ -71,6 +77,7 @@ class SettingsActivity : AppCompatActivity() {
                 AppCompatDelegate.setDefaultNightMode(mode)
             }
         }
+        setupAccentPicker()
         binding.swHidden.setOnCheckedChangeListener { _, checked -> Prefs.setShowHidden(this, checked) }
         binding.swThumbs.setOnCheckedChangeListener { _, checked -> Prefs.setThumbs(this, checked) }
         binding.swConfirmDelete.setOnCheckedChangeListener { _, checked -> Prefs.setConfirmDelete(this, checked) }
@@ -104,6 +111,63 @@ class SettingsActivity : AppCompatActivity() {
     }
 
     @Suppress("DEPRECATION")
+    /** The accent swatches. Picking one restarts the app, so every open screen gets the new colours. */
+    private fun setupAccentPicker() {
+        val density = resources.displayMetrics.density
+        val swatches = linkedMapOf(
+            binding.rbAccSapphire to R.color.brand_primary,
+            binding.rbAccMonsoon to R.color.accent_monsoon_primary,
+            binding.rbAccSaffron to R.color.accent_saffron_primary,
+            binding.rbAccLotus to R.color.accent_lotus_primary,
+            binding.rbAccPeepal to R.color.accent_peepal_primary,
+            binding.rbAccGraphite to R.color.accent_graphite_primary
+        )
+        for ((button, colorRes) in swatches) {
+            val dot = GradientDrawable().apply {
+                shape = GradientDrawable.OVAL
+                setColor(ContextCompat.getColor(this@SettingsActivity, colorRes))
+                setSize((20 * density).toInt(), (20 * density).toInt())
+            }
+            button.setCompoundDrawablesRelativeWithIntrinsicBounds(dot, null, null, null)
+        }
+        // Wallpaper colours need Android 12 (API 31). Older phones do not see the option.
+        binding.rbAccDynamic.visibility =
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) View.VISIBLE else View.GONE
+
+        binding.rgAccent.check(
+            when (Prefs.accent(this)) {
+                "monsoon" -> R.id.rbAccMonsoon
+                "saffron" -> R.id.rbAccSaffron
+                "lotus" -> R.id.rbAccLotus
+                "peepal" -> R.id.rbAccPeepal
+                "graphite" -> R.id.rbAccGraphite
+                "dynamic" -> R.id.rbAccDynamic
+                else -> R.id.rbAccSapphire
+            }
+        )
+        binding.rgAccent.setOnCheckedChangeListener { _, checkedId ->
+            val picked = accentFor(checkedId)
+            if (picked != Prefs.accent(this)) {
+                Prefs.setAccent(this, picked)
+                // Start again from the main screen, so no open screen keeps the old colours.
+                startActivity(
+                    Intent(this, MainActivity::class.java)
+                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
+                )
+            }
+        }
+    }
+
+    private fun accentFor(checkedId: Int): String = when (checkedId) {
+        R.id.rbAccMonsoon -> "monsoon"
+        R.id.rbAccSaffron -> "saffron"
+        R.id.rbAccLotus -> "lotus"
+        R.id.rbAccPeepal -> "peepal"
+        R.id.rbAccGraphite -> "graphite"
+        R.id.rbAccDynamic -> "dynamic"
+        else -> "sapphire"
+    }
+
     private fun versionName(): String = try {
         packageManager.getPackageInfo(packageName, 0).versionName ?: ""
     } catch (_: Exception) {

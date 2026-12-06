@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="speed_menu">गति</string>
+    <string name="speed_title_video">वीडियो की गति</string>
+    <string name="speed_title_music">गाने की गति</string>
+    <string name="sleep_menu">स्लीप टाइमर</string>
+    <string name="sleep_title">इसके बाद रोकें</string>
+    <string name="sleep_15">15 मिनट</string>
+    <string name="sleep_30">30 मिनट</string>
+    <string name="sleep_60">1 घंटा</string>
+    <string name="sleep_song">यह गाना खत्म होने पर</string>
+    <string name="sleep_off">टाइमर बंद करें</string>
+    <string name="sleep_set">स्लीप टाइमर बदला गया</string>
+    <string name="info_menu">इस फ़ाइल के बारे में</string>
+    <string name="info_title">इस फ़ाइल के बारे में</string>
+    <string name="info_taken">कब ली गई: %1$s</string>
+    <string name="info_camera">कैमरा: %1$s</string>
+    <string name="info_exposure">एक्सपोज़र: %1$s</string>
+    <string name="info_aperture">एपर्चर: %1$s</string>
+    <string name="info_iso">ISO: %1$s</string>
+    <string name="info_focal">फ़ोकल लेंथ: %1$s</string>
+    <string name="info_picture">तस्वीर का आकार: %1$s</string>
+    <string name="info_place">जगह: %1$s</string>
+    <string name="info_map">मैप में खोलें</string>
+    <string name="info_size">आकार: %1$s</string>
+    <string name="info_length">अवधि: %1$s</string>
+    <string name="info_rate">बिट रेट: %1$s</string>
+    <string name="info_type">प्रकार: %1$s</string>
+    <string name="info_unknown">इस फ़ाइल में कोई जानकारी नहीं मिली।</string>
+    <string name="slideshow_menu">स्लाइडशो</string>
+    <string name="slideshow_on">स्लाइडशो चालू: हर 4 सेकंड में अगली तस्वीर</string>
+    <string name="slideshow_off">स्लाइडशो बंद</string>
+    <string name="tool_similar">मिलती-जुलती तस्वीरें</string>
+    <string name="similar_scanning">तस्वीर %1$d देखी जा रही है…</string>
+    <string name="similar_found">%1$d समूह मिलती-जुलती तस्वीरों के</string>
+    <string name="similar_none">DCIM या Pictures में मिलती-जुलती तस्वीरें नहीं मिलीं।</string>
+    <string name="similar_group">%1$d एक जैसी दिखती हैं</string>
+</resources>

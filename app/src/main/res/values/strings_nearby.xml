@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tool_nearby">Nearby share</string>
+    <string name="nearby_title">Nearby share</string>
+    <string name="nearby_receive_title">Receive files</string>
+    <string name="nearby_receive_hint">While this screen is open, phones nearby can send you files. Both phones need to be on the same Wi-Fi.</string>
+    <string name="nearby_pin_hint">Tell the sender this PIN</string>
+    <string name="nearby_last_received">Last received: %1$s</string>
+    <string name="nearby_devices">Phones nearby</string>
+    <string name="nearby_empty">No ExplorerPro phone found yet. Both phones must be on the same Wi-Fi network.</string>
+    <string name="nearby_pin_title">Enter the PIN of %1$s</string>
+    <string name="nearby_pin_field">6-digit PIN</string>
+    <string name="nearby_bad_pin">The PIN must be 6 digits</string>
+    <string name="nearby_blocked">%1$s entered the wrong PIN too often, so it is blocked for a few minutes.</string>
+    <string name="nearby_sending">%1$d file(s) queued for %2$s</string>
+    <string name="nearby_received">Received %1$s</string>
+    <string name="nearby_failed">Could not start receiving: %1$s</string>
+</resources>

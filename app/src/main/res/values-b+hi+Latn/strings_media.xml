@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="speed_menu">Speed</string>
+    <string name="speed_title_video">Video ki speed</string>
+    <string name="speed_title_music">Gaane ki speed</string>
+    <string name="sleep_menu">Sleep timer</string>
+    <string name="sleep_title">Iske baad band karo</string>
+    <string name="sleep_15">15 minute</string>
+    <string name="sleep_30">30 minute</string>
+    <string name="sleep_60">1 ghanta</string>
+    <string name="sleep_song">Ye gaana khatam hone par</string>
+    <string name="sleep_off">Timer band karo</string>
+    <string name="sleep_set">Sleep timer badal diya</string>
+    <string name="info_menu">Is file ke baare me</string>
+    <string name="info_title">Is file ke baare me</string>
+    <string name="info_taken">Kab li gayi: %1$s</string>
+    <string name="info_camera">Camera: %1$s</string>
+    <string name="info_exposure">Exposure: %1$s</string>
+    <string name="info_aperture">Aperture: %1$s</string>
+    <string name="info_iso">ISO: %1$s</string>
+    <string name="info_focal">Focal length: %1$s</string>
+    <string name="info_picture">Picture ka size: %1$s</string>
+    <string name="info_place">Jagah: %1$s</string>
+    <string name="info_map">Maps me kholo</string>
+    <string name="info_size">Size: %1$s</string>
+    <string name="info_length">Length: %1$s</string>
+    <string name="info_rate">Bit rate: %1$s</string>
+    <string name="info_type">Type: %1$s</string>
+    <string name="info_unknown">Is file me koi jaankari nahi mili.</string>
+    <string name="slideshow_menu">Slideshow</string>
+    <string name="slideshow_on">Slideshow chalu: har 4 second me agli picture</string>
+    <string name="slideshow_off">Slideshow band</string>
+    <string name="tool_similar">Mile-julte photos</string>
+    <string name="similar_scanning">Picture %1$d dekh rahe hain…</string>
+    <string name="similar_found">%1$d group mile-julte photos ke</string>
+    <string name="similar_none">DCIM ya Pictures me mile-julte photos nahi mile.</string>
+    <string name="similar_group">%1$d ek jaise dikhte hain</string>
+</resources>

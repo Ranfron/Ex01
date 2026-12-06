@@ -40,20 +40,23 @@
 
     <color name="badge_neutral">#FF252B37</color>
 
-    <color name="kind_folder">#FFFFCA28</color>
-    <color name="kind_image">#FF66D19E</color>
-    <color name="kind_video">#FFC58BEA</color>
-    <color name="kind_audio">#FFFFB070</color>
-    <color name="kind_archive">#FFC7A89B</color>
-    <color name="kind_apk">#FF81C784</color>
+    <color name="kind_folder">#FFFFC94D</color>
+    <color name="kind_image">#FF6FD694</color>
+    <color name="kind_video">#FFB78AE0</color>
+    <color name="kind_audio">#FFF48FB1</color>
+    <color name="kind_archive">#FFBCA196</color>
+    <color name="kind_apk">#FF4DB6AC</color>
     <color name="kind_pdf">#FFFF8A80</color>
     <color name="kind_doc">#FF8AB4F8</color>
-    <color name="kind_text">#FFBDC1C6</color>
-    <color name="kind_other">#FFC4C7C5</color>
+    <color name="kind_text">#FFB0B5BE</color>
+    <color name="kind_other">#FFA0A7B6</color>
     <!-- Source code colours in the editor -->
     <color name="syntax_keyword">#FFCE93D8</color>
     <color name="syntax_string">#FFA5D6A7</color>
     <color name="syntax_comment">#FF9E9E9E</color>
     <color name="syntax_number">#FF90CAF9</color>
     <color name="syntax_tag">#FFEF9A9A</color>
+    <!-- Text comparison: added and removed lines -->
+    <color name="diff_added">#4400C853</color>
+    <color name="diff_removed">#44FF5252</color>
 </resources>

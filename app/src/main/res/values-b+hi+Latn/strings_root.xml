@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="root_profile_name">Root access, is phone par</string>
+    <string name="root_title">Root access se kholo</string>
+    <string name="root_warning">Root se ExplorerPro is phone ki har file padh sakta hai, system files bhi. Sirf padhna sabse safe hai. Root se kiya gaya badlaav wapas nahi hota.</string>
+    <string name="root_open_read_only">Sirf padho</string>
+    <string name="root_open_write">Badlaav allow karo</string>
+    <string name="root_denied">Root grant nahi hai. Apne superuser app (jaise Magisk) me ExplorerPro ko root do, phir try karo.</string>
+    <string name="net_hint_root">Is connection ke liye zaroori nahi</string>
+    <string name="net_root_menu">Root access</string>
+</resources>

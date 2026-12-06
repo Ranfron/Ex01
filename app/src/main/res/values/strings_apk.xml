@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="apk_perm_count">Permissions requested</string>
+    <string name="apk_sensitive">Sensitive permissions</string>
+    <string name="apk_none">None</string>
+    <string name="apk_signer">Signed by (SHA-256)</string>
+</resources>

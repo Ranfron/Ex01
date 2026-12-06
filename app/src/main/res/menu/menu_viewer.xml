@@ -17,4 +17,6 @@
         android:id="@+id/actProps"
         android:title="@string/properties"
         app:showAsAction="never" />
+    <item android:id="@+id/actInfo" android:title="@string/info_menu" app:showAsAction="never" />
+    <item android:id="@+id/actSlideshow" android:title="@string/slideshow_menu" app:showAsAction="never" />
 </menu>

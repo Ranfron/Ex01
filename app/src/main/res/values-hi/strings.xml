@@ -296,4 +296,60 @@
     <string name="editor_highlight">कोड के रंग</string>
     <string name="editor_status">पंक्ति %1$d, कॉलम %2$d • %3$d लाइनें • %4$d अक्षर</string>
     <string name="editor_status_sel">%1$d चुने गए</string>
+
+    <!-- v1.6: organize, shred, compare, hex, picture tools, background music -->
+    <string name="organize_menu">फ़ाइलें व्यवस्थित करें…</string>
+    <string name="organize_title">बिखरी फ़ाइलों को इस आधार पर व्यवस्थित करें</string>
+    <string name="organize_by_type">प्रकार (चित्र, वीडियो, दस्तावेज़…)</string>
+    <string name="organize_by_month">आख़िरी बदलाव का महीना</string>
+    <string name="organize_by_ext">एक्सटेंशन</string>
+    <string name="organize_confirm_title">%1$d फ़ाइलें फ़ोल्डरों में रखें?</string>
+    <string name="organize_confirm_message">ये इसी फ़ोल्डर के अंदर %1$d नए या मौजूदा फ़ोल्डरों में जाएँगी:
+
+%2$s</string>
+    <string name="organize_move">यहाँ रखें</string>
+    <string name="organize_nothing">यहाँ व्यवस्थित करने लायक कोई बिखरी फ़ाइल नहीं है</string>
+    <string name="organizing">व्यवस्थित हो रहा है…</string>
+    <string name="shred">श्रेड (सुरक्षित मिटाएँ)…</string>
+    <string name="shred_title">%1$d आइटम श्रेड करें?</string>
+    <string name="shred_message">सामग्री पर बेतरतीब डेटा लिखा जाएगा और फिर आइटम हमेशा के लिए मिटा दिए जाएँगे। इसे वापस नहीं किया जा सकता। फ़्लैश मेमोरी में कुछ पुराना डेटा ऐसी जगह बच सकता है जहाँ यह ऐप नहीं पहुँच सकता, इसलिए असली गोपनीयता के लिए पहले फ़ाइलें एन्क्रिप्ट करें।</string>
+    <string name="shred_action">श्रेड करें</string>
+    <string name="shredding">श्रेड हो रहा है…</string>
+    <string name="compare_files">फ़ाइलों की तुलना करें</string>
+    <string name="diff_summary">%1$d लाइनें जुड़ीं, %2$d लाइनें हटीं</string>
+    <string name="diff_identical">दोनों फ़ाइलें एक जैसी हैं</string>
+    <string name="diff_too_different">दोनों फ़ाइलें बहुत अलग हैं, इसलिए एक हटाए और एक जोड़े गए ब्लॉक के रूप में दिखाई गई हैं</string>
+    <string name="diff_skipped">⋯ %1$d अपरिवर्तित लाइनें ⋯</string>
+    <string name="diff_truncated">⋯ %1$d और लाइनें नहीं दिखाई गईं ⋯</string>
+    <string name="diff_too_big">2 MB से बड़ी फ़ाइलों की तुलना नहीं हो सकती</string>
+    <string name="diff_loading">तुलना हो रही है…</string>
+    <string name="hex_view">हेक्स में खोलें</string>
+    <string name="hex_goto">ऑफ़सेट पर जाएँ…</string>
+    <string name="hex_goto_title">ऑफ़सेट (हेक्स संख्या)</string>
+    <string name="hex_bad_offset">यह हेक्स संख्या नहीं है</string>
+    <string name="hex_empty">फ़ाइल ख़ाली है</string>
+    <string name="img_tools">चित्रों का साइज़ बदलें / कन्वर्ट करें…</string>
+    <string name="img_title">साइज़ बदलें / कन्वर्ट करें</string>
+    <string name="img_size">सबसे लंबी भुजा</string>
+    <string name="img_format">फ़ॉर्मैट</string>
+    <string name="img_quality">क्वालिटी</string>
+    <string name="img_size_original">साइज़ वही रखें</string>
+    <string name="img_px">%1$d px</string>
+    <string name="img_q_high">ऊँची (95)</string>
+    <string name="img_q_good">अच्छी (85)</string>
+    <string name="img_q_medium">मध्यम (70)</string>
+    <string name="img_q_low">छोटी फ़ाइल (50)</string>
+    <string name="img_note">मूल फ़ाइलों के पास कॉपियाँ बनती हैं। कॉपियाँ सही दिशा में होती हैं और उनमें कैमरा या लोकेशन का डेटा नहीं होता।</string>
+    <string name="img_start">कॉपियाँ बनाएँ</string>
+    <string name="converting_images">चित्र बदले जा रहे हैं…</string>
+    <string name="play_background">बैकग्राउंड में चलाएँ</string>
+    <string name="music_started">बैकग्राउंड में चल रहा है</string>
+    <string name="music_channel_name">संगीत प्लेबैक</string>
+    <string name="music_channel_desc">बैकग्राउंड में चल रहे संगीत के कंट्रोल</string>
+    <string name="music_play">चलाएँ</string>
+    <string name="music_pause">रोकें</string>
+    <string name="music_next">अगला</string>
+    <string name="music_prev">पिछला</string>
+    <string name="music_stop">बंद करें</string>
+    <string name="music_position">%2$d में से %1$d</string>
 </resources>

@@ -63,6 +63,11 @@
         app:showAsAction="never" />
 
     <item
+        android:id="@+id/actOrganize"
+        android:title="@string/organize_menu"
+        app:showAsAction="never" />
+
+    <item
         android:id="@+id/actFindJunk"
         android:title="@string/find_junk"
         app:showAsAction="never" />

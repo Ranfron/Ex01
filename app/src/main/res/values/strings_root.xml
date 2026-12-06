@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="root_profile_name">This phone, with root access</string>
+    <string name="root_title">Open with root access</string>
+    <string name="root_warning">Root lets ExplorerPro read every file on this phone, including system files. Read only is the safe choice. Changes made with root cannot be undone.</string>
+    <string name="root_open_read_only">Read only</string>
+    <string name="root_open_write">Allow changes</string>
+    <string name="root_denied">Root is not granted. Give ExplorerPro root in your superuser app (for example Magisk), then try again.</string>
+    <string name="net_hint_root">Not needed for this connection</string>
+    <string name="net_root_menu">Root access</string>
+</resources>

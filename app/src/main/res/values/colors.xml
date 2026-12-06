@@ -50,16 +50,16 @@
     <color name="badge_neutral">#FFE9EDF6</color>
 
     <!-- File type colours (icons in the file list) -->
-    <color name="kind_folder">#FFF2A900</color>
-    <color name="kind_image">#FF2E9E5B</color>
-    <color name="kind_video">#FF8E44AD</color>
-    <color name="kind_audio">#FFE67E22</color>
-    <color name="kind_archive">#FF8D6E63</color>
-    <color name="kind_apk">#FF43A047</color>
-    <color name="kind_pdf">#FFD93025</color>
-    <color name="kind_doc">#FF1A73E8</color>
+    <color name="kind_folder">#FF8A5A00</color>
+    <color name="kind_image">#FF1E7A43</color>
+    <color name="kind_video">#FF7E57C2</color>
+    <color name="kind_audio">#FFC2185B</color>
+    <color name="kind_archive">#FF7B5E53</color>
+    <color name="kind_apk">#FF00796B</color>
+    <color name="kind_pdf">#FFC62828</color>
+    <color name="kind_doc">#FF1A6FD1</color>
     <color name="kind_text">#FF5F6368</color>
-    <color name="kind_other">#FF6B7385</color>
+    <color name="kind_other">#FF5E6679</color>
     <!-- The grey piece of the storage bar: space no file manager can read. -->
     <color name="usage_system">#9E9E9E</color>
     <!-- Source code colours in the editor -->
@@ -68,4 +68,28 @@
     <color name="syntax_comment">#FF757575</color>
     <color name="syntax_number">#FF1565C0</color>
     <color name="syntax_tag">#FFC62828</color>
+    <!-- Text comparison: added and removed lines -->
+    <color name="diff_added">#3300A040</color>
+    <color name="diff_removed">#33E53935</color>
+    <!-- Accent presets (light). Checked by docs/tools/contrast_check.py -->
+    <color name="accent_monsoon_primary">#FF00696A</color>
+    <color name="accent_monsoon_on_primary">#FFFFFFFF</color>
+    <color name="accent_monsoon_container">#FF9CF0F1</color>
+    <color name="accent_monsoon_on_container">#FF002020</color>
+    <color name="accent_saffron_primary">#FF8F5200</color>
+    <color name="accent_saffron_on_primary">#FFFFFFFF</color>
+    <color name="accent_saffron_container">#FFFFDCB8</color>
+    <color name="accent_saffron_on_container">#FF2A1700</color>
+    <color name="accent_lotus_primary">#FFA23A6A</color>
+    <color name="accent_lotus_on_primary">#FFFFFFFF</color>
+    <color name="accent_lotus_container">#FFFFD9E6</color>
+    <color name="accent_lotus_on_container">#FF3B0020</color>
+    <color name="accent_peepal_primary">#FF2E6B30</color>
+    <color name="accent_peepal_on_primary">#FFFFFFFF</color>
+    <color name="accent_peepal_container">#FFC4EFC4</color>
+    <color name="accent_peepal_on_container">#FF00210A</color>
+    <color name="accent_graphite_primary">#FF3E4756</color>
+    <color name="accent_graphite_on_primary">#FFFFFFFF</color>
+    <color name="accent_graphite_container">#FFDCE2EE</color>
+    <color name="accent_graphite_on_container">#FF161C27</color>
 </resources>

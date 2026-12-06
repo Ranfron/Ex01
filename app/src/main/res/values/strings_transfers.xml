@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tr_title">Transfers</string>
+    <string name="tr_empty">Nothing is copying right now.\nDownloads and uploads from Network locations appear here.</string>
+    <string name="tr_backups">Backups</string>
+    <string name="tr_clear">Clear finished</string>
+    <string name="tr_pause">Pause</string>
+    <string name="tr_resume">Resume</string>
+    <string name="tr_cancel">Cancel</string>
+    <string name="tr_state_queued">Waiting</string>
+    <string name="tr_state_running">Running</string>
+    <string name="tr_state_paused">Paused</string>
+    <string name="tr_state_done">Done</string>
+    <string name="tr_state_failed">Failed</string>
+    <string name="tr_state_cancelled">Cancelled</string>
+    <string name="tr_channel">Transfers and backups</string>
+    <string name="tr_notif_title">Transferring files</string>
+    <string name="tr_notif_text">%1$d running, %2$d waiting</string>
+    <string name="net_transfers">Transfers</string>
+    <string name="net_queued">Added to transfers: %1$s</string>
+    <string name="net_queued_count">%1$d file(s) added to transfers</string>
+    <string name="bk_title">Scheduled backups</string>
+    <string name="bk_empty">No backups yet. A backup copies a phone folder to a connection on a schedule. Files are only added or updated, never deleted.</string>
+    <string name="bk_new">New backup</string>
+    <string name="bk_close">Close</string>
+    <string name="bk_cancel">Cancel</string>
+    <string name="bk_save">Save</string>
+    <string name="bk_never">not run yet</string>
+    <string name="bk_paused">paused</string>
+    <string name="bk_run_now">Run now</string>
+    <string name="bk_pause">Pause schedule</string>
+    <string name="bk_resume">Resume schedule</string>
+    <string name="bk_delete">Delete</string>
+    <string name="bk_confirm_delete">Delete the backup \"%1$s\"? Files already on the connection are kept.</string>
+    <string name="bk_name">Backup name</string>
+    <string name="bk_local">Phone folder, e.g. /storage/emulated/0/DCIM</string>
+    <string name="bk_remote">Folder on the connection, e.g. /Backups/Phone</string>
+    <string name="bk_daily">Every day</string>
+    <string name="bk_weekly">Every week</string>
+    <string name="bk_wifi_only">Only on Wi-Fi (not metered)</string>
+    <string name="bk_err_folder">This folder does not exist</string>
+    <string name="bk_err_no_profile">Add a connection first (Network locations)</string>
+    <string name="bk_started">Backup started</string>
+    <string name="bk_notif_title">Backup running</string>
+</resources>

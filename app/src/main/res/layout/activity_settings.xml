@@ -120,6 +120,82 @@
             android:layout_marginStart="4dp"
             android:layout_marginTop="20dp"
             android:layout_marginBottom="8dp"
+            android:text="@string/settings_accent" />
+        <com.google.android.material.card.MaterialCardView
+            style="@style/Widget.App.Card"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content">
+            <RadioGroup
+                android:id="@+id/rgAccent"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="12dp">
+                <RadioButton
+                    android:id="@+id/rbAccSapphire"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:drawablePadding="12dp"
+                    android:minHeight="48dp"
+                    android:text="@string/accent_sapphire"
+                    android:textAppearance="?attr/textAppearanceBodyLarge" />
+                <RadioButton
+                    android:id="@+id/rbAccMonsoon"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:drawablePadding="12dp"
+                    android:minHeight="48dp"
+                    android:text="@string/accent_monsoon"
+                    android:textAppearance="?attr/textAppearanceBodyLarge" />
+                <RadioButton
+                    android:id="@+id/rbAccSaffron"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:drawablePadding="12dp"
+                    android:minHeight="48dp"
+                    android:text="@string/accent_saffron"
+                    android:textAppearance="?attr/textAppearanceBodyLarge" />
+                <RadioButton
+                    android:id="@+id/rbAccLotus"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:drawablePadding="12dp"
+                    android:minHeight="48dp"
+                    android:text="@string/accent_lotus"
+                    android:textAppearance="?attr/textAppearanceBodyLarge" />
+                <RadioButton
+                    android:id="@+id/rbAccPeepal"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:drawablePadding="12dp"
+                    android:minHeight="48dp"
+                    android:text="@string/accent_peepal"
+                    android:textAppearance="?attr/textAppearanceBodyLarge" />
+                <RadioButton
+                    android:id="@+id/rbAccGraphite"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:drawablePadding="12dp"
+                    android:minHeight="48dp"
+                    android:text="@string/accent_graphite"
+                    android:textAppearance="?attr/textAppearanceBodyLarge" />
+                <RadioButton
+                    android:id="@+id/rbAccDynamic"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:drawablePadding="12dp"
+                    android:minHeight="48dp"
+                    android:text="@string/accent_dynamic"
+                    android:textAppearance="?attr/textAppearanceBodyLarge" />
+            </RadioGroup>
+        </com.google.android.material.card.MaterialCardView>
+        <TextView
+            style="@style/Widget.App.SectionTitle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="4dp"
+            android:layout_marginTop="20dp"
+            android:layout_marginBottom="8dp"
             android:text="@string/settings_files" />
         <com.google.android.material.card.MaterialCardView
             style="@style/Widget.App.Card"

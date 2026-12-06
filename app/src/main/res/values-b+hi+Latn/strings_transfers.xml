@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tr_title">Transfers</string>
+    <string name="tr_empty">Abhi koi copy nahi ho rahi.\nNetwork locations se download aur upload yahan dikhenge.</string>
+    <string name="tr_backups">Backups</string>
+    <string name="tr_clear">Khatam ho chuke hatao</string>
+    <string name="tr_pause">Rok do</string>
+    <string name="tr_resume">Chalu karo</string>
+    <string name="tr_cancel">Cancel</string>
+    <string name="tr_state_queued">Line me hai</string>
+    <string name="tr_state_running">Chal raha hai</string>
+    <string name="tr_state_paused">Ruka hua</string>
+    <string name="tr_state_done">Ho gaya</string>
+    <string name="tr_state_failed">Nahi hua</string>
+    <string name="tr_state_cancelled">Cancel kiya</string>
+    <string name="tr_channel">Transfers aur backups</string>
+    <string name="tr_notif_title">Files copy ho rahi hain</string>
+    <string name="tr_notif_text">%1$d chal rahe, %2$d line me</string>
+    <string name="net_transfers">Transfers</string>
+    <string name="net_queued">Transfers me jod diya: %1$s</string>
+    <string name="net_queued_count">%1$d file(s) transfers me jod di</string>
+    <string name="bk_title">Scheduled backups</string>
+    <string name="bk_empty">Abhi koi backup nahi hai. Backup ek phone folder ko kisi connection par schedule par copy karta hai. Files sirf jodi ya update hoti hain, kabhi delete nahi hoti.</string>
+    <string name="bk_new">Naya backup</string>
+    <string name="bk_close">Band karo</string>
+    <string name="bk_cancel">Cancel</string>
+    <string name="bk_save">Save karo</string>
+    <string name="bk_never">abhi tak nahi chala</string>
+    <string name="bk_paused">ruka hua</string>
+    <string name="bk_run_now">Abhi chalao</string>
+    <string name="bk_pause">Schedule rok do</string>
+    <string name="bk_resume">Schedule chalu karo</string>
+    <string name="bk_delete">Delete karo</string>
+    <string name="bk_confirm_delete">\"%1$s\" backup delete karein? Connection par jo files hain wo rahengi.</string>
+    <string name="bk_name">Backup ka naam</string>
+    <string name="bk_local">Phone ka folder, jaise /storage/emulated/0/DCIM</string>
+    <string name="bk_remote">Connection par folder, jaise /Backups/Phone</string>
+    <string name="bk_daily">Har din</string>
+    <string name="bk_weekly">Har hafte</string>
+    <string name="bk_wifi_only">Sirf Wi-Fi par (mobile data nahi)</string>
+    <string name="bk_err_folder">Ye folder maujood nahi hai</string>
+    <string name="bk_err_no_profile">Pehle ek connection jodo (Network locations)</string>
+    <string name="bk_started">Backup shuru ho gaya</string>
+    <string name="bk_notif_title">Backup chal raha hai</string>
+</resources>

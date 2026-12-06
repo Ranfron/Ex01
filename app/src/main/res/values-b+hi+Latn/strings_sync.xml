@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sy_title">Two-way sync</string>
+    <string name="sy_empty">Abhi koi sync nahi hai. Sync ek phone folder aur connection ke folder ko match rakhta hai, dono me se kisi bhi jagah ka badlaav doosri jagah pahunchta hai.</string>
+    <string name="sy_new">Naya sync</string>
+    <string name="sy_close">Band karo</string>
+    <string name="sy_cancel">Cancel</string>
+    <string name="sy_save">Save karo</string>
+    <string name="sy_never">abhi tak nahi chala</string>
+    <string name="sy_preview">Preview dekho</string>
+    <string name="sy_run">Abhi chalao</string>
+    <string name="sy_delete">Delete karo</string>
+    <string name="sy_confirm_delete">\"%1$s\" sync delete karein? Dono taraf ki files rahengi.</string>
+    <string name="sy_name">Sync ka naam</string>
+    <string name="sy_local">Phone ka folder, jaise /storage/emulated/0/Documents/Work</string>
+    <string name="sy_remote">Connection par folder, jaise /Sync/Work</string>
+    <string name="sy_rule">Dono taraf badla ho to</string>
+    <string name="sy_rule_newer">Naya copy rakho</string>
+    <string name="sy_rule_skip">Batao aur dono ko waise hi chhodo</string>
+    <string name="sy_propagate">Delete doosri taraf bhi ho</string>
+    <string name="sy_propagate_hint">Off (default): delete hui file wapas copy hoti hai, taaki kuch galti se gayab na ho.</string>
+    <string name="sy_err_folder">Ye folder maujood nahi hai</string>
+    <string name="sy_err_no_profile">Pehle ek connection jodo (Network locations)</string>
+    <string name="sy_started">Sync shuru ho gaya</string>
+    <string name="sy_checking">Dono taraf check ho raha hai…</string>
+    <string name="sy_preview_title">Preview: %1$s</string>
+    <string name="sy_preview_none">Dono taraf pehle se same hai.</string>
+    <string name="sy_send">Bhejna: %1$s</string>
+    <string name="sy_receive">Lena: %1$s</string>
+    <string name="sy_conflict">Dono taraf badla: %1$s</string>
+    <string name="sy_delete_item">Delete: %1$s</string>
+    <string name="sy_skip">Chhoda (%2$s): %1$s</string>
+    <string name="sy_more">Aur %1$d</string>
+    <string name="sy_counts">%1$d bhejni, %2$d lena, %3$d conflict, %4$d delete</string>
+</resources>

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="lan_find">Find on Wi-Fi</string>
+    <string name="lan_title">Looking on this Wi-Fi</string>
+    <string name="lan_progress">Checking the addresses on this network… %1$d%%</string>
+    <string name="lan_none">Nothing found. Check that the NAS or PC is turned on and on this same Wi-Fi.</string>
+    <string name="lan_not_on_wifi">Connect to a Wi-Fi network first</string>
+    <string name="lan_found_title">Found on this Wi-Fi</string>
+    <string name="lan_item">%1$s, port %2$d: %3$s</string>
+</resources>

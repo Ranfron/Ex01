@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="apk_perm_count">माँगी गई अनुमतियाँ</string>
+    <string name="apk_sensitive">संवेदनशील अनुमतियाँ</string>
+    <string name="apk_none">कोई नहीं</string>
+    <string name="apk_signer">हस्ताक्षर (SHA-256)</string>
+</resources>

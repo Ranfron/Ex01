@@ -340,6 +340,8 @@
                 android:textAppearance="?attr/textAppearanceTitleLarge"
                 android:textColor="?attr/colorOnSurface" />
 
+            <include layout="@layout/drawer_home" />
+
             <TextView
                 style="@style/Widget.App.DrawerSection"
                 android:layout_width="match_parent"
@@ -497,6 +499,38 @@
                 android:layout_height="wrap_content"
                 android:drawableStart="@drawable/ic_apk"
                 android:text="@string/tool_apps" />
+
+            <TextView
+                android:id="@+id/navNetwork"
+                style="@style/Widget.App.DrawerItem"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:drawableStart="@drawable/ic_wifi"
+                android:text="@string/tool_network" />
+
+            <TextView
+                android:id="@+id/navNearby"
+                style="@style/Widget.App.DrawerItem"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:drawableStart="@drawable/ic_share"
+                android:text="@string/tool_nearby" />
+
+            <TextView
+                android:id="@+id/navSimilar"
+                style="@style/Widget.App.DrawerItem"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:drawableStart="@drawable/ic_file"
+                android:text="@string/tool_similar" />
+
+            <TextView
+                android:id="@+id/navTerminal"
+                style="@style/Widget.App.DrawerItem"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:drawableStart="@drawable/ic_storage"
+                android:text="@string/tool_terminal" />
 
             <TextView
                 android:id="@+id/navRoot"

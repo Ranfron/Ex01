@@ -3,6 +3,9 @@
 Versions 1.7.0 to 1.16.0 were written and checked in this project's working files. They have **not yet been
 compiled on a real build**. The first GitHub Actions run (the `build-apk` and `test` jobs) is the real check.
 
+## 1.20.1
+- Fix: the release build failed to compile. Changes: 7z extraction now reads each entry's own stream; the SFTP host-key checker implements the method the newer sshj library requires; the process redirects use /dev/null instead of a Java 9 constant; EXIF GPS and ISO are read by their standard tag names.
+
 ## 1.20.0
 - APK details in the properties dialog: signing certificate fingerprint (SHA-256), number of permissions requested, and the sensitive ones listed by name.
 - Tests for the fingerprint (checked against the known SHA-256 of "abc") and the sensitive-permission list.

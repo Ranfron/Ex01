@@ -46,7 +46,9 @@ object SevenZip {
                             target.mkdirs()
                         } else {
                             target.parentFile?.mkdirs()
-                            target.outputStream().use { out -> FileOps.pump(sz, out, t) }
+                            sz.getInputStream(entry).use { input ->
+                                target.outputStream().use { out -> FileOps.pump(input, out, t) }
+                            }
                             val time = modified(entry)
                             if (time > 0) target.setLastModified(time)
                         }
@@ -64,7 +66,9 @@ object SevenZip {
                 var entry = sz.nextEntry
                 while (entry != null) {
                     if (!entry.isDirectory && normalized(entry) == inner) {
-                        out.outputStream().use { FileOps.pump(sz, it, FileOps.NoTicker) }
+                        sz.getInputStream(entry).use { input ->
+                            out.outputStream().use { o -> FileOps.pump(input, o, FileOps.NoTicker) }
+                        }
                         return
                     }
                     entry = sz.nextEntry

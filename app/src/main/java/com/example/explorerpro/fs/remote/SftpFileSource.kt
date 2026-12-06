@@ -136,6 +136,9 @@ class SftpFileSource(
         var changed = false
             private set
 
+        // We pin keys ourselves, so there is no preferred-algorithm list to offer the server.
+        override fun findExistingAlgorithms(hostname: String, port: Int): MutableList<String> = mutableListOf()
+
         override fun verify(hostname: String, port: Int, key: PublicKey): Boolean {
             val fingerprint = SecurityUtils.getFingerprint(key)
             if (pinned.isEmpty()) {

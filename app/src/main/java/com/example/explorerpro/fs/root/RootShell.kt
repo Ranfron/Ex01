@@ -30,7 +30,7 @@ internal object RootStreams {
     /** Reads what [command] writes to standard output. Closing the stream stops the process. */
     fun read(command: String): InputStream {
         val process = ProcessBuilder("su", "-c", command)
-            .redirectError(ProcessBuilder.Redirect.DISCARD)
+            .redirectError(ProcessBuilder.Redirect.to(java.io.File("/dev/null")))
             .start()
         return object : FilterInputStream(process.inputStream) {
             override fun close() {
@@ -46,7 +46,7 @@ internal object RootStreams {
     /** Feeds [input] to [command] on standard input, and fails when the command fails. */
     fun write(command: String, input: InputStream) {
         val process = ProcessBuilder("su", "-c", command)
-            .redirectOutput(ProcessBuilder.Redirect.DISCARD)
+            .redirectOutput(ProcessBuilder.Redirect.to(java.io.File("/dev/null")))
             .start()
         process.outputStream.use { out -> input.copyTo(out, 64 * 1024) }
         val error = process.errorStream.use { it.readBytes() }

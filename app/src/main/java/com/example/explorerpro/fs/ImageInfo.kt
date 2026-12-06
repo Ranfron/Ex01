@@ -20,10 +20,35 @@ object ImageInfo {
         val longitude: Double?
     )
 
+    /**
+     * Reads an EXIF GPS value such as "37/1,46/1,3000/100" with its letter (N, S, E or W) into decimal degrees.
+     * Done by hand so it does not depend on which helper exists in the ExifInterface build we compile against.
+     */
+    private fun coordinate(value: String?, ref: String?): Double? {
+        if (value.isNullOrBlank()) return null
+        val parts = value.split(",").map { part ->
+            val bits = part.trim().split("/")
+            when (bits.size) {
+                1 -> bits[0].trim().toDoubleOrNull() ?: return null
+                2 -> {
+                    val top = bits[0].trim().toDoubleOrNull() ?: return null
+                    val bottom = bits[1].trim().toDoubleOrNull() ?: return null
+                    if (bottom == 0.0) return null
+                    top / bottom
+                }
+                else -> return null
+            }
+        }
+        val degrees = parts[0] + parts.getOrElse(1) { 0.0 } / 60.0 + parts.getOrElse(2) { 0.0 } / 3600.0
+        val sign = if (ref == "S" || ref == "W") -1.0 else 1.0
+        return sign * degrees
+    }
+
     @Suppress("DEPRECATION")
     fun read(file: File): Facts {
         val exif = ExifInterface(file.path)
-        val latLong = exif.latLong
+        val lat = coordinate(exif.getAttribute("GPSLatitude"), exif.getAttribute("GPSLatitudeRef"))
+        val lon = coordinate(exif.getAttribute("GPSLongitude"), exif.getAttribute("GPSLongitudeRef"))
         val camera = listOfNotNull(exif.getAttribute(ExifInterface.TAG_MAKE), exif.getAttribute(ExifInterface.TAG_MODEL))
             .joinToString(" ")
             .trim()
@@ -32,12 +57,12 @@ object ImageInfo {
             camera = camera.ifEmpty { null },
             exposureSeconds = exif.getAttributeDouble(ExifInterface.TAG_EXPOSURE_TIME, 0.0),
             aperture = exif.getAttributeDouble(ExifInterface.TAG_F_NUMBER, 0.0),
-            iso = exif.getAttribute(ExifInterface.TAG_PHOTOGRAPHIC_SENSITIVITY),
+            iso = exif.getAttribute("PhotographicSensitivity") ?: exif.getAttribute("ISOSpeedRatings"),
             focalMm = exif.getAttributeDouble(ExifInterface.TAG_FOCAL_LENGTH, 0.0),
             width = exif.getAttributeInt(ExifInterface.TAG_IMAGE_WIDTH, 0),
             height = exif.getAttributeInt(ExifInterface.TAG_IMAGE_LENGTH, 0),
-            latitude = latLong?.getOrNull(0),
-            longitude = latLong?.getOrNull(1)
+            latitude = lat,
+            longitude = lon
         )
     }
 

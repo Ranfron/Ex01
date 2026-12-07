@@ -29,7 +29,9 @@ class SimilarImagesTest {
         val a = File("a.jpg")
         val b = File("b.jpg")
         val c = File("c.jpg")
-        val hashes = listOf(a to 0L, b to 1L, c to (1L shl 40))
+        // c differs from a in all 64 bits and from b in 63, far beyond the distance of 2 (a bit pattern with
+        // a single set bit, such as 1L shl 40, would be only 1 bit away from a and would join the group)
+        val hashes = listOf(a to 0L, b to 1L, c to -1L)
         assertEquals(listOf(listOf(a, b)), SimilarImages.groups(hashes, maxDistance = 2))
     }
 

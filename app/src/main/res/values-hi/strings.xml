@@ -352,4 +352,7 @@
     <string name="music_prev">पिछला</string>
     <string name="music_stop">बंद करें</string>
     <string name="music_position">%2$d में से %1$d</string>
+    <!-- v2.0: search inside files -->
+    <string name="filter_in_content">टेक्स्ट फ़ाइलों के अंदर खोजें</string>
+    <string name="filter_in_content_hint">तब खोज बॉक्स के शब्द फ़ाइलों के नाम में नहीं, फ़ाइलों के अंदर (5 MB तक की टेक्स्ट फ़ाइलें) खोजे जाते हैं। पहली मिलने वाली लाइन दिखती है।</string>
 </resources>

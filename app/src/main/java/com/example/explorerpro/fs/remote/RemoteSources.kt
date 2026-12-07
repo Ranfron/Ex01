@@ -17,6 +17,7 @@ object RemoteSources {
             }
         }
         Protocol.WEBDAV -> WebDavFileSource(profile)
+        Protocol.FTP -> FtpFileSource(profile)
         Protocol.ROOT -> RootFileSource(writable = !profile.readOnly)
     }
 }

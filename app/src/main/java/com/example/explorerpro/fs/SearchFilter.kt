@@ -23,9 +23,15 @@ enum class KindGroup(val kinds: Set<Kind>) {
 data class SearchFilter(
     val group: KindGroup = KindGroup.ANY,
     val minSize: Long = 0L,
-    val withinDays: Int = 0
+    val withinDays: Int = 0,
+    /** Look for the typed words inside the text files instead of in the names. */
+    val inContent: Boolean = false
 ) {
+    /** Conditions on the files themselves. ([inContent] is not one of them: it needs a typed word to do anything.) */
     val active: Boolean get() = group != KindGroup.ANY || minSize > 0L || withinDays > 0
+
+    /** Anything at all is switched on (the filter button is shown as "on"). */
+    val anything: Boolean get() = active || inContent
 
     fun accept(e: Entry, now: Long = System.currentTimeMillis()): Boolean {
         if (group != KindGroup.ANY && e.kind !in group.kinds) return false

@@ -74,7 +74,12 @@ object AppLock {
         leftAt = 0L // the time spent on the lock screen does not count as time in the background
     }
 
-    /** The system screen that asks for the phone's lock, or null when the phone has none. */
+    /**
+     * The system screen that asks for the phone's lock, or null when the phone has none. (Android marks this call as
+     * "deprecated" in favour of a separate biometric library, but it is still the one that accepts every kind of lock:
+     * PIN, pattern, password and fingerprint, with no extra dependency.)
+     */
+    @Suppress("DEPRECATION")
     fun intent(context: Context): Intent? =
         keyguard(context)?.createConfirmDeviceCredentialIntent(
             context.getString(R.string.app_name),

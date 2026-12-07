@@ -46,4 +46,6 @@
     <string name="net_field_share">शेयर का नाम, जैसे Public</string>
     <string name="net_field_base">शुरुआती फ़ोल्डर, जैसे /</string>
     <string name="net_note">पासवर्ड फ़ोन की Keystore वाली कुंजी से एन्क्रिप्ट होते हैं। SFTP सर्वर की host key याद रखी जाती है: बदल जाए तो कनेक्शन रोक दिया जाता है।</string>
+    <string name="net_hint_host_ftp">सर्वर का नाम / IP, जैसे 192.168.1.1</string>
+    <string name="net_ftp_warning">सादा FTP पासवर्ड और फ़ाइलें बिना एन्क्रिप्शन के भेजता है। सिर्फ़ भरोसेमंद नेटवर्क पर इस्तेमाल करें।</string>
 </resources>

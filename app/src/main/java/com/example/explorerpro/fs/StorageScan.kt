@@ -37,7 +37,8 @@ object StorageScan {
             files++
             bytes += size
             if (files % 300 == 0) progress(files, bytes)
-            if (heap.size < topN || size > heap.peek().size) {
+            val smallest = heap.peek() // null while the list is still empty
+            if (heap.size < topN || smallest == null || size > smallest.size) {
                 heap.add(Entry(f, false, size, f.lastModified(), kind))
                 if (heap.size > topN) heap.poll()
             }

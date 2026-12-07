@@ -1,7 +1,26 @@
 # Changelog
 
-Versions 1.7.0 to 1.16.0 were written and checked in this project's working files. They have **not yet been
-compiled on a real build**. The first GitHub Actions run (the `build-apk` and `test` jobs) is the real check.
+Versions 1.7.0 to 1.16.0 were written and checked in this project's working files. Since 1.20.1 the code compiles
+on GitHub Actions (the `build-apk` job); 2.0.0 is the first version in which the release build goes all the way through.
+
+## 2.0.0
+This version joins the two lines of work: the file-manager features of 1.4 to 1.6 (junk cleaner, storage analyzer, app lock,
+tar / tar.gz, encryption, better editor, organize, shred, compare, hex viewer, picture tools, background music, auto refresh)
+and the network, transfer, backup, sync, nearby, root, terminal and design work of 1.7 to 1.20. Nothing was removed.
+- Fix: **the release build stopped in R8** (`minifyReleaseWithR8`: "Missing classes detected"). The SMB library's event bus mentions
+  `javax.el.*` and the SSH library's ed25519 helper mentions `sun.security.x509.X509Key`; neither exists on Android and neither
+  is ever reached. `proguard-rules.pro` now says so with `-dontwarn` (plus the usual optional extras of these libraries), and keeps
+  `net.engio.mbassy.**` and `net.i2p.crypto.eddsa.**` whole, because both find their own classes by name at run time.
+- New: **FTP network locations**. `Protocol.FTP` next to SMB, SFTP and WebDAV, with its own `FtpFileSource`: browse, open, rename,
+  delete, new folder, upload and download, resume of interrupted downloads, and it works with Transfers, backups and two-way sync.
+  Tested against a real FTP server (listings by MLSD and by LIST, resume, a download stopped early, folder trees both ways).
+- New: **search inside files**. A checkbox in the search filters looks for the typed words (or `re:` expression) in text files up
+  to 5 MB and shows the first matching line.
+- Fix: the unit test `SimilarImagesTest.onlyClosePicturesAreGrouped` was wrong, not the code: its third picture differed from
+  the first in a single bit, so it was (correctly) put in the same group. It now differs in all bits. All 65 unit tests pass.
+- Cleanup of compiler warnings: `StorageScan` no longer assumes the smallest-file queue is non-empty; two needless `?.` removed in
+  `SyncPlanner` (the compiler had already proved `before` is not null there); the one deprecated lock-screen call in `AppLock`
+  is marked, with the reason.
 
 ## 1.20.1
 - Fix: the release build failed to compile. Changes: 7z extraction now reads each entry's own stream; the SFTP host-key checker implements the method the newer sshj library requires; the process redirects use /dev/null instead of a Java 9 constant; EXIF GPS and ISO are read by their standard tag names.

@@ -46,4 +46,6 @@
     <string name="net_field_base">Shuru ka folder, jaise /</string>
     <string name="net_note">Password phone ki Keystore wali key se encrypt hote hain. SFTP server ki host key yaad rakhi jaati hai: badal jaaye to connection rok diya jaata hai.</string>
     <string name="tool_network">Network locations</string>
+    <string name="net_hint_host_ftp">Server ka naam / IP, jaise 192.168.1.1</string>
+    <string name="net_ftp_warning">Plain FTP password aur files bina encryption ke bhejta hai. Sirf bharose wale network par use karo.</string>
 </resources>

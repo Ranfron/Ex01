@@ -54,6 +54,7 @@ object SearchFilterDialog {
             sizes.indexOf(current.minSize)
         )
         fill(activity, binding.spDate, days.map { activity.getString(dateLabel(it)) }, days.indexOf(current.withinDays))
+        binding.cbContent.isChecked = current.inContent
 
         MaterialAlertDialogBuilder(activity)
             .setTitle(R.string.filter_title)
@@ -63,7 +64,8 @@ object SearchFilterDialog {
                     SearchFilter(
                         group = groups[binding.spType.selectedItemPosition.coerceIn(0, groups.size - 1)],
                         minSize = sizes[binding.spSize.selectedItemPosition.coerceIn(0, sizes.size - 1)],
-                        withinDays = days[binding.spDate.selectedItemPosition.coerceIn(0, days.size - 1)]
+                        withinDays = days[binding.spDate.selectedItemPosition.coerceIn(0, days.size - 1)],
+                        inContent = binding.cbContent.isChecked
                     )
                 )
             }

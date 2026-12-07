@@ -70,6 +70,7 @@ object NetworkProfileDialog {
                     Protocol.SMB -> R.string.net_hint_host_smb
                     Protocol.SFTP -> R.string.net_hint_host_sftp
                     Protocol.WEBDAV -> R.string.net_hint_host_webdav
+                    Protocol.FTP -> R.string.net_hint_host_ftp
                     Protocol.ROOT -> R.string.net_hint_root
                 }
             )
@@ -118,6 +119,9 @@ object NetworkProfileDialog {
                 }
                 if (proto == Protocol.WEBDAV && host.startsWith("http://")) {
                     Toast.makeText(activity, R.string.net_http_warning, Toast.LENGTH_LONG).show()
+                }
+                if (proto == Protocol.FTP) {
+                    Toast.makeText(activity, R.string.net_ftp_warning, Toast.LENGTH_LONG).show()
                 }
 
                 val profile = RemoteProfile(

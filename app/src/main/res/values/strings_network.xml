@@ -46,4 +46,6 @@
     <string name="net_field_share">Share name, e.g. Public</string>
     <string name="net_field_base">Starting folder, e.g. /</string>
     <string name="net_note">Passwords are encrypted with a key kept in the Android Keystore. SFTP servers are remembered by their host key: if it changes, the connection is refused.</string>
+    <string name="net_hint_host_ftp">Server name / IP, e.g. 192.168.1.1</string>
+    <string name="net_ftp_warning">Plain FTP sends the password and the files without encryption. Use it only on a network you trust.</string>
 </resources>

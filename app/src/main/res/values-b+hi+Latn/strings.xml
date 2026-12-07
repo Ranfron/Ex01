@@ -352,4 +352,7 @@
     <string name="music_prev">Pichhla</string>
     <string name="music_stop">Band karein</string>
     <string name="music_position">%2$d me se %1$d</string>
+    <!-- v2.0: search inside files -->
+    <string name="filter_in_content">Text files ke andar khojein</string>
+    <string name="filter_in_content_hint">Tab search box ke shabd files ke naam me nahi, files ke andar (5 MB tak ki text files) khoje jate hain. Pehli milne wali line dikhti hai.</string>
 </resources>

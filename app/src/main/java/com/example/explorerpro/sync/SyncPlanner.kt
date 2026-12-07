@@ -75,7 +75,7 @@ object SyncPlanner {
         val remoteBefore = before?.remote
         return when {
             remoteBefore == null -> SyncAction.Upload(rel)                        // new on this phone
-            changed(now, before?.local) -> SyncAction.Upload(rel)                 // changed here, so the change is kept
+            changed(now, before.local) -> SyncAction.Upload(rel)                 // changed here, so the change is kept
             propagate -> SyncAction.DeleteLocal(rel)                              // deleted on the connection, and allowed to follow
             else -> SyncAction.Upload(rel)                                        // deleted on the connection: put it back
         }
@@ -85,7 +85,7 @@ object SyncPlanner {
         val localBefore = before?.local
         return when {
             localBefore == null -> SyncAction.Download(rel)                       // new on the connection
-            changed(other, before?.remote) -> SyncAction.Download(rel)            // changed there, so the change is kept
+            changed(other, before.remote) -> SyncAction.Download(rel)            // changed there, so the change is kept
             propagate -> SyncAction.DeleteRemote(rel)                             // deleted on this phone, and allowed to follow
             else -> SyncAction.Download(rel)                                      // deleted on this phone: bring it back
         }

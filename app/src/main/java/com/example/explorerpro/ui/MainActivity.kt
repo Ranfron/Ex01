@@ -460,7 +460,7 @@ class MainActivity : AppCompatActivity() {
 
     private fun renderSearchBar(s: MainViewModel.State, prev: MainViewModel.State?, searching: Boolean) {
         binding.searchBar.showIf(searching)
-        binding.btnSearchFilter.alpha = if (s.filter.active) 1f else 0.6f // full strength = a filter is on
+        binding.btnSearchFilter.alpha = if (s.filter.anything) 1f else 0.6f // full strength = a filter is on
         val text = s.query ?: ""
         if (binding.etSearch.text.toString() != text) {
             ignoreSearchText = true

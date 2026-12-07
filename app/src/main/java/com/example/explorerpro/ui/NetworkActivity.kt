@@ -232,6 +232,7 @@ class NetworkActivity : AppCompatActivity() {
             Protocol.SMB -> R.color.kind_doc
             Protocol.SFTP -> R.color.kind_apk
             Protocol.WEBDAV -> R.color.kind_video
+            Protocol.FTP -> R.color.kind_audio
             Protocol.ROOT -> R.color.kind_pdf
         }
     )

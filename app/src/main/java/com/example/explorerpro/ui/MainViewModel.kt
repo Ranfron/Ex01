@@ -11,6 +11,7 @@ import com.example.explorerpro.fs.Category
 import com.example.explorerpro.fs.Conflict
 import com.example.explorerpro.fs.Duplicates
 import com.example.explorerpro.fs.Entry
+import com.example.explorerpro.fs.ContentSearch
 import com.example.explorerpro.fs.FileOps
 import com.example.explorerpro.fs.JunkFinder
 import com.example.explorerpro.fs.JunkKind
@@ -499,6 +500,8 @@ class MainViewModel(private val app: Application) : AndroidViewModel(app) {
         val out = ArrayList<Entry>()
         val match = NameMatch.of(q) // plain text, wildcards (*.jpg) or re:regex
         val filter = s.filter
+        // "search inside files": the typed words are looked for in the text files, and the first match is shown
+        val inside = if (filter.inContent && q.isNotBlank()) ContentSearch.matcher(q) else null
         when (loc) {
             is Location.Dir -> {
                 val root = File(loc.path)
@@ -509,6 +512,16 @@ class MainViewModel(private val app: Application) : AndroidViewModel(app) {
                     ensureActive()
                     if (f == root) continue
                     if (!s.hidden && f.name.startsWith(".")) continue
+                    if (inside != null) {
+                        if (!f.isFile || !ContentSearch.looksLikeText(f)) continue
+                        val hit = ContentSearch.find(f, inside) ?: continue
+                        val e = Entry.of(f)
+                        if (filter.accept(e)) {
+                            out.add(e.copy(note = "L${hit.line}: ${hit.snippet}"))
+                            if (out.size >= 1000) break
+                        }
+                        continue
+                    }
                     if (match(f.name)) {
                         val e = Entry.of(f)
                         if (filter.accept(e)) {
@@ -522,7 +535,13 @@ class MainViewModel(private val app: Application) : AndroidViewModel(app) {
             is Location.Cat -> {
                 for (e in MediaQuery.query(app, loc.category, s.hidden)) {
                     ensureActive()
-                    if (match(e.name) && filter.accept(e)) out.add(e)
+                    if (inside != null) {
+                        if (!filter.accept(e) || !ContentSearch.looksLikeText(e.file)) continue
+                        val hit = ContentSearch.find(e.file, inside) ?: continue
+                        out.add(e.copy(note = "L${hit.line}: ${hit.snippet}"))
+                    } else if (match(e.name) && filter.accept(e)) {
+                        out.add(e)
+                    }
                 }
             }
 

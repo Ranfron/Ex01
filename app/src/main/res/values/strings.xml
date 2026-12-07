@@ -357,4 +357,7 @@
     <string name="music_prev">Previous</string>
     <string name="music_stop">Stop</string>
     <string name="music_position">%1$d of %2$d</string>
+    <!-- v2.0: search inside files -->
+    <string name="filter_in_content">Search inside text files</string>
+    <string name="filter_in_content_hint">The words in the search box are then looked for inside the files (text files up to 5 MB), not in their names. The first matching line is shown.</string>
 </resources>

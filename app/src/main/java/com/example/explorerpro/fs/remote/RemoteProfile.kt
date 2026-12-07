@@ -6,6 +6,7 @@ enum class Protocol(val label: String, val defaultPort: Int) {
     SMB("SMB · Windows PC or NAS", 445),
     SFTP("SFTP · SSH server", 22),
     WEBDAV("WebDAV · Nextcloud, ownCloud, NAS", 443),
+    FTP("FTP · router, camera, web host (not encrypted)", 21),
     ROOT("This phone, with root access", 0)
 }
 

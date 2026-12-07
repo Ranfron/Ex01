@@ -30,6 +30,8 @@ First start: tap **Allow** on the banner and switch on **All files access** for 
   documents, archives, APKs, folders), minimum size (1 MB ... 1 GB) and modified date (today ... last year).
   The name box understands wildcards (`*.jpg`, `IMG_20??*`) and regular expressions (`re:^report_\d{4}`).
   With a filter on, an empty name box lists everything that passes it, e.g. *all videos over 100 MB from the last 7 days*
+- **Search inside files** (v2.0, search filters -> "Search inside text files"): looks for the typed words (or a `re:` regular
+  expression) inside text files up to 5 MB and shows the first matching line with its line number
 
 **Archives and viewers**
 - Open ZIP, JAR (and, via "Browse as archive", APK / DOCX / XLSX / EPUB...) like a folder: browse, preview a file, extract selected files or everything
@@ -58,6 +60,9 @@ First start: tap **Allow** on the banner and switch on **All files access** for 
 - Browse them like folders: open, rename, delete, new folder, download to `Download/ExplorerPro`, upload from any app
 - Passwords are encrypted with a key kept in the Android Keystore. An SFTP server is trusted on its first connection: if its key changes later, the connection is refused
 - Plain `http://` WebDAV works but shows a warning, because the password is not encrypted on the way
+- **FTP** (v2.0): also saves connections to FTP servers (a router with a USB disk, a camera, a web host). Passive mode, exact
+  listings with MLSD / MLST (or LIST when the server has no MLSD), interrupted downloads continue from where they stopped (REST).
+  Works with everything above: Transfers, backups and two-way sync. FTP is not encrypted, so a warning is shown when you save one
 
 **Transfers and backups** (v1.8, Network locations -> Transfers icon)
 - A transfer queue runs downloads and uploads in the background: it keeps going when you leave the screen, shows a notification with progress, and lets you pause, resume or cancel every job
@@ -189,6 +194,8 @@ app/src/main/java/com/example/explorerpro/
   ui/StorageActivity.kt  storage analyzer (fs/StorageScan.kt does the walk, ui/UsageBarView.kt draws the bar)
   ui/SearchFilterDialog.kt  type / size / date filter (fs/SearchFilter.kt: filter + NameMatch for wildcards and regex)
   fs/JunkFinder.kt       junk cleaner scan
+  fs/ContentSearch.kt    search inside text files
+  fs/remote/             FileSource: Local, SMB, SFTP, WebDAV, FTP (FtpFileSource + FtpListing), Root; Transfer, ProfileStore
   fs/Tar.kt              tar / tar.gz / gz reader and writer (no library)
   fs/Vault.kt            password encryption (.epro files)
   media/MusicService.kt  background music (service, notification, media session)
@@ -210,7 +217,7 @@ and keeps updates compatible. For a real release create your own key with `keyto
 
 - All files access is allowed for sideloaded apps. Google Play only allows it for file-manager apps after a review.
 - Android 11+ still blocks other apps' `Android/data` and `Android/obb` folders for every app without special tools.
-- Not included yet: root access, cloud storage (S3, Google Drive), browsing inside RAR / 7z archives.
+- Not included yet: cloud storage services (S3, Google Drive, OneDrive, Dropbox), FTPS (encrypted FTP), RAR archives.
 The app manager uses QUERY_ALL_PACKAGES, which Google Play only allows for certain app types (sideloaded APKs are fine).
 
 ## Credits

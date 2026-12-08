@@ -3,6 +3,7 @@ package com.example.explorerpro.ui
 import android.content.Context
 import android.content.Intent
 import android.os.Build
+import android.os.SystemClock
 import androidx.appcompat.app.AppCompatActivity
 import com.example.explorerpro.R
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
@@ -19,32 +20,78 @@ import java.time.format.DateTimeFormatter
 object CrashReporter {
 
     private const val FOLDER = "crash"
+    private const val MAX_SCREEN_CHARS = 40_000 // what fits safely through an Intent
     private val STAMP: DateTimeFormatter = DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss")
+    private var lastScreenAt = 0L
 
-    /** Chains onto the existing handler, so the normal crash behaviour still happens. */
+    /** True in the extra process (":crash") that only shows the crash screen. The app must not start up normally there. */
+    fun isCrashProcess(): Boolean = try {
+        File("/proc/self/cmdline").readText().substringBefore('\u0000').endsWith(":crash")
+    } catch (_: Exception) {
+        false
+    }
+
+    /**
+     * Chains onto the existing handler, so the normal crash behaviour still happens. A crash is saved to a file
+     * (the next start offers it) and also shown at once on the crash screen. Install it as early as possible:
+     * the earlier it is in place, the more kinds of failure it can report.
+     */
     fun install(context: Context) {
-        val app = context.applicationContext
+        val app = context.applicationContext ?: context
         val previous = Thread.getDefaultUncaughtExceptionHandler()
         Thread.setDefaultUncaughtExceptionHandler { thread, error ->
-            runCatching { save(app, thread, error) }
+            val report = runCatching { buildReport(app, thread, error, null) }.getOrNull()
+            if (report != null) {
+                runCatching { write(app, report) }
+                runCatching { showScreen(app, report) }
+            }
             previous?.uncaughtException(thread, error)
         }
     }
 
-    private fun save(context: Context, thread: Thread, error: Throwable) {
-        val folder = File(context.filesDir, FOLDER).apply { mkdirs() }
+    /** Keeps the report of a problem that was caught and survived (the app went on), so it can still be shared. */
+    fun keep(context: Context, what: String, error: Throwable) {
+        runCatching { write(context, buildReport(context, Thread.currentThread(), error, "Caught while starting: $what")) }
+    }
+
+    private fun buildReport(context: Context, thread: Thread, error: Throwable, note: String?): String {
         val trace = StringWriter().also { error.printStackTrace(PrintWriter(it)) }.toString()
-        val now = LocalDateTime.now()
-        val text = buildString {
+        val version = runCatching {
+            context.packageManager.getPackageInfo(context.packageName, 0).let {
+                // longVersionCode exists from Android 9; older phones have the plain number
+                @Suppress("DEPRECATION")
+                val code = if (Build.VERSION.SDK_INT >= 28) it.longVersionCode else it.versionCode.toLong()
+                "${it.versionName} ($code)"
+            }
+        }.getOrDefault("?")
+        return buildString {
             appendLine("ExplorerPro crash report")
-            appendLine("Time: $now")
+            if (note != null) appendLine(note)
+            appendLine("Version: $version")
+            appendLine("Time: ${LocalDateTime.now()}")
             appendLine("Android: ${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT})")
             appendLine("Phone: ${Build.MANUFACTURER} ${Build.MODEL}")
             appendLine("Thread: ${thread.name}")
             appendLine()
             append(trace)
         }
-        File(folder, "crash-${now.format(STAMP)}.txt").writeText(text)
+    }
+
+    private fun write(context: Context, text: String) {
+        val folder = File(context.filesDir, FOLDER).apply { mkdirs() }
+        File(folder, "crash-${LocalDateTime.now().format(STAMP)}.txt").writeText(text)
+    }
+
+    /** Opens the crash screen (its own process). Not twice within a few seconds, so it can never turn into a loop. */
+    private fun showScreen(context: Context, report: String) {
+        val now = SystemClock.elapsedRealtime()
+        if (lastScreenAt != 0L && now - lastScreenAt < 5_000L) return
+        lastScreenAt = now
+        context.startActivity(
+            Intent(context, CrashActivity::class.java)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
+                .putExtra(CrashActivity.EXTRA_TEXT, report.take(MAX_SCREEN_CHARS))
+        )
     }
 
     /** Reports from earlier crashes that are still waiting, newest first. */

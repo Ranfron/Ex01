@@ -4,6 +4,13 @@ An advanced file manager for Android (Kotlin, Views + ViewBinding, Material 3) w
 bookmarks, thumbnails, ZIP support, search and a built-in text editor.
 The project is set up like the WifiP2P sample: **push it to GitHub and Actions builds the APK for you.**
 
+## If the app stops
+A screen **"Explorer Pro stopped"** opens with the reason as text. Tap **Copy** or **Share** (or take a screenshot) and send it to
+whoever maintains the app: that text is what is needed to fix the problem. Nothing is sent anywhere by the app on its own.
+(A crash that was caught and survived is kept and offered the next time the app starts.)
+
+The release build has R8 (code shrinking) **off** by default; `./gradlew assembleRelease -Pminify=true` turns it on. See `docs/CHANGELOG.md`, 2.0.1.
+
 ## Get the APK from GitHub (no Android Studio needed)
 
 1. Create a new, empty repository on GitHub.

@@ -3,6 +3,20 @@
 Versions 1.7.0 to 1.16.0 were written and checked in this project's working files. Since 1.20.1 the code compiles
 on GitHub Actions (the `build-apk` job); 2.0.0 is the first version in which the release build goes all the way through.
 
+## 2.0.1
+The 2.0.0 release build went through, but the app closed itself right after it was opened. No crash log was available, so this
+version does two things: it makes sure the reason is shown next time, and it removes the most likely causes.
+- New: **crash screen**. When the app stops, a screen "Explorer Pro stopped" opens (in its own process, so it still works when the
+  main process is dead) with the full error text, and Copy / Share / Close buttons. The crash handler is now installed in
+  `Application.attachBaseContext`, before the system's own start-up helpers (WorkManager and others), so a failure while the app
+  starts up is caught as well. The crash screen uses only plain Android views and does not start the app's normal start-up.
+- Hardening: the start-up steps that are not essential (app lock hook, theme, language, backup schedule) are each wrapped, so a
+  failure in one of them no longer ends the whole app. The problem is kept as a report and offered at the next start.
+- Build: **R8 is now off by default for the release build** (`isMinifyEnabled` / `isShrinkResources` follow `-Pminify`). 2.0.0 was
+  the first time an R8-minified build of this app was ever made, and an immediate close after install is the typical sign of
+  something R8 renamed or removed. The APK is larger without it. Once a minified build is shown to open and work (the crash
+  screen will tell if not), switch it on with `./gradlew assembleRelease -Pminify=true`; the keep rules from 2.0.0 are ready.
+
 ## 2.0.0
 This version joins the two lines of work: the file-manager features of 1.4 to 1.6 (junk cleaner, storage analyzer, app lock,
 tar / tar.gz, encryption, better editor, organize, shred, compare, hex viewer, picture tools, background music, auto refresh)

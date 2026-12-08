@@ -4,6 +4,9 @@ plugins {
     id("com.android.application")
 }
 
+// -Pminify=true turns R8 on for the release build (see the comment in buildTypes below).
+val minifyRelease = project.findProperty("minify")?.toString() == "true"
+
 android {
     namespace = "com.example.explorerpro"
     compileSdk = 36
@@ -12,8 +15,8 @@ android {
         applicationId = "com.example.explorerpro"
         minSdk = 26
         targetSdk = 36
-        versionCode = 23
-        versionName = "2.0.0"
+        versionCode = 24
+        versionName = "2.0.1"
         vectorDrawables {
             useSupportLibrary = true
         }
@@ -41,8 +44,11 @@ android {
         }
         release {
             signingConfig = signingConfigs.getByName("release")
-            isMinifyEnabled = true
-            isShrinkResources = true
+            // R8 (shrinking and renaming) makes the APK smaller, but an R8 build of this app had never been run on a
+            // phone when the first one closed itself at start. Off by default until a minified build is proven to open
+            // and work; switch it on with  ./gradlew assembleRelease -Pminify=true  (the keep rules are ready).
+            isMinifyEnabled = minifyRelease
+            isShrinkResources = minifyRelease
             isDebuggable = false
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),

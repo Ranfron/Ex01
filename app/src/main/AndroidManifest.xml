@@ -168,7 +168,7 @@
         <service
             android:name=".ui.StorageTileService"
             android:exported="true"
-            android:icon="@drawable/ic_storage"
+            android:icon="@drawable/ic_tile_files"
             android:label="@string/tile_files"
             android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
             <intent-filter>

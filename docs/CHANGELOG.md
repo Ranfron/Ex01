@@ -3,6 +3,17 @@
 Versions 1.7.0 to 1.16.0 were written and checked in this project's working files. Since 1.20.1 the code compiles
 on GitHub Actions (the `build-apk` job); 2.0.0 is the first version in which the release build goes all the way through.
 
+## 3.0.0
+Version 3 is the 2.x line, kept whole, with the build fixed. No feature was added or removed.
+- Fix: **the release build did not compile**. `SafCopyDialog.kt` used `CoroutineScope.isActive` (the check inside "Copy out" that stops
+  the copy when the dialog is cancelled) without `import kotlinx.coroutines.isActive`, so the Kotlin compiler stopped with
+  "Unresolved reference 'isActive'" on two lines. The import is added.
+- Fix: the **Quick Settings tile icon** was a drawable that takes its colour from a theme attribute (`?attr/colorControlNormal`).
+  The system draws tile icons without this app's theme, so the icon could come out blank. The tile now has its own plain white icon
+  (`ic_tile_files`); the other icons that the system draws (notifications) were already plain.
+- Checked before this release, outside the build: all 47 test classes (210 tests) run and pass; every resource, layout id,
+  manifest class and string (690, in all three languages) resolves; no other name in the project is used without its import.
+
 ## 2.17.0
 - Archives: .bz2 and .xz files (single files) and .tar.bz2, .tbz2, .tar.xz and .txz archives are listed, browsed and extracted. The format is recognised by its first bytes.
 - Colour labels follow their files: a rename, a bulk rename, a move to trash and a restore carry the label along, and labels of files that no longer exist are dropped at start.

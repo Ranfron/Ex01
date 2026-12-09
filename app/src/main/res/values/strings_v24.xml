@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="saf_move_menu">Move to folder access</string>
+    <string name="saf_move_title">Move to folder access</string>
+    <string name="saf_move_confirm_trash">After every file is copied and checked, the originals go to the Trash.</string>
+    <string name="saf_move_confirm_delete">After every file is copied and checked, the originals are deleted for good.</string>
+    <string name="saf_move_action">Move</string>
+    <string name="saf_moved">%1$d item(s) moved</string>
+    <string name="saf_move_partial">%1$d original(s) could not be removed. They are still on the phone.</string>
+    <string name="label_menu">Colour label</string>
+    <string name="label_title">Colour label</string>
+    <string name="label_none">No colour</string>
+    <string name="label_red">Red</string>
+    <string name="label_orange">Orange</string>
+    <string name="label_yellow">Yellow</string>
+    <string name="label_green">Green</string>
+    <string name="label_blue">Blue</string>
+    <string name="label_purple">Purple</string>
+</resources>

@@ -533,6 +533,22 @@
                 android:text="@string/tool_terminal" />
 
             <TextView
+                android:id="@+id/navFolderAccess"
+                style="@style/Widget.App.DrawerItem"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:drawableStart="@drawable/ic_storage"
+                android:text="@string/tool_folders" />
+
+            <TextView
+                android:id="@+id/navIndex"
+                style="@style/Widget.App.DrawerItem"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:drawableStart="@drawable/ic_storage"
+                android:text="@string/tool_index" />
+
+            <TextView
                 android:id="@+id/navRoot"
                 style="@style/Widget.App.DrawerItem"
                 android:layout_width="match_parent"

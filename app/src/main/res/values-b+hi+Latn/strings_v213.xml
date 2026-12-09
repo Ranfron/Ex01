@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tool_index">Search index</string>
+    <string name="index_title">Search index</string>
+    <string name="index_hint">File ke naam me dhoondho</string>
+    <string name="index_rebuild">Index dobara banao</string>
+    <string name="index_status_building">Index ban raha hai…</string>
+    <string name="index_status_count">%1$d items index me hain</string>
+    <string name="index_empty">Abhi kuch index nahi hua. Index dobara banao dabao.</string>
+    <string name="index_no_results">Koi file ka naam match nahi hua.</string>
+    <string name="index_found">%1$d mile</string>
+</resources>

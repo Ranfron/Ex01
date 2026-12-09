@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="saf_result_title">Result</string>
+    <string name="saf_unverified">%1$d item(s) copied, but their size could not be checked. The copies were kept.</string>
+    <string name="saf_move_kept">%1$d original(s) stay in place: their copy was not checked, failed, or did not start.</string>
+    <string name="saf_failed_count">%1$d item(s) failed:</string>
+    <string name="saf_cancelled">Cancelled. %1$d item(s) did not start.</string>
+    <string name="saf_retry">Try again</string>
+</resources>

@@ -3,6 +3,96 @@
 Versions 1.7.0 to 1.16.0 were written and checked in this project's working files. Since 1.20.1 the code compiles
 on GitHub Actions (the `build-apk` job); 2.0.0 is the first version in which the release build goes all the way through.
 
+## 2.17.0
+- Archives: .bz2 and .xz files (single files) and .tar.bz2, .tbz2, .tar.xz and .txz archives are listed, browsed and extracted. The format is recognised by its first bytes.
+- Colour labels follow their files: a rename, a bulk rename, a move to trash and a restore carry the label along, and labels of files that no longer exist are dropped at start.
+- Undo: after a rename or a move to trash, a snackbar offers Undo (a rename is renamed back; a trashed item is restored).
+- Tests for the new archive formats, the label rules and the lifecycle.
+
+## 2.16.0
+- Duplicates are found in three steps: size, then a quick sample (the first and last 64 KB), then a full SHA-256. Big files that only differ in the middle are read only as far as needed.
+- Filter: "Older than a month" and "Older than a year" (for old files).
+- Saved searches: save the typed words with the filter, and run them again from the toolbar.
+- Tests for the duplicate steps, the older-than filter and the saved-search format.
+
+## 2.15.0
+- Copy out: selected items of a granted folder (files or whole folders) are copied to the phone's Downloads or storage root. Each item is atomic; a failed or cancelled item leaves nothing behind.
+- Delete and rename work inside granted folders through SafVfs. Delete does not use the trash, and the confirmation no longer says so.
+- Tests for copy out: a file, a folder tree, a clashing name, an unknown size, a failed read, and cancellation.
+
+## 2.14.0
+- Granted folders can be browsed in the main list: open one from Folder access, go into subfolders, go up, and open a file (it is copied to the app's cache first). Thumbnails are not shown for them yet.
+- Changes are refused with a message for granted items and inside a granted folder: copy, cut, delete, rename, paste, compress, sharing, properties and the rest. Searching inside a granted folder comes later.
+- A granted-folder tab is not saved between launches; it comes back as the home folder.
+- Tests for moving up and down a granted folder's trail.
+
+## 2.13.0
+- Search index (new drawer item): file names are indexed in the app's own FTS4 table (Android's built-in SQLite, no new library). Words match as prefixes, every word must match, and a result opens its folder.
+- SAF browser core: SafVfs lists, reads, overwrites, renames and deletes items in granted folders through the DocStore. The screens do not use it yet.
+- Partial files left by a killed copy are removed once they are old (over an hour); the copy session does this before it starts.
+- Test for an empty folder copy.
+
+## 2.12.0
+- Tier 0.7: each item is copied atomically. A file is written under a '.partial-' name and renamed only after its size is checked. A failed or cancelled item leaves nothing behind, and a failed cleanup is reported with the number of items left.
+- The copy logic talks to a DocStore interface. The app uses DocumentsStore on the system's ContentResolver; the tests use an in-memory store, so the copy rules are tested on the JVM.
+- Tests for the atomic copy rules (8 tests).
+
+## 2.11.0
+- Tier 0.5: a copy or move no longer stops at the first failed item. The result says how many were copied, how many failed (with the reason for each), and offers to try the failed ones again.
+- Tier 0.6: when the provider does not report a size, the copy is kept and counted as unverified instead of being deleted. In a move, an unverified item keeps its original.
+- A move removes an original only when its copy is complete and checked.
+- Tests for the batch rules and the size check.
+
+## 2.10.0
+- Tier 0.2 complete for the entry sites: every action that used an entry's file now uses localFileOrNull. A granted-folder item in an action that cannot handle it shows a message instead of failing.
+- Plain File uses (organizer, junk cleaner, transfers) are unchanged; they never hold entries.
+
+## 2.9.0
+- Tier 0.2 (part 2): selection actions take the local files through one helper (selectedFiles); an entry exposes localFileOrNull. Same behaviour for every current item.
+- Tier 0.3: a Vfs interface (list, stat, read, write, delete, rename) and FileVfs for the phone's own storage. Granted-folder sources are refused by name until Tier 0.4.
+- Tests for FileVfs (on real temporary folders) and for localFileOrNull.
+
+## 2.8.0
+- Tier 0.2 (part 1): an entry now records where it lives (Source.Local or Source.Saf). The Entry(file, ...) constructor and entry.file still work for local files; a granted-folder entry gives an error if asked for a file. No behaviour change for the user.
+- Tests for the Source rules and the Entry constructors.
+
+## 2.7.0
+- Licence: GPL-3.0-or-later. LICENSE (the full GPL-3.0 text), NOTICE (copyright and third-party libraries) and a License section in the README were added.
+- Every Kotlin source file now starts with an SPDX licence header. No feature changes.
+
+## 2.6.0
+- Compare two folders: lists what is only in one of them, what changed, and how many files are the same. Small date differences are ignored.
+- Clean file names: a preview shows the new names; renaming happens only after confirming. Spaces become "_", unsafe characters become "-", the extension is lowercase, and clashing names get a number.
+- Tests for the folder comparison (on real temporary folders) and for the name rules.
+
+## 2.5.0
+- Read the QR code in a picture (from the selection menu, one picture at a time). The text can be copied; web links can be opened.
+- Verify checksums: the selected files are checked against a checksum file next to them (name.sha256, name.md5, SHA256SUMS and similar).
+- Make checksum files: one file gives name.sha256, several files from one folder give SHA256SUMS.
+- Tests for the checksum format and for the QR round trip.
+
+## 2.4.0
+- Move selected files or folders into a folder chosen in "Folder access". The originals are removed only after every copy is written and checked; they go to the Trash when the Trash is on.
+- Colour labels for files (6 colours), shown as a tint on the file icon. Saved in the app, not in the files.
+- Signing stays as before: the key file is in the repository for now.
+- Tests for the label rules.
+
+## 2.3.0
+- Copy selected files or folders into a folder chosen in "Folder access" (for example on an SD card). Use "Send to folder access" in the selection menu.
+- Copies never overwrite: a clashing name gets a number. A copy whose size does not match is removed again. Progress and cancel are shown.
+- Pure percent logic with tests.
+
+## 2.2.0
+- Files and other apps can browse ExplorerPro's storage through the system picker. Read-only, primary storage only, and closed while the app lock is on.
+- Folder access screen (drawer): choose folders with the system picker, for example on an SD card. The access is kept after a restart, and the folder contents can be looked at.
+- Tests for the path guard that keeps the provider inside the shared storage.
+
+## 2.1.0
+- Quick Settings tile "Files" opens the storage screen (app lock is asked first when on).
+- Long-press shortcut "Storage" added.
+- Markdown preview: a .md file opened in the editor can be shown formatted (headings, lists, quotes, code, links).
+- Tests for the Markdown parser and the inline formatter.
+
 ## 2.0.1
 The 2.0.0 release build went through, but the app closed itself right after it was opened. No crash log was available, so this
 version does two things: it makes sure the reason is shown next time, and it removes the most likely causes.

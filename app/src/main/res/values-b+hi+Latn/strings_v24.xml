@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="saf_move_menu">Folder access me move karo</string>
+    <string name="saf_move_title">Folder access me move</string>
+    <string name="saf_move_confirm_trash">Har file copy aur check hone ke baad, originals Trash me chale jaayenge.</string>
+    <string name="saf_move_confirm_delete">Har file copy aur check hone ke baad, originals hamesha ke liye delete ho jaayenge.</string>
+    <string name="saf_move_action">Move karo</string>
+    <string name="saf_moved">%1$d item move ho gaye</string>
+    <string name="saf_move_partial">%1$d original hatane me dikkat aayi. Wo abhi bhi phone par hain.</string>
+    <string name="label_menu">Rang ka label</string>
+    <string name="label_title">Rang ka label</string>
+    <string name="label_none">Koi rang nahi</string>
+    <string name="label_red">Laal</string>
+    <string name="label_orange">Narangi</string>
+    <string name="label_yellow">Peela</string>
+    <string name="label_green">Hara</string>
+    <string name="label_blue">Neela</string>
+    <string name="label_purple">Baingani</string>
+</resources>

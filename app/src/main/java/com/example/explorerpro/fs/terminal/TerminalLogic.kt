@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright (C) 2026 ExplorerPro contributors
+
 package com.example.explorerpro.fs.terminal
 
 /** The plain logic of the terminal: folder changes and the command history. No Android code, so it is unit tested. */

@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="qr_menu">QR कोड पढ़ें</string>
+    <string name="qr_pick_one">QR कोड पढ़ने के लिए एक चित्र चुनें।</string>
+    <string name="qr_none">इस चित्र में कोई QR कोड नहीं मिला।</string>
+    <string name="qr_unreadable">यह फ़ाइल चित्र के रूप में पढ़ी नहीं जा सकी।</string>
+    <string name="qr_result_title">QR कोड</string>
+    <string name="qr_copy">कॉपी करें</string>
+    <string name="qr_copied">कॉपी हो गया</string>
+    <string name="qr_open">लिंक खोलें</string>
+    <string name="qr_no_app">इस लिंक को खोलने वाला कोई ऐप नहीं मिला।</string>
+    <string name="sum_menu_verify">चेकसम जाँचें</string>
+    <string name="sum_menu_make">चेकसम फ़ाइल बनाएँ</string>
+    <string name="sum_verify_title">चेकसम जाँच</string>
+    <string name="sum_pick_file">पहले फ़ाइलें चुनें।</string>
+    <string name="sum_one_folder">चेकसम फ़ाइल बनाने के लिए एक ही फ़ोल्डर से फ़ाइलें चुनें।</string>
+    <string name="sum_none_found">%1$s: इसके साथ कोई चेकसम फ़ाइल नहीं है।</string>
+    <string name="sum_ok">%1$s: ठीक है (%2$s)</string>
+    <string name="sum_bad">%1$s: मेल नहीं खाया (%2$s)</string>
+    <string name="sum_written">चेकसम फ़ाइल सहेजी गई: %1$s</string>
+    <string name="sum_failed">चेकसम फ़ाइल नहीं लिखी जा सकी: %1$s</string>
+</resources>

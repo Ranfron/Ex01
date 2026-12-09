@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="docs_root_title">ExplorerPro</string>
+    <string name="tool_folders">Folder access</string>
+    <string name="saf_title">Folder access</string>
+    <string name="saf_help">Yahan wo folders chuno jo ExplorerPro ke liye khule rahen, jaise SD card ka koi folder. Aage ki features inhi folders ko use kar sakengi. Koi bhi folder kabhi bhi hata sakte ho.</string>
+    <string name="saf_add">Folder chuno</string>
+    <string name="saf_remove">Hatao</string>
+    <string name="saf_empty">Abhi koi folder nahi chuna gaya.</string>
+    <string name="saf_unavailable">Ye folder ab available nahi hai. Hata kar dobara chuno.</string>
+    <string name="saf_empty_folder">Ye folder khaali hai.</string>
+    <string name="saf_failed">Ye folder add nahi ho saka.</string>
+</resources>

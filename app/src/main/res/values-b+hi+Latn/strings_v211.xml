@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="saf_result_title">Nateeja</string>
+    <string name="saf_unverified">%1$d item(s) copy ho gaye, lekin unka size check nahi ho paaya. Copies rakh di gayi hain.</string>
+    <string name="saf_move_kept">%1$d original apni jagah par hain: unki copy check nahi hui, fail hui, ya shuru hi nahi hui.</string>
+    <string name="saf_failed_count">%1$d item(s) fail hue:</string>
+    <string name="saf_cancelled">Ruk gaya. %1$d item shuru nahi hue.</string>
+    <string name="saf_retry">Phir se try karo</string>
+</resources>

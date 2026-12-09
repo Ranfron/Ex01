@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright (C) 2026 ExplorerPro contributors
+
 package com.example.explorerpro.fs
 
 import java.io.File
@@ -18,6 +21,26 @@ object TrashBin {
     private fun rootFor(volumes: List<Volume>, file: File): File {
         val volume = volumes.filter { file.isUnder(it.root) }.maxByOrNull { it.root.path.length }
         return File(volume?.root ?: Volumes.primaryRoot(), FOLDER)
+    }
+
+    /** Like [moveToTrash], but gives back the trashed item (its new place), or null when it could not be moved. */
+    fun moveToTrashAt(volumes: List<Volume>, file: File): File? {
+        val root = rootFor(volumes, file)
+        val id = System.currentTimeMillis().toString() + "-" + counter.incrementAndGet()
+        val holder = File(root, id)
+        if (!holder.mkdirs()) return null
+        val nomedia = File(root, ".nomedia")
+        if (!nomedia.exists()) runCatching { nomedia.createNewFile() }
+        if (!file.renameTo(File(holder, file.name))) {
+            holder.delete()
+            return null
+        }
+        return try {
+            File(root, "$id.path").writeText(file.path)
+            File(holder, file.name)
+        } catch (_: Exception) {
+            null
+        }
     }
 
     /** Moves [file] into the trash of its own volume. Returns false when that is not possible. */
@@ -78,6 +101,19 @@ object TrashBin {
         return File(root, holder.name + ".path")
     }
 
+    /** Like [restore], but gives back where the item went, or null when it could not be restored. */
+    fun restoreTo(item: File): File? {
+        val marker = markerOf(item) ?: return null
+        val original = runCatching { File(marker.readText()) }.getOrNull() ?: return null
+        val folder = original.parentFile ?: return null
+        if (!folder.isDirectory && !folder.mkdirs()) return null
+        val target = FileOps.uniqueTarget(folder, item.name)
+        if (!item.renameTo(target)) return null
+        marker.delete()
+        item.parentFile?.delete()
+        return target
+    }
+
     /** Puts a trashed item back where it came from (with a new name if that name is taken). */
     fun restore(item: File): Boolean {
         val marker = markerOf(item) ?: return false
@@ -112,8 +148,10 @@ object TrashBin {
     fun purgeOld(volumes: List<Volume>) {
         val limit = System.currentTimeMillis() - KEEP_DAYS * 24L * 60L * 60L * 1000L
         for (entry in list(volumes)) {
-            val marker = markerOf(entry.file) ?: continue
-            if (marker.lastModified() in 1 until limit) deleteForever(entry.file, FileOps.NoTicker)
+            // Trash lives on the phone's own volumes, so a trash entry is always a local file.
+            val file = entry.localFileOrNull ?: continue
+            val marker = markerOf(file) ?: continue
+            if (marker.lastModified() in 1 until limit) deleteForever(file, FileOps.NoTicker)
         }
     }
 }

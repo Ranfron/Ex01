@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright (C) 2026 ExplorerPro contributors
+
 package com.example.explorerpro.fs.remote
 
 /** File names for copies that would clash: "photo.jpg" becomes "photo (1).jpg", then "photo (2).jpg". */

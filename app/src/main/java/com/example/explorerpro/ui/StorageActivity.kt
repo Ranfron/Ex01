@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright (C) 2026 ExplorerPro contributors
+
 package com.example.explorerpro.ui
 
 import android.content.Intent
@@ -181,8 +184,8 @@ class StorageActivity : AppCompatActivity() {
         for (e in r.biggestFiles) {
             addRow(
                 binding.filesBox, Icons.icon(e.kind), ContextCompat.getColor(this, Icons.color(e.kind)), e.name,
-                e.file.parent ?: "", Formatters.size(e.size)
-            ) { openInFiles(e.file.parent ?: volume.root.path) }
+                e.localFileOrNull?.parent ?: "", Formatters.size(e.size)
+            ) { openInFiles(e.localFileOrNull?.parent ?: volume.root.path) }
         }
     }
 

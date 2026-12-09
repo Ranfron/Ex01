@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="saf_send">फ़ोल्डर की पहुँच में भेजें</string>
+    <string name="saf_pick_title">फ़ोल्डर चुनें</string>
+    <string name="saf_copy_title">फ़ोल्डर में कॉपी हो रहा है</string>
+    <string name="saf_preparing">तैयार हो रहा है…</string>
+    <string name="saf_copying_name">%1$s कॉपी हो रहा है</string>
+    <string name="saf_done">%1$d आइटम कॉपी हुए</string>
+    <string name="saf_copy_failed">कॉपी विफल: %1$s</string>
+    <string name="saf_none_yet">पहले फ़ोल्डर की पहुँच में फ़ोल्डर चुनें।</string>
+</resources>

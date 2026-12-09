@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="saf_action_unsupported">इस क्रिया का विकल्प फ़ोल्डर की पहुँच वाले आइटम पर अभी नहीं है।</string>
+    <string name="saf_readonly_here">फ़ोल्डर की पहुँच केवल पढ़ने के लिए है।</string>
+    <string name="saf_open">खोलें</string>
+</resources>

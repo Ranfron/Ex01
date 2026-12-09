@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="undo_renamed">नाम बदला गया</string>
+    <string name="undo_trashed">ट्रैश में डाला गया</string>
+    <string name="undo_action">वापस करें</string>
+    <string name="undo_done">वापस कर दिया गया</string>
+    <string name="undo_failed">वापस नहीं किया जा सका</string>
+</resources>

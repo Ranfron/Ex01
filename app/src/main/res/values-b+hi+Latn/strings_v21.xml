@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="shortcut_storage">Storage</string>
+    <string name="tile_files">Files</string>
+    <string name="md_preview">Preview</string>
+    <string name="md_unreadable">Ye file padhi nahi ja saki.</string>
+    <string name="md_too_big">Ye file preview ke liye bahut badi hai.</string>
+</resources>

@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright (C) 2026 ExplorerPro contributors
+
 package com.example.explorerpro.fs
 
 import java.io.File
@@ -29,6 +32,19 @@ sealed interface Location {
     /** Duplicate files found below [root]. */
     data class Dupes(val root: String) : Location
 
+    /**
+     * A folder inside a granted folder (the system picker). [trail] lists the folders above it inside that grant, top
+     * first, as (document id, name) pairs. Not saved between launches.
+     */
+    data class Saf(
+        val treeUri: String,
+        val documentId: String,
+        val name: String,
+        val trail: List<Pair<String, String>>
+    ) : Location {
+        val source: Source get() = Source.Saf(treeUri, documentId, name)
+    }
+
     companion object {
         fun decode(text: String): Location? {
             if (text.startsWith("d:")) return Dir(text.substring(2))
@@ -56,6 +72,7 @@ fun Location.encode(): String = when (this) {
     is Location.Dupes -> "u:$root"
     is Location.Junk -> "j:$root"
     is Location.Trash -> "t:"
+    is Location.Saf -> "d:" // a granted-folder tab is not saved; the app saves its home instead
 }
 
 /**
@@ -64,7 +81,7 @@ fun Location.encode(): String = when (this) {
  * duplicates and [note] replaces the usual second line (where the file came from...).
  */
 data class Entry(
-    val file: File,
+    val source: Source,
     val dir: Boolean,
     val size: Long,
     val modified: Long,
@@ -73,8 +90,30 @@ data class Entry(
     val group: Int = 0,
     val note: String? = null
 ) {
-    val name: String get() = file.name
-    val path: String get() = file.path
+    /** The local file of this entry. Only local entries have one; a granted-folder entry refuses with an error. */
+    val file: File
+        get() = (source as? Source.Local)?.file
+            ?: throw IllegalStateException("Not a local file: ${source.key}")
+
+    val name: String get() = source.name
+    val path: String get() = source.key
+
+    val isLocal: Boolean get() = source is Source.Local
+
+    /** The local file, or null for a granted-folder item. */
+    val localFileOrNull: File? get() = (source as? Source.Local)?.file
+
+    /** A local entry built from a file, exactly as before the Source refactor. */
+    constructor(
+        file: File,
+        dir: Boolean,
+        size: Long,
+        modified: Long,
+        kind: Kind,
+        virtual: Boolean = false,
+        group: Int = 0,
+        note: String? = null
+    ) : this(Source.Local(file), dir, size, modified, kind, virtual, group, note)
 
     companion object {
         fun of(file: File): Entry {

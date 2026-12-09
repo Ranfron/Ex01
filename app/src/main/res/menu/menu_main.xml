@@ -121,4 +121,13 @@
         android:id="@+id/actSettings"
         android:title="@string/settings"
         app:showAsAction="never" />
+    <item
+        android:id="@+id/actSaveSearch"
+        android:title="@string/saved_search_menu"
+        android:showAsAction="never" />
+
+    <item
+        android:id="@+id/actSavedSearches"
+        android:title="@string/saved_searches_menu"
+        android:showAsAction="never" />
 </menu>

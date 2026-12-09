@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright (C) 2026 ExplorerPro contributors
+
 package com.example.explorerpro.ui
 
 import android.app.Application
@@ -96,6 +99,16 @@ class MainViewModel(private val app: Application) : AndroidViewModel(app) {
     private var searchJob: Job? = null
     private var opJob: Job? = null
 
+    private val _undoOffer = MutableStateFlow<UndoOffer?>(null)
+
+    /** The last change that can be taken back: rename, or move to trash. Cleared by a tap on Undo. */
+    val undoOffer: StateFlow<UndoOffer?> = _undoOffer.asStateFlow()
+
+    /** Items inside granted folders, read through the DocStore of their own tree. */
+    private val safVfs = com.example.explorerpro.fs.vfs.SafVfs({ treeUri ->
+        com.example.explorerpro.fs.DocumentsStore(app.contentResolver, android.net.Uri.parse(treeUri))
+    })
+
     private fun initialState(): State {
         val home: Location = Location.Dir(Volumes.primaryRoot().path)
         val saved = Prefs.tabs(app).mapNotNull { Location.decode(it) }
@@ -132,6 +145,7 @@ class MainViewModel(private val app: Application) : AndroidViewModel(app) {
             val saved: Location = when (loc) {
                 is Location.Dupes -> Location.Dir(loc.root)
                 is Location.Junk -> Location.Dir(loc.root)
+                is Location.Saf -> Location.Dir(Volumes.primaryRoot().path)
                 else -> loc
             }
             saved.encode()
@@ -218,6 +232,11 @@ class MainViewModel(private val app: Application) : AndroidViewModel(app) {
             }
         }
 
+        is Location.Saf -> {
+            val rows = kotlinx.coroutines.runBlocking { safVfs.list(loc.source) }
+            sortEntries(rows.filter { s.hidden || !it.name.startsWith(".") }, s.sortBy, s.desc)
+        }
+
         is Location.Arc -> sortEntries(Archives.list(File(loc.archive), loc.inner), s.sortBy, s.desc)
 
         is Location.Trash -> TrashBin.list(Volumes.list(app)).sortedByDescending { it.modified }
@@ -289,6 +308,12 @@ class MainViewModel(private val app: Application) : AndroidViewModel(app) {
 
             is Location.Junk -> {
                 openLocation(Location.Dir(loc.root))
+                true
+            }
+
+            is Location.Saf -> {
+                val up = com.example.explorerpro.fs.SafNav.parentOf(loc)
+                if (up == null) openLocation(Location.Dir(Volumes.primaryRoot().path)) else openLocation(up)
                 true
             }
 
@@ -450,8 +475,132 @@ class MainViewModel(private val app: Application) : AndroidViewModel(app) {
         _state.update { it.copy(selected = emptySet()) }
     }
 
+    /** Opens a folder of a granted folder that is shown in the main screen. */
+    fun openSafFolder(entry: Entry) {
+        val src = entry.source as? com.example.explorerpro.fs.Source.Saf ?: return
+        val here = _state.value.location as? Location.Saf
+        val target = if (here != null && here.treeUri == src.treeUri) {
+            com.example.explorerpro.fs.SafNav.childOf(here, src.documentId, src.displayName)
+        } else {
+            Location.Saf(src.treeUri, src.documentId, src.displayName, emptyList())
+        }
+        openLocation(target)
+    }
+
+    /** Opens the top folder of a granted folder (from the Folder access screen). */
+    fun openGrant(treeUri: String) {
+        viewModelScope.launch {
+            val root = withContext(Dispatchers.IO) {
+                runCatching {
+                    val uri = android.net.Uri.parse(treeUri)
+                    val id = android.provider.DocumentsContract.getTreeDocumentId(uri)
+                    val name = com.example.explorerpro.util.SafGrants.displayName(app, uri) ?: uri.lastPathSegment.orEmpty()
+                    Location.Saf(treeUri, id, name, emptyList())
+                }.getOrNull()
+            }
+            if (root != null) openLocation(root) else emit(R.string.error_fmt, treeUri)
+        }
+    }
+
+    /** A granted-folder file is copied into the app's cache, then handed to [onReady]. The previous copy is removed first. */
+    fun openSafFile(entry: Entry, onReady: (File) -> Unit) {
+        viewModelScope.launch {
+            val result = withContext(Dispatchers.IO) {
+                runCatching {
+                    val dir = File(app.cacheDir, "saf-open").apply { deleteRecursively(); mkdirs() }
+                    val target = File(dir, entry.name)
+                    safVfs.read(entry.source).use { input -> target.outputStream().use { input.copyTo(it) } }
+                    target
+                }
+            }
+            result.onSuccess(onReady).onFailure { emit(R.string.error_fmt, it.message ?: it.javaClass.simpleName) }
+        }
+    }
+
+    /** Deletes the selected items of a granted folder through SafVfs. Nothing goes to the trash. */
+    private fun deleteGranted() {
+        val targets = selectedEntries().filter { !it.isLocal }.map { it.source }
+        if (targets.isEmpty()) return
+        viewModelScope.launch {
+            val failed = withContext(Dispatchers.IO) {
+                targets.count { !runCatching { safVfs.delete(it) }.getOrDefault(false) }
+            }
+            _state.update { it.copy(selected = emptySet()) }
+            if (failed == 0) emit(R.string.saf_deleted, targets.size) else emit(R.string.saf_delete_failed, failed)
+            reload()
+        }
+    }
+
+    /** Renames one item of a granted folder through SafVfs. */
+    private fun renameGranted(path: String, newName: String) {
+        val source = _state.value.entries.firstOrNull { it.path == path }?.source ?: return
+        viewModelScope.launch {
+            val result = withContext(Dispatchers.IO) { runCatching { safVfs.rename(source, newName) } }
+            result.onSuccess { reload() }.onFailure { emit(R.string.error_fmt, it.message ?: it.javaClass.simpleName) }
+        }
+    }
+
+    /** Copies the selected granted-folder items into [destination] on the phone, through CopyOut. */
+    fun copyOutSelected(destination: File) {
+        val items = selectedEntries().filter { !it.isLocal }.map { it.source }
+        if (items.isEmpty()) {
+            emit(R.string.saf_copy_out_none)
+            return
+        }
+        emit(R.string.saf_copying_out)
+        viewModelScope.launch {
+            val report = withContext(Dispatchers.IO) {
+                com.example.explorerpro.fs.vfs.CopyOut(safVfs).copyAll(items, destination) { false }
+            }
+            _state.update { it.copy(selected = emptySet()) }
+            emit(R.string.saf_copied_out, report.verified.size + report.unverified.size, report.failed.size)
+        }
+    }
+
+    /** Offers a change for undo: the snackbar shows it, and a tap runs [run]. */
+    private fun offerUndo(message: Int, run: () -> Boolean) {
+        _undoOffer.value = UndoOffer(message, run)
+    }
+
+    /** Puts trashed items back and moves their labels back with them. False when any item did not come back. */
+    private fun undoTrash(moved: List<Pair<File, File>>): Boolean {
+        var allBack = true
+        for ((_, item) in moved) {
+            val back = TrashBin.restoreTo(item)
+            if (back == null) {
+                allBack = false
+            } else {
+                com.example.explorerpro.util.FileLabels.migrate(app, item.path, back.path)
+            }
+        }
+        return allBack
+    }
+
+    /** Runs the offered undo, if it is still there. */
+    fun undo() {
+        val offer = _undoOffer.value ?: return
+        _undoOffer.value = null
+        viewModelScope.launch {
+            val ok = withContext(Dispatchers.IO) { runCatching { offer.run() }.getOrDefault(false) }
+            emit(if (ok) R.string.undo_done else R.string.undo_failed)
+            reload()
+        }
+    }
+
+    /** Granted folders are read-only for now: a change is refused with a message. */
+    private fun refuseGranted(): Boolean {
+        val grantedHere = _state.value.location is Location.Saf
+        val grantedSelected = selectedEntries().any { !it.isLocal }
+        if (grantedHere || grantedSelected) {
+            emit(R.string.saf_readonly_here)
+            return true
+        }
+        return false
+    }
+
     fun toClipboard(move: Boolean) {
-        val files = selectedEntries().map { it.file }
+        if (refuseGranted()) return
+        val files = selectedFiles()
         _state.update { it.copy(clipboard = files, cut = move, selected = emptySet()) }
     }
 
@@ -503,6 +652,8 @@ class MainViewModel(private val app: Application) : AndroidViewModel(app) {
         // "search inside files": the typed words are looked for in the text files, and the first match is shown
         val inside = if (filter.inContent && q.isNotBlank()) ContentSearch.matcher(q) else null
         when (loc) {
+            is Location.Saf -> Unit // searching inside granted folders comes later
+
             is Location.Dir -> {
                 val root = File(loc.path)
                 val walk = root.walkTopDown().onEnter {
@@ -536,8 +687,9 @@ class MainViewModel(private val app: Application) : AndroidViewModel(app) {
                 for (e in MediaQuery.query(app, loc.category, s.hidden)) {
                     ensureActive()
                     if (inside != null) {
-                        if (!filter.accept(e) || !ContentSearch.looksLikeText(e.file)) continue
-                        val hit = ContentSearch.find(e.file, inside) ?: continue
+                        val local = e.localFileOrNull ?: continue
+                        if (!filter.accept(e) || !ContentSearch.looksLikeText(local)) continue
+                        val hit = ContentSearch.find(local, inside) ?: continue
                         out.add(e.copy(note = "L${hit.line}: ${hit.snippet}"))
                     } else if (match(e.name) && filter.accept(e)) {
                         out.add(e)
@@ -626,7 +778,7 @@ class MainViewModel(private val app: Application) : AndroidViewModel(app) {
     /** The duplicate and junk lists are only pruned (a new scan would take long); everything else is read again. */
     private fun afterOperation() {
         if (isScanList(_state.value.location)) {
-            _state.update { cur -> cur.copy(entries = cur.entries.filter { it.file.exists() }, selected = emptySet()) }
+            _state.update { cur -> cur.copy(entries = cur.entries.filter { it.localFileOrNull?.exists() ?: true }, selected = emptySet()) }
         } else {
             reload()
         }
@@ -649,6 +801,7 @@ class MainViewModel(private val app: Application) : AndroidViewModel(app) {
     }
 
     fun paste() {
+        if (refuseGranted()) return
         val s = _state.value
         val dir = (s.location as? Location.Dir)?.let { File(it.path) } ?: return
         val files = s.clipboard
@@ -670,18 +823,28 @@ class MainViewModel(private val app: Application) : AndroidViewModel(app) {
 
     /** Moves the chosen rows to the trash (when it is on) or deletes them for good. */
     fun deleteSelected() {
-        val files = selectedEntries().map { it.file }
+        if (_state.value.location is Location.Saf) {
+            deleteGranted()
+            return
+        }
+        if (refuseGranted()) return
+        val files = selectedFiles()
         if (files.isEmpty()) return
         val inTrash = _state.value.location is Location.Trash || files.any { TrashBin.isInTrash(it) }
         _state.update { it.copy(selected = emptySet()) }
         if (Prefs.useTrash(app) && !inTrash) {
             val volumes = Volumes.list(app)
             launchOp(R.string.trashing, false, { 0L }) { ticker ->
+                val moved = ArrayList<Pair<File, File>>()
                 for (f in files) {
                     ticker.label(f.name)
                     ticker.tick(0)
-                    if (!TrashBin.moveToTrash(volumes, f)) throw java.io.IOException("Could not move to trash: ${f.name}")
+                    val item = TrashBin.moveToTrashAt(volumes, f)
+                        ?: throw java.io.IOException("Could not move to trash: ${f.name}")
+                    com.example.explorerpro.util.FileLabels.migrate(app, f.path, item.path)
+                    moved.add(f to item)
                 }
+                if (moved.isNotEmpty()) offerUndo(R.string.undo_trashed) { undoTrash(moved) }
             }
         } else {
             launchOp(R.string.deleting, false, { 0L }) { ticker ->
@@ -716,6 +879,11 @@ class MainViewModel(private val app: Application) : AndroidViewModel(app) {
     }
 
     fun rename(path: String, newName: String) {
+        if (path.startsWith("saf|")) {
+            renameGranted(path, newName)
+            return
+        }
+        if (refuseGranted()) return
         val file = File(path)
         val n = newName.trim()
         if (n.isEmpty() || n.contains('/') || n == "." || n == "..") {
@@ -730,13 +898,23 @@ class MainViewModel(private val app: Application) : AndroidViewModel(app) {
         }
         viewModelScope.launch {
             val ok = withContext(Dispatchers.IO) { file.renameTo(target) }
-            if (!ok) emit(R.string.rename_failed)
+            if (!ok) {
+                emit(R.string.rename_failed)
+            } else {
+                com.example.explorerpro.util.FileLabels.migrate(app, file.path, target.path)
+                offerUndo(R.string.undo_renamed) {
+                    val back = !file.exists() && target.renameTo(file)
+                    if (back) com.example.explorerpro.util.FileLabels.migrate(app, target.path, file.path)
+                    back
+                }
+            }
             reload()
         }
     }
 
     fun zipSelected(name: String) {
-        val files = selectedEntries().map { it.file }
+        if (refuseGranted()) return
+        val files = selectedFiles()
         val folder = files.firstOrNull()?.parentFile ?: return
         val clean = name.trim().ifEmpty { "archive" }
         // the name decides the format: .tar.gz / .tgz, .tar, or ZIP (the default)
@@ -763,7 +941,7 @@ class MainViewModel(private val app: Application) : AndroidViewModel(app) {
     }
 
     fun unzipSelected() {
-        val zip = selectedEntries().singleOrNull()?.file ?: return
+        val zip = selectedEntries().singleOrNull()?.localFileOrNull ?: return
         val folder = zip.parentFile ?: return
         val dst = FileOps.uniqueTarget(folder, Archives.baseName(zip.name))
         _state.update { it.copy(selected = emptySet()) }
@@ -775,7 +953,7 @@ class MainViewModel(private val app: Application) : AndroidViewModel(app) {
     // ───────────────────────────── trash, archives, tools ─────────────────────────────
 
     fun restoreSelected() {
-        val files = selectedEntries().map { it.file }
+        val files = selectedFiles()
         if (files.isEmpty()) return
         _state.update { it.copy(selected = emptySet()) }
         launchOp(R.string.restoring, false, { 0L }) { ticker ->
@@ -783,7 +961,8 @@ class MainViewModel(private val app: Application) : AndroidViewModel(app) {
             for (f in files) {
                 ticker.label(f.name)
                 ticker.tick(0)
-                if (!TrashBin.restore(f)) failed++
+                val back = TrashBin.restoreTo(f)
+                if (back == null) failed++ else com.example.explorerpro.util.FileLabels.migrate(app, f.path, back.path)
             }
             if (failed > 0) throw java.io.IOException("Could not restore $failed item(s)")
         }
@@ -883,7 +1062,7 @@ class MainViewModel(private val app: Application) : AndroidViewModel(app) {
 
     /** Overwrites and then deletes the chosen files and folders for good (the trash is not used). */
     fun shredSelected() {
-        val files = selectedEntries().map { it.file }
+        val files = selectedFiles()
         if (files.isEmpty()) return
         _state.update { it.copy(selected = emptySet()) }
         launchOp(R.string.shredding, true, { files.sumOf { FileOps.size(it) } }) { ticker ->
@@ -914,7 +1093,7 @@ class MainViewModel(private val app: Application) : AndroidViewModel(app) {
      * With [deleteOriginals] the originals are deleted for good: a copy in the trash would defeat the point.
      */
     fun encryptSelected(password: String, deleteOriginals: Boolean) {
-        val files = selectedEntries().map { it.file }
+        val files = selectedFiles()
         if (files.isEmpty() || password.isEmpty()) return
         val chars = password.toCharArray()
         _state.update { it.copy(selected = emptySet()) }
@@ -983,7 +1162,7 @@ class MainViewModel(private val app: Application) : AndroidViewModel(app) {
     fun computeFolderSizes() {
         val s = _state.value
         if (s.location !is Location.Dir) return
-        val dirs = s.entries.filter { it.dir && !it.virtual }.map { it.file }
+        val dirs = s.entries.filter { it.dir && !it.virtual }.mapNotNull { it.localFileOrNull }
         if (dirs.isEmpty()) return
         launchOp(R.string.calculating_sizes, false, { 0L }, false) { ticker ->
             for (d in dirs) {
@@ -1018,7 +1197,12 @@ class MainViewModel(private val app: Application) : AndroidViewModel(app) {
                 for ((file, newName) in plans) {
                     val target = File(file.parentFile, newName)
                     val invalid = newName.isEmpty() || newName.contains('/') || newName == file.name
-                    if (invalid || target.exists() || !file.renameTo(target)) skipped++ else done++
+                    if (invalid || target.exists() || !file.renameTo(target)) {
+                        skipped++
+                    } else {
+                        done++
+                        com.example.explorerpro.util.FileLabels.migrate(app, file.path, target.path)
+                    }
                 }
                 Pair(done, skipped)
             }
@@ -1029,6 +1213,7 @@ class MainViewModel(private val app: Application) : AndroidViewModel(app) {
 
     init {
         loadPlain()
+        viewModelScope.launch(Dispatchers.IO) { com.example.explorerpro.util.FileLabels.purge(app) }
         viewModelScope.launch(Dispatchers.IO) {
             Archives.clearPreviews(app)
             try {

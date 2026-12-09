@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright (C) 2026 ExplorerPro contributors
+
 package com.example.explorerpro.fs
 
 import android.content.Context
@@ -28,7 +31,7 @@ object Archives {
     /** "photos.tar.gz" -> "photos": the name of the folder an archive is unpacked into. */
     fun baseName(name: String): String {
         val lower = name.lowercase()
-        for (suffix in listOf(".tar.gz", ".tgz", ".tar", ".gz")) {
+        for (suffix in listOf(".tar.gz", ".tar.bz2", ".tar.xz", ".tgz", ".tbz2", ".tbz", ".txz", ".tar", ".gz", ".bz2", ".xz")) {
             if (lower.endsWith(suffix) && name.length > suffix.length) return name.substring(0, name.length - suffix.length)
         }
         val dot = name.lastIndexOf('.')

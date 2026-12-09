@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tool_index">Search index</string>
+    <string name="index_title">Search index</string>
+    <string name="index_hint">Search file names</string>
+    <string name="index_rebuild">Rebuild index</string>
+    <string name="index_status_building">Indexing…</string>
+    <string name="index_status_count">%1$d items indexed</string>
+    <string name="index_empty">Nothing indexed yet. Tap Rebuild index.</string>
+    <string name="index_no_results">No file names match.</string>
+    <string name="index_found">%1$d found</string>
+</resources>

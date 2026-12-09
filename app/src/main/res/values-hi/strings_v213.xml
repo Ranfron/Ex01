@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tool_index">खोज सूचकांक</string>
+    <string name="index_title">खोज सूचकांक</string>
+    <string name="index_hint">फ़ाइल के नाम में खोजें</string>
+    <string name="index_rebuild">सूचकांक फिर से बनाएँ</string>
+    <string name="index_status_building">सूचकांक बन रहा है…</string>
+    <string name="index_status_count">%1$d आइटम सूचकांक में हैं</string>
+    <string name="index_empty">अभी कोई सूचकांक नहीं बना। सूचकांक फिर से बनाएँ दबाएँ।</string>
+    <string name="index_no_results">कोई फ़ाइल का नाम मेल नहीं खाया।</string>
+    <string name="index_found">%1$d मिले</string>
+</resources>

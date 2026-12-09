@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="saf_result_title">परिणाम</string>
+    <string name="saf_unverified">%1$d आइटम कॉपी हुए, लेकिन उनका आकार जाँचा नहीं जा सका। कॉपी रखी गई हैं।</string>
+    <string name="saf_move_kept">%1$d मूल फ़ाइलें अपनी जगह पर हैं: उनकी कॉपी जाँची नहीं गई, विफल रही, या शुरू नहीं हुई।</string>
+    <string name="saf_failed_count">%1$d आइटम विफल रहे:</string>
+    <string name="saf_cancelled">रुक गया। %1$d आइटम शुरू नहीं हुए।</string>
+    <string name="saf_retry">फिर से कोशिश करें</string>
+</resources>

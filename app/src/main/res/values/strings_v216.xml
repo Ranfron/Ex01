@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="filter_older_month">Older than a month</string>
+    <string name="filter_older_year">Older than a year</string>
+    <string name="saved_search_menu">Save this search</string>
+    <string name="saved_searches_menu">Saved searches</string>
+    <string name="saved_search_saved">Search saved</string>
+    <string name="saved_search_exists">This search is saved already</string>
+    <string name="saved_search_nothing">Type something or set a filter first</string>
+    <string name="saved_search_none">No saved searches yet</string>
+    <string name="saved_search_forget">Forget all</string>
+    <string name="saved_search_everything">Everything</string>
+</resources>

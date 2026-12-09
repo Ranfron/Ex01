@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="fdiff_menu">फ़ोल्डर की तुलना करें</string>
+    <string name="fdiff_pick">तुलना के लिए ठीक दो फ़ोल्डर चुनें।</string>
+    <string name="fdiff_title">फ़ोल्डर की तुलना</string>
+    <string name="fdiff_only_left">केवल %1$s में (%2$d)</string>
+    <string name="fdiff_only_right">केवल %1$s में (%2$d)</string>
+    <string name="fdiff_changed">बदली हुई (%1$d)</string>
+    <string name="fdiff_same">एक जैसी फ़ाइलें: %1$d</string>
+    <string name="fdiff_none">दोनों फ़ोल्डर मेल खाते हैं।</string>
+    <string name="fdiff_more">…और %1$d</string>
+    <string name="clean_menu">फ़ाइल के नाम साफ़ करें</string>
+    <string name="clean_title">फ़ाइल के नाम साफ़ करें</string>
+    <string name="clean_none">चुने गए सभी नाम पहले से साफ़ हैं।</string>
+    <string name="clean_apply">नाम बदलें</string>
+</resources>

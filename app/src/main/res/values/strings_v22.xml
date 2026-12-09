@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="docs_root_title">ExplorerPro</string>
+    <string name="tool_folders">Folder access</string>
+    <string name="saf_title">Folder access</string>
+    <string name="saf_help">Choose folders, for example on an SD card. ExplorerPro keeps access to them after a restart, so later features can use them. You can remove any folder at any time.</string>
+    <string name="saf_add">Choose folder</string>
+    <string name="saf_remove">Remove</string>
+    <string name="saf_empty">No folder chosen yet.</string>
+    <string name="saf_unavailable">This folder is no longer available. Remove it and choose it again.</string>
+    <string name="saf_empty_folder">This folder is empty.</string>
+    <string name="saf_failed">This folder could not be added.</string>
+</resources>

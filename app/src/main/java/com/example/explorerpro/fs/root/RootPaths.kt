@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright (C) 2026 ExplorerPro contributors
+
 package com.example.explorerpro.fs.root
 
 /** Pure helpers for root access: shell quoting and the paths that must never be changed. */

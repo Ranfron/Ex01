@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="saf_move_menu">फ़ोल्डर की पहुँच में ले जाएँ</string>
+    <string name="saf_move_title">फ़ोल्डर की पहुँच में ले जाएँ</string>
+    <string name="saf_move_confirm_trash">हर फ़ाइल कॉपी और जाँच होने के बाद, मूल फ़ाइलें ट्रैश में चली जाएँगी।</string>
+    <string name="saf_move_confirm_delete">हर फ़ाइल कॉपी और जाँच होने के बाद, मूल फ़ाइलें हमेशा के लिए हट जाएँगी।</string>
+    <string name="saf_move_action">ले जाएँ</string>
+    <string name="saf_moved">%1$d आइटम ले जाए गए</string>
+    <string name="saf_move_partial">%1$d मूल फ़ाइलें हटाई नहीं जा सकीं। वे अभी भी फ़ोन पर हैं।</string>
+    <string name="label_menu">रंग का लेबल</string>
+    <string name="label_title">रंग का लेबल</string>
+    <string name="label_none">कोई रंग नहीं</string>
+    <string name="label_red">लाल</string>
+    <string name="label_orange">नारंगी</string>
+    <string name="label_yellow">पीला</string>
+    <string name="label_green">हरा</string>
+    <string name="label_blue">नीला</string>
+    <string name="label_purple">बैंगनी</string>
+</resources>

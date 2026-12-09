@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="saf_copy_out">Copy out to phone</string>
+    <string name="saf_out_title">Copy to</string>
+    <string name="saf_out_downloads">Downloads</string>
+    <string name="saf_out_phone">Phone storage</string>
+    <string name="saf_copying_out">Copying out…</string>
+    <string name="saf_copied_out">%1$d copied out, %2$d failed</string>
+    <string name="saf_copy_out_none">Select items from a granted folder first.</string>
+    <string name="saf_deleted">%1$d item(s) deleted</string>
+    <string name="saf_delete_failed">%1$d item(s) could not be deleted</string>
+</resources>

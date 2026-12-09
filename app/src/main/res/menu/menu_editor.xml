@@ -62,4 +62,8 @@
         android:id="@+id/actSmaller"
         android:title="@string/editor_text_smaller"
         app:showAsAction="never" />
+    <item
+        android:id="@+id/actPreview"
+        android:title="@string/md_preview"
+        app:showAsAction="never" />
 </menu>

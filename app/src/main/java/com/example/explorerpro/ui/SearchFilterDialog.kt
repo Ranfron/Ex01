@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright (C) 2026 ExplorerPro contributors
+
 package com.example.explorerpro.ui
 
 import android.app.Activity
@@ -15,7 +18,7 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder
 object SearchFilterDialog {
 
     private val sizes = longArrayOf(0L, 1L shl 20, 10L shl 20, 100L shl 20, 1L shl 30)
-    private val days = intArrayOf(0, 1, 7, 30, 365)
+    private val days = intArrayOf(0, 1, 7, 30, 365, -30, -365)
 
     private fun typeLabel(g: KindGroup): Int = when (g) {
         KindGroup.ANY -> R.string.filter_any_type
@@ -33,6 +36,8 @@ object SearchFilterDialog {
         7 -> R.string.filter_week
         30 -> R.string.filter_month
         365 -> R.string.filter_year
+        -30 -> R.string.filter_older_month
+        -365 -> R.string.filter_older_year
         else -> R.string.filter_any_date
     }
 

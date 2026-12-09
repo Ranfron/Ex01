@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright (C) 2026 ExplorerPro contributors
+
 package com.example.explorerpro.ui
 
 import android.content.Context
@@ -100,6 +103,8 @@ class EditorActivity : AppCompatActivity() {
         profile = Highlighter.profileFor(FileKinds.ext(file.name))
         highlightOn = Prefs.editorHighlight(this)
         binding.toolbar.menu.findItem(R.id.actLineNumbers).isChecked = Prefs.editorLineNumbers(this)
+        binding.toolbar.menu.findItem(R.id.actPreview).isVisible =
+            intent.getStringExtra(EXTRA_PATH)?.endsWith(".md", ignoreCase = true) == true
         binding.toolbar.menu.findItem(R.id.actHighlight).isChecked = highlightOn
         binding.etEditor.showLineNumbers = Prefs.editorLineNumbers(this)
         binding.etEditor.onSelection = { _, _ -> scheduleStatus() }
@@ -213,6 +218,7 @@ class EditorActivity : AppCompatActivity() {
         when (item.itemId) {
             R.id.actSave -> save(null)
             R.id.actUndo -> undo()
+            R.id.actPreview -> intent.getStringExtra(EXTRA_PATH)?.let { MarkdownActivity.start(this, File(it)) }
             R.id.actRedo -> redo()
             R.id.actFind -> toggleFind()
             R.id.actGoto -> Dialogs.input(this, R.string.goto_title, "") { text ->

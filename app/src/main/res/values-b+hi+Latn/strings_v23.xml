@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="saf_send">Folder access me bhejo</string>
+    <string name="saf_pick_title">Folder chuno</string>
+    <string name="saf_copy_title">Folder me copy ho raha hai</string>
+    <string name="saf_preparing">Taiyaar ho raha hai…</string>
+    <string name="saf_copying_name">%1$s copy ho raha hai</string>
+    <string name="saf_done">%1$d item copy ho gaye</string>
+    <string name="saf_copy_failed">Copy fail hui: %1$s</string>
+    <string name="saf_none_yet">Pehle Folder access me folder chuno.</string>
+</resources>

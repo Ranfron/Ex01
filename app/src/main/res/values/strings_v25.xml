@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="qr_menu">Read QR code</string>
+    <string name="qr_pick_one">Select one picture to read its QR code.</string>
+    <string name="qr_none">No QR code was found in this picture.</string>
+    <string name="qr_unreadable">This file could not be read as a picture.</string>
+    <string name="qr_result_title">QR code</string>
+    <string name="qr_copy">Copy</string>
+    <string name="qr_copied">Copied</string>
+    <string name="qr_open">Open link</string>
+    <string name="qr_no_app">No app can open this link.</string>
+    <string name="sum_menu_verify">Verify checksum</string>
+    <string name="sum_menu_make">Make checksum file</string>
+    <string name="sum_verify_title">Checksum check</string>
+    <string name="sum_pick_file">Select files first.</string>
+    <string name="sum_one_folder">Pick files from one folder to make a checksum file.</string>
+    <string name="sum_none_found">%1$s: no checksum file next to it.</string>
+    <string name="sum_ok">%1$s: OK (%2$s)</string>
+    <string name="sum_bad">%1$s: does NOT match %2$s</string>
+    <string name="sum_written">Checksum file saved: %1$s</string>
+    <string name="sum_failed">Could not write the checksum file: %1$s</string>
+</resources>

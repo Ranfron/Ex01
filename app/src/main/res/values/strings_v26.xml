@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="fdiff_menu">Compare folders</string>
+    <string name="fdiff_pick">Select exactly two folders to compare.</string>
+    <string name="fdiff_title">Folder comparison</string>
+    <string name="fdiff_only_left">Only in %1$s (%2$d)</string>
+    <string name="fdiff_only_right">Only in %1$s (%2$d)</string>
+    <string name="fdiff_changed">Changed (%1$d)</string>
+    <string name="fdiff_same">Same files: %1$d</string>
+    <string name="fdiff_none">The folders match.</string>
+    <string name="fdiff_more">…and %1$d more</string>
+    <string name="clean_menu">Clean file names</string>
+    <string name="clean_title">Clean file names</string>
+    <string name="clean_none">Every selected name is already clean.</string>
+    <string name="clean_apply">Rename</string>
+</resources>

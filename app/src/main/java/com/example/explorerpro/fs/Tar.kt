@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright (C) 2026 ExplorerPro contributors
+
 package com.example.explorerpro.fs
 
 import java.io.BufferedInputStream
@@ -28,24 +31,42 @@ object Tar {
 
     fun isTar(name: String): Boolean {
         val n = name.lowercase()
-        return n.endsWith(".tar") || n.endsWith(".tar.gz") || n.endsWith(".tgz")
+        return n.endsWith(".tar") || n.endsWith(".tar.gz") || n.endsWith(".tgz") ||
+            n.endsWith(".tar.bz2") || n.endsWith(".tbz2") || n.endsWith(".tbz") ||
+            n.endsWith(".tar.xz") || n.endsWith(".txz")
     }
 
-    /** A lone ".gz" file: one compressed file, not an archive of several. */
-    fun isGzipOnly(name: String): Boolean = name.lowercase().endsWith(".gz") && !isTar(name)
+    /** A lone compressed file (.gz, .bz2 or .xz): one file, not an archive of several. */
+    fun isGzipOnly(name: String): Boolean = suffixOf(name).isNotEmpty() && !isTar(name)
 
     fun handles(name: String): Boolean = isTar(name) || isGzipOnly(name)
 
     // ───────────────────────────── reading ─────────────────────────────
 
-    /** Opens the file; gzip is recognised by its first two bytes, whatever the name says. */
+    /**
+     * Opens the file. Gzip, bzip2 and xz are recognised by their first bytes, whatever the name says;
+     * anything else is read as it is.
+     */
     private fun open(file: File): InputStream {
         val raw = BufferedInputStream(FileInputStream(file), 64 * 1024)
-        raw.mark(2)
-        val b0 = raw.read()
-        val b1 = raw.read()
+        val head = ByteArray(6)
+        raw.mark(8)
+        var n = 0
+        while (n < head.size) {
+            val got = raw.read(head, n, head.size - n)
+            if (got < 0) break
+            n += got
+        }
         raw.reset()
-        return if (b0 == 0x1f && b1 == 0x8b) GZIPInputStream(raw, 64 * 1024) else raw
+        fun at(i: Int, b: Int): Boolean = n > i && head[i] == b.toByte()
+        return when {
+            at(0, 0x1f) && at(1, 0x8b) -> GZIPInputStream(raw, 64 * 1024)
+            at(0, 'B'.code) && at(1, 'Z'.code) && at(2, 'h'.code) ->
+                org.apache.commons.compress.compressors.bzip2.BZip2CompressorInputStream(raw)
+            at(0, 0xFD) && at(1, '7'.code) && at(2, 'z'.code) && at(3, 'X'.code) && at(4, 'Z'.code) && at(5, 0) ->
+                org.apache.commons.compress.compressors.xz.XZCompressorInputStream(raw)
+            else -> raw
+        }
     }
 
     private class Header(val name: String, val dir: Boolean, val size: Long, val time: Long, val type: Char) {
@@ -248,11 +269,27 @@ object Tar {
         return items
     }
 
-    private fun gzipInnerName(file: File): String = file.name.substring(0, file.name.length - 3).ifEmpty { "file" }
+    /** The stream of one compressed file (.gz, .bz2 or .xz), decompressed. */
+    private fun openSingle(file: File): InputStream {
+        val buffered = BufferedInputStream(FileInputStream(file), 64 * 1024)
+        return when (suffixOf(file.name)) {
+            ".bz2" -> org.apache.commons.compress.compressors.bzip2.BZip2CompressorInputStream(buffered)
+            ".xz" -> org.apache.commons.compress.compressors.xz.XZCompressorInputStream(buffered)
+            else -> GZIPInputStream(buffered)
+        }
+    }
+
+    /** The compression suffix of a single file, or "" when there is none. */
+    private fun suffixOf(name: String): String =
+        listOf(".bz2", ".xz", ".gz").firstOrNull { name.lowercase().endsWith(it) } ?: ""
+
+    private fun gzipInnerName(file: File): String =
+        file.name.substring(0, file.name.length - suffixOf(file.name).length).ifEmpty { "file" }
 
     /** The unpacked size of a .gz is stored in its last four bytes (modulo 4 GB). */
     private fun gzipSize(file: File): Long {
-        if (file.length() < 18) return 0L
+        // Only gzip keeps the unpacked size at the end of the file; bzip2 and xz do not, so the size stays unknown.
+        if (!file.name.lowercase().endsWith(".gz") || file.length() < 18) return 0L
         RandomAccessFile(file, "r").use { f ->
             f.seek(f.length() - 4)
             val b = ByteArray(4)
@@ -277,7 +314,7 @@ object Tar {
             if (r.isEmpty()) return
             t.label(r)
             val target = safeTarget(dstDir, root, r, name)
-            GZIPInputStream(BufferedInputStream(FileInputStream(file), 64 * 1024)).use { input ->
+            openSingle(file).use { input ->
                 FileOutputStream(target).use { output -> FileOps.pump(input, output, t) }
             }
             if (file.lastModified() > 0) target.setLastModified(file.lastModified())
@@ -332,7 +369,7 @@ object Tar {
     fun readTo(file: File, inner: String, out: File) {
         if (isGzipOnly(file.name)) {
             if (inner != gzipInnerName(file)) throw IOException("Not found: $inner")
-            GZIPInputStream(BufferedInputStream(FileInputStream(file), 64 * 1024)).use { input ->
+            openSingle(file).use { input ->
                 out.outputStream().use { output -> FileOps.pump(input, output, FileOps.NoTicker) }
             }
             return

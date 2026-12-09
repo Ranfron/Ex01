@@ -45,4 +45,18 @@
                 android:value="images" />
         </intent>
     </shortcut>
+    <shortcut
+        android:enabled="true"
+        android:icon="@mipmap/ic_launcher"
+        android:shortcutId="storage"
+        android:shortcutShortLabel="@string/shortcut_storage">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetClass="com.example.explorerpro.ui.MainActivity"
+            android:targetPackage="com.example.explorerpro">
+            <extra
+                android:name="open"
+                android:value="storage" />
+        </intent>
+    </shortcut>
 </shortcuts>

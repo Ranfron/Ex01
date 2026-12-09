@@ -128,6 +128,29 @@ First start: tap **Allow** on the banner and switch on **All files access** for 
 - Mini player at the bottom of the main screen while a song plays in the background, with its cover and a colour taken from it
 - Image viewer: name, date and size under the picture, and a filmstrip of small pictures to jump between
 
+**Compare folders and clean names** (v2.6)
+- Select two folders, then "Compare folders": what is only on one side, what changed, how many files match
+- "Clean file names" shows a preview first, then renames (spaces to "_", unsafe characters to "-")
+
+**QR codes and checksums** (v2.5)
+- Read the QR code in a picture from the selection menu; copy the text, or open a web link
+- Verify files against a checksum file next to them, or make a checksum file (name.sha256 or SHA256SUMS)
+
+**Colour labels and move to folder access** (v2.4)
+- Colour labels for files (select, then "Colour label"), shown as a tint on the icon
+- Move selected files into a folder you chose: the originals go to the Trash only after every copy is checked
+
+**Copy into folder access** (v2.3)
+- Select files or folders, then "Send to folder access" to copy them into a folder you chose (for example on an SD card)
+
+**Files for other apps, and folder access** (v2.2)
+- The system file picker can browse ExplorerPro storage (read-only, locked with the app lock)
+- Folder access screen: choose folders, for example on an SD card, with the system picker
+
+**Quick tile and Markdown preview** (v2.1)
+- Quick Settings tile "Files", and a "Storage" long-press shortcut
+- Markdown (.md) preview from the editor
+
 **APK details** (v1.20)
 - Properties of an APK now also show the signing certificate fingerprint (SHA-256), how many permissions it asks for, and which of them are sensitive (camera, SMS, location, storage and similar)
 
@@ -233,3 +256,7 @@ Fonts: Poppins (SIL Open Font License, see `FONT-LICENSE-Poppins-OFL.txt`).
 Icons: Material Symbols (Apache License 2.0).
 
 **Releasing:** see `docs/RELEASE_CHECKLIST.md` and `docs/CHANGELOG.md`.
+
+## License
+
+ExplorerPro is free software, released under the GNU General Public License, version 3 or (at your option) any later version (GPL-3.0-or-later). The full licence text is in [LICENSE](LICENSE). Notices for the libraries and fonts it uses are in [NOTICE](NOTICE).

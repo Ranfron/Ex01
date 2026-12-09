@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="saf_action_unsupported">This action is not available for items in a granted folder yet.</string>
+    <string name="saf_readonly_here">Granted folders are read-only for now.</string>
+    <string name="saf_open">Open</string>
+</resources>

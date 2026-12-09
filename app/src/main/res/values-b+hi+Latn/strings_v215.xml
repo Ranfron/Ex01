@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="saf_copy_out">Phone par copy karo</string>
+    <string name="saf_out_title">Yahan copy karo</string>
+    <string name="saf_out_downloads">Downloads</string>
+    <string name="saf_out_phone">Phone storage</string>
+    <string name="saf_copying_out">Copy ho raha hai…</string>
+    <string name="saf_copied_out">%1$d copy ho gaye, %2$d fail hue</string>
+    <string name="saf_copy_out_none">Pehle granted folder ke items chuno.</string>
+    <string name="saf_deleted">%1$d item delete ho gaye</string>
+    <string name="saf_delete_failed">%1$d item delete nahi ho paaye</string>
+</resources>

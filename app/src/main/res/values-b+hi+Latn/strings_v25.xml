@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="qr_menu">QR code padho</string>
+    <string name="qr_pick_one">QR code padhne ke liye ek picture chuno.</string>
+    <string name="qr_none">Is picture me koi QR code nahi mila.</string>
+    <string name="qr_unreadable">Ye file picture ke roop me padhi nahi ja saki.</string>
+    <string name="qr_result_title">QR code</string>
+    <string name="qr_copy">Copy karo</string>
+    <string name="qr_copied">Copy ho gaya</string>
+    <string name="qr_open">Link kholo</string>
+    <string name="qr_no_app">Is link ko kholne wala app nahi mila.</string>
+    <string name="sum_menu_verify">Checksum jaancho</string>
+    <string name="sum_menu_make">Checksum file banao</string>
+    <string name="sum_verify_title">Checksum jaanch</string>
+    <string name="sum_pick_file">Pehle files chuno.</string>
+    <string name="sum_one_folder">Checksum file banane ke liye ek hi folder se files chuno.</string>
+    <string name="sum_none_found">%1$s: iske saath koi checksum file nahi hai.</string>
+    <string name="sum_ok">%1$s: OK (%2$s)</string>
+    <string name="sum_bad">%1$s: match nahi hua (%2$s)</string>
+    <string name="sum_written">Checksum file save ho gayi: %1$s</string>
+    <string name="sum_failed">Checksum file nahi likh payi: %1$s</string>
+</resources>

@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright (C) 2026 ExplorerPro contributors
+
 package com.example.explorerpro.fs.root
 
 /** Reads the lines that `stat -c '%F|%s|%Y|%n'` prints. Pure, so it can be unit tested. */

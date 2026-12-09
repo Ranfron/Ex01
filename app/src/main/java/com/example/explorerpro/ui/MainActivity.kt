@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright (C) 2026 ExplorerPro contributors
+
 package com.example.explorerpro.ui
 
 import android.content.ClipData
@@ -46,6 +49,7 @@ import com.example.explorerpro.fs.encode
 import com.example.explorerpro.fs.isUnder
 import com.example.explorerpro.util.AllFiles
 import com.example.explorerpro.util.AppLock
+import com.example.explorerpro.util.FileLabels
 import com.example.explorerpro.util.Prefs
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.progressindicator.LinearProgressIndicator
@@ -68,6 +72,7 @@ class MainActivity : AppCompatActivity() {
     private var lastPathKey = ""
     private var gridApplied: Boolean? = null
     private var ignoreSearchText = false
+    private var pendingTool: String? = null
 
     // Android 10 and older: the normal storage permission dialog.
     private val legacyPermission =
@@ -113,6 +118,17 @@ class MainActivity : AppCompatActivity() {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
                 launch { vm.state.collect { render(it) } }
                 launch { vm.events.collect { showMessage(it) } }
+                launch {
+                    vm.undoOffer.collect { offer ->
+                        if (offer != null && !offer.shown) {
+                            offer.shown = true
+                            com.google.android.material.snackbar.Snackbar
+                                .make(binding.root, offer.message, com.google.android.material.snackbar.Snackbar.LENGTH_LONG)
+                                .setAction(R.string.undo_action) { vm.undo() }
+                                .show()
+                        }
+                    }
+                }
             }
         }
         if (savedInstanceState == null) handleIntent(intent)
@@ -131,12 +147,18 @@ class MainActivity : AppCompatActivity() {
             intent.removeExtra(EXTRA_OPEN_PATH)
             if (File(path).isDirectory) vm.openLocation(Location.Dir(path))
         }
+        // The Folder access screen asks for one of its granted folders to be browsed.
+        intent.getStringExtra(EXTRA_OPEN_GRANT)?.let { treeUri ->
+            intent.removeExtra(EXTRA_OPEN_GRANT)
+            vm.openGrant(treeUri)
+        }
         val key = intent.getStringExtra("open") ?: return
         intent.removeExtra("open")
         when (key) {
             "downloads" -> vm.openLocation(Location.Dir(File(Volumes.primaryRoot(), "Download").path))
             "recent" -> vm.openLocation(Location.Cat(Category.RECENT))
             "images" -> vm.openLocation(Location.Cat(Category.IMAGES))
+            "storage", "terminal", "transfers" -> pendingTool = key
         }
     }
 
@@ -157,6 +179,19 @@ class MainActivity : AppCompatActivity() {
         vm.syncPrefs() // the settings screen may have changed something
         checkAccess()
         renderDrawer()
+        runPendingTool()
+    }
+
+    /** A shortcut or the Quick Settings tile asked for a screen: it opens once the app lock has been passed. */
+    private fun runPendingTool() {
+        val tool = pendingTool ?: return
+        if (AppLock.needed(this)) return
+        pendingTool = null
+        when (tool) {
+            "storage" -> startActivity(Intent(this, StorageActivity::class.java))
+            "terminal" -> TerminalActivity.start(this)
+            "transfers" -> startActivity(Intent(this, TransfersActivity::class.java))
+        }
     }
 
     // ───────────────────────────── setup ─────────────────────────────
@@ -250,6 +285,14 @@ class MainActivity : AppCompatActivity() {
             binding.drawer.closeDrawer(GravityCompat.START)
             startActivity(Intent(this, TerminalActivity::class.java))
         }
+        binding.navFolderAccess.setOnClickListener {
+            binding.drawer.closeDrawer(GravityCompat.START)
+            FolderAccessActivity.start(this)
+        }
+        binding.navIndex.setOnClickListener {
+            binding.drawer.closeDrawer(GravityCompat.START)
+            startActivity(Intent(this, IndexSearchActivity::class.java))
+        }
         binding.navRoot.setOnClickListener { openFolder("/") }
         binding.navTrash.setOnClickListener {
             binding.drawer.closeDrawer(GravityCompat.START)
@@ -293,6 +336,7 @@ class MainActivity : AppCompatActivity() {
     // ───────────────────────────── drawing the state ─────────────────────────────
 
     private fun render(s: MainViewModel.State) {
+        adapter.labels = FileLabels.all(this)
         val prev = last
         last = s
 
@@ -451,6 +495,7 @@ class MainActivity : AppCompatActivity() {
             menu.findItem(R.id.actExtractAll).isVisible = s.location is Location.Arc
             menu.findItem(R.id.actEmptyTrash).isVisible = s.location is Location.Trash
             menu.findItem(R.id.actSelectDupes).isVisible = s.location is Location.Dupes
+            menu.findItem(R.id.actSaveSearch).isVisible = vm.state.value.query != null
             menu.findItem(R.id.actFindJunk).isVisible = inFolder
             menu.findItem(R.id.actOrganize).isVisible = inFolder
             menu.findItem(R.id.actSelectJunk).isVisible = s.location is Location.Junk
@@ -518,6 +563,7 @@ class MainActivity : AppCompatActivity() {
         }
 
         when (val loc = s.location) {
+            is Location.Saf -> addCrumb(loc.name, null)
             is Location.Cat -> addCrumb(catLabel(loc.category), null)
             is Location.Trash -> addCrumb(getString(R.string.tool_trash), null)
             is Location.Dupes -> {
@@ -598,16 +644,29 @@ class MainActivity : AppCompatActivity() {
 
     // ───────────────────────────── actions ─────────────────────────────
 
+    /** Granted-folder items cannot be opened yet (Tier 1.4); they get a message instead of a crash. */
+    private fun notSupportedYet() {
+        android.widget.Toast.makeText(this, R.string.saf_action_unsupported, android.widget.Toast.LENGTH_LONG).show()
+    }
+
     private fun onEntryClick(e: Entry) {
         val state = vm.state.value
         when {
             state.selected.isNotEmpty() -> vm.toggle(e.path)
             e.virtual -> openArchiveRow(e)
+            e.dir && !e.isLocal -> vm.openSafFolder(e)
             e.dir -> vm.openLocation(Location.Dir(e.path))
-            Vault.isEncrypted(e.name) && (state.location is Location.Dir || state.location is Location.Cat) ->
-                PasswordDialog.decrypt(this, e.name) { vm.decryptFiles(listOf(e.file), it) }
+            Vault.isEncrypted(e.name) && (state.location is Location.Dir || state.location is Location.Cat) -> {
+                val file = e.localFileOrNull
+                if (file != null) PasswordDialog.decrypt(this, e.name) { vm.decryptFiles(listOf(file), it) }
+                else notSupportedYet()
+            }
             Archives.opensOnTap(e.name) -> vm.openLocation(Location.Arc(e.path, ""))
-            else -> FileOpener.open(this, e.file, state.entries.filter { !it.dir && !it.virtual }.map { it.file })
+            else -> {
+                val file = e.localFileOrNull
+                if (file != null) FileOpener.open(this, file, state.entries.filter { !it.dir && !it.virtual }.mapNotNull { it.localFileOrNull })
+                else vm.openSafFile(e) { FileOpener.open(this, it) }
+            }
         }
     }
 
@@ -643,7 +702,20 @@ class MainActivity : AppCompatActivity() {
         vm.openLocation(Location.Cat(category))
     }
 
+    /** Selection actions that need a real file on the phone; a granted-folder item gets a message instead. */
+    private val GRANT_BLOCKED = setOf(
+        R.id.actCopy, R.id.actCut, R.id.actShare, R.id.actSendFolder, R.id.actMoveFolder,
+        R.id.actReadQr, R.id.actVerifySum, R.id.actMakeSum, R.id.actFolderDiff, R.id.actCleanNames,
+        R.id.actRestore, R.id.actCompress, R.id.actExtract, R.id.actOpenWith, R.id.actBookmarkSel,
+        R.id.actBulkRename, R.id.actCopyPath, R.id.actBrowseArchive, R.id.actCompare, R.id.actPlayBg,
+        R.id.actImageTools, R.id.actHex, R.id.actShred, R.id.actEncrypt, R.id.actDecrypt, R.id.actProps
+    )
+
     private fun onMenuItem(item: MenuItem): Boolean {
+        if (item.itemId in GRANT_BLOCKED && vm.selectedEntries().any { !it.isLocal }) {
+            notSupportedYet()
+            return true
+        }
         val s = vm.state.value
         when (item.itemId) {
             // normal toolbar
@@ -664,9 +736,29 @@ class MainActivity : AppCompatActivity() {
 
             // selection toolbar
             R.id.actCopy -> vm.toClipboard(false)
+            R.id.actSendFolder -> SafCopyDialog.pickFolder(this, vm.selectedFiles()) { vm.clearSelection() }
+            R.id.actReadQr -> QrReadDialog.read(this, vm.selectedFiles())
+            R.id.actVerifySum -> ChecksumDialog.verify(this, vm.selectedFiles())
+            R.id.actFolderDiff -> FolderCompareDialog.compare(this, vm.selectedFiles())
+            R.id.actCleanNames -> CleanNamesDialog.confirm(this, vm.selectedFiles()) { plans ->
+                vm.bulkRename(plans)
+            }
+            R.id.actMakeSum -> ChecksumDialog.create(this, vm.selectedFiles()) {
+                vm.reload()
+                vm.clearSelection()
+            }
+            R.id.actMoveFolder -> SafCopyDialog.moveToFolder(this, vm.selectedFiles()) {
+                vm.reload()
+                vm.clearSelection()
+            }
+            R.id.actCopyOut -> CopyOutDialog.pick(this) { vm.copyOutSelected(it) }
+            R.id.actLabel -> FileLabels.pickColor(this, vm.selectedEntries().map { it.path }) {
+                adapter.labels = FileLabels.all(this)
+                vm.clearSelection()
+            }
             R.id.actCut -> vm.toClipboard(true)
             R.id.actDelete -> confirmDelete()
-            R.id.actShare -> FileOpener.share(this, vm.selectedEntries().map { it.file })
+            R.id.actShare -> FileOpener.share(this, vm.selectedFiles())
             R.id.actSelectAll -> vm.selectAll()
             R.id.actInvert -> vm.invertSelection()
             R.id.actRename -> vm.selectedEntries().singleOrNull()?.let { e ->
@@ -674,29 +766,33 @@ class MainActivity : AppCompatActivity() {
             }
             R.id.actCompress -> {
                 val chosen = vm.selectedEntries()
-                val base = if (chosen.size == 1) chosen[0].file.nameWithoutExtension else "archive"
+                val base = if (chosen.size == 1) chosen[0].name.substringBeforeLast(".") else "archive"
                 Dialogs.input(this, R.string.zip_title, "$base.zip") { vm.zipSelected(it) }
             }
             R.id.actExtract -> if (s.location is Location.Arc) vm.extractFromArchive(false) else vm.unzipSelected()
-            R.id.actOpenWith -> vm.selectedEntries().singleOrNull()?.let { FileOpener.view(this, it.file, true) }
+            R.id.actOpenWith -> vm.selectedEntries().singleOrNull()?.let { e ->
+                e.localFileOrNull?.let { FileOpener.view(this, it, true) } ?: notSupportedYet()
+            }
             R.id.actBookmarkSel -> vm.selectedEntries().singleOrNull()?.let { vm.toggleBookmark(it.path) }
-            R.id.actProps -> Dialogs.properties(this, vm.selectedEntries().map { it.file })
+            R.id.actProps -> Dialogs.properties(this, vm.selectedFiles())
             R.id.actRestore -> vm.restoreSelected()
             R.id.actOrganize -> chooseOrganize()
             R.id.actShred -> confirmShred()
             R.id.actCompare -> {
-                val two = vm.selectedEntries().map { it.file }
+                val two = vm.selectedFiles()
                 if (two.size == 2) DiffActivity.start(this, two[0], two[1])
             }
-            R.id.actHex -> vm.selectedEntries().singleOrNull()?.let { HexActivity.start(this, it.file) }
+            R.id.actHex -> vm.selectedEntries().singleOrNull()?.let { e ->
+                e.localFileOrNull?.let { HexActivity.start(this, it) } ?: notSupportedYet()
+            }
             R.id.actImageTools -> {
-                val pictures = vm.selectedEntries().map { it.file }
+                val pictures = vm.selectedFiles()
                 if (pictures.isNotEmpty()) {
                     ImageToolsDialog.show(this) { maxSide, format, quality -> vm.convertImages(pictures, maxSide, format, quality) }
                 }
             }
             R.id.actPlayBg -> {
-                val songs = vm.selectedEntries().map { it.file }
+                val songs = vm.selectedFiles()
                 if (songs.isNotEmpty()) {
                     MusicService.start(this, songs, 0)
                     Toast.makeText(this, R.string.music_started, Toast.LENGTH_SHORT).show()
@@ -705,7 +801,7 @@ class MainActivity : AppCompatActivity() {
             }
             R.id.actEncrypt -> PasswordDialog.encrypt(this) { password, delete -> vm.encryptSelected(password, delete) }
             R.id.actDecrypt -> {
-                val files = vm.selectedEntries().map { it.file }
+                val files = vm.selectedFiles()
                 if (files.isNotEmpty()) {
                     PasswordDialog.decrypt(this, if (files.size == 1) files[0].name else getString(R.string.selected_count, files.size)) {
                         vm.decryptFiles(files, it)
@@ -713,7 +809,7 @@ class MainActivity : AppCompatActivity() {
                 }
             }
             R.id.actBulkRename -> {
-                val files = vm.selectedEntries().map { it.file }
+                val files = vm.selectedFiles()
                 Dialogs.bulkRename(this, files) { plans -> vm.bulkRename(plans) }
             }
             R.id.actCopyPath -> copyPaths()
@@ -723,6 +819,12 @@ class MainActivity : AppCompatActivity() {
             // tools in the normal toolbar
             R.id.actFolderSizes -> vm.computeFolderSizes()
             R.id.actShareWifi -> (s.location as? Location.Dir)?.let { ServerActivity.start(this, it.path) }
+            R.id.actSaveSearch -> vm.state.value.query?.let { SavedSearchesDialog.save(this, it, vm.state.value.filter) }
+            R.id.actSavedSearches -> SavedSearchesDialog.show(this) { saved ->
+                vm.startSearch()
+                vm.setFilter(saved.filter)
+                vm.search(saved.query)
+            }
             R.id.actFindDupes -> (s.location as? Location.Dir)?.let { vm.openLocation(Location.Dupes(it.path)) }
             R.id.actExtractAll -> vm.extractFromArchive(true)
             R.id.actEmptyTrash -> confirmEmptyTrash()
@@ -790,8 +892,8 @@ class MainActivity : AppCompatActivity() {
             vm.deleteSelected()
             return
         }
-        val toTrash = Prefs.useTrash(this) && s.location !is Location.Trash &&
-            vm.selectedEntries().none { TrashBin.isInTrash(it.file) }
+        val toTrash = Prefs.useTrash(this) && s.location !is Location.Trash && s.location !is Location.Saf &&
+            vm.selectedEntries().none { e -> e.localFileOrNull?.let { TrashBin.isInTrash(it) } == true }
         MaterialAlertDialogBuilder(this)
             .setTitle(getString(if (toTrash) R.string.trash_title else R.string.delete_title, s.selected.size))
             .setMessage(if (toTrash) R.string.trash_message else R.string.delete_message)
@@ -854,6 +956,7 @@ class MainActivity : AppCompatActivity() {
         is Location.Trash -> getString(R.string.tool_trash)
         is Location.Dupes -> getString(R.string.tool_dupes)
         is Location.Junk -> getString(R.string.tool_junk)
+        is Location.Saf -> loc.name
         is Location.Arc -> if (loc.inner.isEmpty()) File(loc.archive).name else loc.inner.substringAfterLast('/')
         is Location.Dir -> {
             val volume = Volumes.list(this).firstOrNull { it.root.path == loc.path }
@@ -864,6 +967,7 @@ class MainActivity : AppCompatActivity() {
     companion object {
         /** Intent extra: a folder path that the main screen should open. */
         const val EXTRA_OPEN_PATH = "openPath"
+        const val EXTRA_OPEN_GRANT = "openGrant"
     }
 
     private fun gridSpan(): Int {

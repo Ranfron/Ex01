@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright (C) 2026 ExplorerPro contributors
+
 package com.example.explorerpro.text
 
 /** Formats bytes the way hex editors do: offset, 16 bytes in hex (in two groups of 8), then the characters. */

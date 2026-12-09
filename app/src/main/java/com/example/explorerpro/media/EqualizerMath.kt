@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright (C) 2026 ExplorerPro contributors
+
 package com.example.explorerpro.media
 
 /** Equalizer arithmetic with no Android code in it, so it is unit tested on the JVM. */

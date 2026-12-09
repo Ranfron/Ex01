@@ -1,0 +1,29 @@
+ExplorerPro
+Copyright (C) 2026 ExplorerPro contributors
+
+This program is free software: you can redistribute it and/or modify it under the terms of the
+GNU General Public License as published by the Free Software Foundation, either version 3 of the
+License, or (at your option) any later version. The full text is in the LICENSE file.
+
+It is distributed WITHOUT ANY WARRANTY. See the GNU General Public License for more details.
+
+Third-party software and fonts
+------------------------------
+Libraries (the versions are those in app/build.gradle.kts):
+- AndroidX libraries 1.12.3 — Apache License 2.0
+- Material Components for Android 1.13.0 — Apache License 2.0
+- ZXing core 3.5.4 — Apache License 2.0
+- SMBJ 0.13.0 — Apache License 2.0
+- sshj 0.38.0 — Apache License 2.0
+- OkHttp 4.12.0 — Apache License 2.0
+- JUnit 4 (tests only, not in the APK) 4.13.2 — Eclipse Public License 1.0
+- Apache Commons Compress 1.27.1 — Apache License 2.0
+- Bouncy Castle (bcprov) 1.78.1 — Bouncy Castle Licence (MIT-style)
+- Kotlin Coroutines 1.10.2 — Apache License 2.0
+- XZ for Java 1.10 — Public domain
+
+Icons: Material Symbols — Apache License 2.0.
+Font: Poppins — SIL Open Font License 1.1 (see FONT-LICENSE-Poppins-OFL.txt).
+
+The licence names above come from each project's own licence. Check them against the library's
+LICENSE file before a public release.

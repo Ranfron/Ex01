@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="docs_root_title">ExplorerPro</string>
+    <string name="tool_folders">फ़ोल्डर की पहुँच</string>
+    <string name="saf_title">फ़ोल्डर की पहुँच</string>
+    <string name="saf_help">यहाँ वे फ़ोल्डर चुनें जो ExplorerPro के लिए खुले रहें, जैसे SD कार्ड का कोई फ़ोल्डर। बाद की सुविधाएँ इन्हीं फ़ोल्डरों का उपयोग कर सकेंगी। कोई भी फ़ोल्डर कभी भी हटा सकते हैं।</string>
+    <string name="saf_add">फ़ोल्डर चुनें</string>
+    <string name="saf_remove">हटाएँ</string>
+    <string name="saf_empty">अभी कोई फ़ोल्डर नहीं चुना गया।</string>
+    <string name="saf_unavailable">यह फ़ोल्डर अब उपलब्ध नहीं है। हटाकर दोबारा चुनें।</string>
+    <string name="saf_empty_folder">यह फ़ोल्डर खाली है।</string>
+    <string name="saf_failed">यह फ़ोल्डर जोड़ा नहीं जा सका।</string>
+</resources>

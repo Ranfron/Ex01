@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright (C) 2026 ExplorerPro contributors
+
 package com.example.explorerpro.ui
 
 import android.content.Context
@@ -17,6 +20,7 @@ import androidx.recyclerview.widget.RecyclerView
 import com.example.explorerpro.R
 import com.example.explorerpro.fs.Entry
 import com.example.explorerpro.fs.Formatters
+import com.example.explorerpro.util.FileLabels
 import kotlinx.coroutines.Job
 
 /**
@@ -33,6 +37,15 @@ class FileAdapter(
 
     /** Search results and category lists mix folders, so each row shows where the file is. */
     var showPath: Boolean = false
+
+    /** Colour labels by path (see FileLabels). Changing them repaints the rows. */
+    var labels: Map<String, Int> = emptyMap()
+        set(value) {
+            if (field != value) {
+                field = value
+                notifyItemRangeChanged(0, itemCount)
+            }
+        }
 
     private var selected: Set<String> = emptySet()
 
@@ -100,7 +113,7 @@ class FileAdapter(
         }
         val tail = when {
             e.note != null -> e.note
-            showPath -> e.file.parent ?: ""
+            showPath -> e.localFileOrNull?.parent ?: ""
             else -> Formatters.date(e.modified)
         }
         return (if (e.group > 0) "#${e.group} • " else "") + first + " • " + tail
@@ -122,8 +135,12 @@ class FileAdapter(
         val kindColor = ContextCompat.getColor(context, Icons.color(e.kind))
         ImageViewCompat.setImageTintList(icon, ColorStateList.valueOf(kindColor))
         // The badge behind the icon gets the same colour at low strength.
-        ViewCompat.setBackgroundTintList(icon, ColorStateList.valueOf(ColorUtils.setAlphaComponent(kindColor, 0x26)))
-        if (!thumbs || e.virtual || !Thumbs.supports(e.kind)) return
+        // A labelled file gets its badge in the label colour; the others keep the colour of their kind.
+        val label = labels[e.path]
+        val badge = if (label != null) FileLabels.colorOf(label) else kindColor
+        val strength = if (label != null) 0x66 else 0x26
+        ViewCompat.setBackgroundTintList(icon, ColorStateList.valueOf(ColorUtils.setAlphaComponent(badge, strength)))
+        if (!thumbs || e.virtual || !e.isLocal || !Thumbs.supports(e.kind)) return
 
         val px = (context.resources.displayMetrics.density * (if (grid) 72 else 48)).toInt()
         val key = Thumbs.key(e, px)

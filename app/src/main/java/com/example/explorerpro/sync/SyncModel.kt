@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright (C) 2026 ExplorerPro contributors
+
 package com.example.explorerpro.sync
 
 /** One file or folder on one side, at one moment. Times are milliseconds since 1970. */

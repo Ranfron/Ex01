@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="fdiff_menu">Folders compare karo</string>
+    <string name="fdiff_pick">Compare karne ke liye theek do folders chuno.</string>
+    <string name="fdiff_title">Folder ki tulna</string>
+    <string name="fdiff_only_left">Sirf %1$s me (%2$d)</string>
+    <string name="fdiff_only_right">Sirf %1$s me (%2$d)</string>
+    <string name="fdiff_changed">Badle hue (%1$d)</string>
+    <string name="fdiff_same">Same files: %1$d</string>
+    <string name="fdiff_none">Dono folders milte hain.</string>
+    <string name="fdiff_more">…aur %1$d</string>
+    <string name="clean_menu">File ke naam saaf karo</string>
+    <string name="clean_title">File ke naam saaf karo</string>
+    <string name="clean_none">Chune hue sab naam pehle se saaf hain.</string>
+    <string name="clean_apply">Naam badlo</string>
+</resources>

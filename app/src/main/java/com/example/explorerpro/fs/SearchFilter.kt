@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright (C) 2026 ExplorerPro contributors
+
 package com.example.explorerpro.fs
 
 import java.util.regex.Pattern
@@ -28,7 +31,7 @@ data class SearchFilter(
     val inContent: Boolean = false
 ) {
     /** Conditions on the files themselves. ([inContent] is not one of them: it needs a typed word to do anything.) */
-    val active: Boolean get() = group != KindGroup.ANY || minSize > 0L || withinDays > 0
+    val active: Boolean get() = group != KindGroup.ANY || minSize > 0L || withinDays != 0
 
     /** Anything at all is switched on (the filter button is shown as "on"). */
     val anything: Boolean get() = active || inContent
@@ -36,7 +39,10 @@ data class SearchFilter(
     fun accept(e: Entry, now: Long = System.currentTimeMillis()): Boolean {
         if (group != KindGroup.ANY && e.kind !in group.kinds) return false
         if (minSize > 0L && (e.dir || e.size < minSize)) return false
-        if (withinDays > 0 && e.modified < now - withinDays * DAY_MS) return false
+        // Positive: changed within that many days. Negative: changed more than that many days ago.
+        val cutoff = now - kotlin.math.abs(withinDays) * DAY_MS
+        if (withinDays > 0 && e.modified < cutoff) return false
+        if (withinDays < 0 && e.modified > cutoff) return false
         return true
     }
 

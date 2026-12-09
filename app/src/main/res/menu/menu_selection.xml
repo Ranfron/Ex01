@@ -27,6 +27,51 @@
         app:showAsAction="always" />
 
     <item
+        android:id="@+id/actSendFolder"
+        android:title="@string/saf_send"
+        app:showAsAction="never" />
+
+    <item
+        android:id="@+id/actLabel"
+        android:title="@string/label_menu"
+        app:showAsAction="never" />
+
+    <item
+        android:id="@+id/actMoveFolder"
+        android:title="@string/saf_move_menu"
+        app:showAsAction="never" />
+
+    <item
+        android:id="@+id/actReadQr"
+        android:title="@string/qr_menu"
+        app:showAsAction="never" />
+
+    <item
+        android:id="@+id/actVerifySum"
+        android:title="@string/sum_menu_verify"
+        app:showAsAction="never" />
+
+    <item
+        android:id="@+id/actMakeSum"
+        android:title="@string/sum_menu_make"
+        app:showAsAction="never" />
+
+    <item
+        android:id="@+id/actFolderDiff"
+        android:title="@string/fdiff_menu"
+        app:showAsAction="never" />
+
+    <item
+        android:id="@+id/actCleanNames"
+        android:title="@string/clean_menu"
+        app:showAsAction="never" />
+
+    <item
+        android:id="@+id/actCopyOut"
+        android:title="@string/saf_copy_out"
+        app:showAsAction="never" />
+
+    <item
         android:id="@+id/actRestore"
         android:title="@string/restore"
         app:showAsAction="ifRoom" />

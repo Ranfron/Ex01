@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="saf_send">Send to folder access</string>
+    <string name="saf_pick_title">Choose a folder</string>
+    <string name="saf_copy_title">Copying to folder</string>
+    <string name="saf_preparing">Preparing…</string>
+    <string name="saf_copying_name">Copying %1$s</string>
+    <string name="saf_done">%1$d item(s) copied</string>
+    <string name="saf_copy_failed">Copy failed: %1$s</string>
+    <string name="saf_none_yet">Choose a folder in Folder access first.</string>
+</resources>

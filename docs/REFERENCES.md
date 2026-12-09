@@ -81,3 +81,76 @@ The terminal and equalizer code in this version is ExplorerPro's own.
 | Source | Licence | What we took |
 |---|---|---|
 | WizeFiles, APK signing module | GPL-3.0 | The idea of showing the signing certificate of an APK. Nothing copied; the fingerprint is computed with the standard MessageDigest and the certificate comes from PackageManager |
+
+## Added in v2.1
+
+| Source | Licence | What we took |
+|---|---|---|
+| Material Files, Ordo, Amaze | GPL-3.0 | The idea of a Quick Settings tile that opens a storage screen. Code is our own, using the platform TileService |
+| FreeFile (Markdown) | MIT | The idea of a formatted Markdown view. Our own small parser and renderer, no library |
+
+## Added in v2.2
+
+| Source | Licence | What we took |
+|---|---|---|
+| Ordo, Wize, Material Files (DocumentsProvider) | GPL-3.0 | The idea of a read-only documents provider behind the system picker, with the MANAGE_DOCUMENTS protection. Our own class and path checks |
+| Material Files, Wize (SAF folder grants) | GPL-3.0 | The idea of keeping a persistable folder permission and remembering it. Our own SafGrants object |
+
+## Added in v2.3
+
+| Source | Licence | What we took |
+|---|---|---|
+| Material Files, Ordo (SAF writes) | GPL-3.0 | The idea of creating documents through the content resolver and checking the result. Our own SafWriter; nothing copied |
+
+## Added in v2.4
+
+| Source | Licence | What we took |
+|---|---|---|
+| Ordo (tags and labels) | GPL-3.0 | The idea of colour labels on files. Our own rules and storage; nothing copied |
+| Material Files, Wize (move between storage) | GPL-3.0 | The idea of removing originals only after the copy is confirmed. Our own code |
+
+## Added in v2.5
+
+| Source | Licence | What we took |
+|---|---|---|
+| Amaze, Ordo (checksums) | GPL-3.0 | The idea of checking a file against a checksum file next to it. Our own parser and writer, using FileOps.hash |
+| ZXing (already in the project) | Apache 2.0 | Reading QR codes from a picture, with the core library's own reader |
+
+## Added in v2.6
+
+| Source | Licence | What we took |
+|---|---|---|
+| Our own design | MIT (this project) | Folder comparison by path, size and date, with a small time tolerance. No code taken from other projects |
+| Our own design, BulkRename of the project | MIT (this project) | Name cleaning rules and the preview before renaming. The rename itself reuses the existing bulk rename step |
+
+## Added in v2.13
+
+| Source | Licence | What we took |
+|---|---|---|
+| SQLite FTS4 (Android platform) | Public domain | The full-text table used for the name index. Our own schema and queries |
+| Our own design | GPL-3.0-or-later (this project) | Prefix matching and the query safety rules; the partial-file cleanup rule |
+
+## Added in v2.14
+
+| Source | Licence | What we took |
+|---|---|---|
+| Material Files, Ordo (browsing a granted tree) | GPL-3.0 | The idea of a folder list fed by the system picker's tree. Our own SafVfs, SafNav and view model code |
+
+## Added in v2.15
+
+| Source | Licence | What we took |
+|---|---|---|
+| Our own design | GPL-3.0-or-later (this project) | Copy out through the Vfs interface, with the same atomic rules as the copy to granted folders |
+
+## Added in v2.16
+
+| Source | Licence | What we took |
+|---|---|---|
+| Our own design | GPL-3.0-or-later (this project) | Progressive duplicate detection (size, sample, full hash); saved searches as one text line each |
+
+## Added in v2.17
+
+| Source | Licence | What we took |
+|---|---|---|
+| Apache Commons Compress and XZ for Java (already in the project) | Apache 2.0, Public domain | bzip2 and xz decompression for single files and tar archives |
+| Our own design | GPL-3.0-or-later (this project) | Undo through the existing rename and trash steps; label migration and purge rules |

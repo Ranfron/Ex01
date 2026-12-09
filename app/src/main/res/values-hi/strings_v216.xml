@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="filter_older_month">एक महीने से पुरानी</string>
+    <string name="filter_older_year">एक साल से पुरानी</string>
+    <string name="saved_search_menu">यह खोज सहेजें</string>
+    <string name="saved_searches_menu">सहेजी गई खोजें</string>
+    <string name="saved_search_saved">खोज सहेज ली गई</string>
+    <string name="saved_search_exists">यह खोज पहले से सहेजी है</string>
+    <string name="saved_search_nothing">पहले कुछ लिखें या फ़िल्टर लगाएँ</string>
+    <string name="saved_search_none">अभी कोई सहेजी गई खोज नहीं है</string>
+    <string name="saved_search_forget">सब हटाएँ</string>
+    <string name="saved_search_everything">सब कुछ</string>
+</resources>

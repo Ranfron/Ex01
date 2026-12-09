@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="filter_older_month">Ek mahine se purani</string>
+    <string name="filter_older_year">Ek saal se purani</string>
+    <string name="saved_search_menu">Ye search save karo</string>
+    <string name="saved_searches_menu">Saved searches</string>
+    <string name="saved_search_saved">Search save ho gayi</string>
+    <string name="saved_search_exists">Ye search pehle se save hai</string>
+    <string name="saved_search_nothing">Pehle kuch likho ya filter lagao</string>
+    <string name="saved_search_none">Abhi koi saved search nahi hai</string>
+    <string name="saved_search_forget">Sab bhool jao</string>
+    <string name="saved_search_everything">Sab kuch</string>
+</resources>

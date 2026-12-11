@@ -158,6 +158,27 @@ First start: tap **Allow** on the banner and switch on **All files access** for 
 - Equalizer for songs and videos: presets, one slider per band, kept between launches (menu on the video screen)
 - Terminal from the drawer: type a command, see its output, "cd" to move, arrows for earlier commands. Runs as ExplorerPro, never as root
 
+**Books and fonts** (v3.4)
+- **EPUB reader**: chapters, contents list, text size, light or dark page colours, remembers your chapter. JavaScript is off and nothing outside the book is loaded
+- **Font viewer** now also shows the full name, family, style and PostScript name stored in the font file
+
+**App bundles and permissions** (v3.3)
+- **Permissions** (Properties -> Permissions): shows the real Unix mode and owner, and edits owner, group and others (read, write, run). Tried as the app first, then as root; folders can apply it to everything inside
+- **Install `.apks`, `.xapk`, `.apkm`** (split APKs): the parts for this phone's CPU, screen and languages are ticked for you, with a warning when a needed part is missing. XAPK expansion files are copied to Android/obb
+
+**Archives and FTPS** (v3.2)
+- **RAR** (`.rar`): listed, browsed, opened and extracted like ZIP and 7z. RAR 4 and most RAR 5 work; password-protected RAR is not supported yet
+- **FTPS** (FTP with TLS, `AUTH TLS`): the control and data connections are encrypted. The server certificate is remembered on the first connection, like an SFTP host key
+
+**Viewers, keyboard and disk map** (v3.1)
+- **SQLite database viewer** (`.db`, `.sqlite`, `.sqlite3`): tables and views 100 rows a page, and a query box for one read-only
+  SELECT. The file is opened read-only, so it cannot be changed from here
+- **Font viewer** (`.ttf`, `.otf`, `.ttc`): sample text in a size you choose, and a check of English and Hindi (Devanagari) letters
+- **Keyboard shortcuts** on a hardware keyboard: Ctrl+A / C / X / V / Z / F / H / G / T / W / N, Ctrl+Shift+N, F2 rename,
+  Forward Delete, F5 or Ctrl+R refresh, Backspace up, Escape clears. They run the same code as the menu
+- **Disk map** in the storage analyzer: a treemap of the biggest folders and files; a tap opens that item
+- **Pure black in dark mode** (Settings): true black background on OLED / AMOLED screens. Off by default
+
 **Apps**
 - App manager (Drawer -> Apps and backup): all installed apps with icon, size and dates; search; sort by name, size,
   install or update date; show system apps; open, app info, share the APK, uninstall
@@ -235,6 +256,12 @@ app/src/main/java/com/example/explorerpro/
   ui/PasswordDialog.kt   password prompt for Vault; ui/EditorEditText.kt the editor field with the line-number gutter
   ui/EditorActivity.kt   text editor            ui/SettingsActivity.kt   language, theme, switches
   util/                  Prefs (settings), AllFiles (storage access), AppLock (screen-lock check)
+  fs/Treemap.kt          squarified treemap layout (disk map); fs/SqliteQuery.kt read-only query check
+  fs/Rar.kt              RAR archives (junrar); fs/remote/CertificatePin.kt FTPS certificate memory
+  fs/ApkBundle.kt        split-APK bundles (parts, selection, warnings); ui/BundleInstaller.kt installs them
+  fs/UnixMode.kt         Unix modes (octal, rwx, checks); ui/PermissionsDialog.kt edits them
+  fs/Epub.kt             EPUB reading and safety checks; ui/EpubReaderActivity.kt shows the book; fs/FontMetadata.kt font names
+  ui/SqliteViewerActivity.kt, ui/FontViewerActivity.kt, ui/TreemapView.kt, ui/KeyShortcuts.kt
 ```
 
 ## Signing
@@ -247,7 +274,7 @@ and keeps updates compatible. For a real release create your own key with `keyto
 
 - All files access is allowed for sideloaded apps. Google Play only allows it for file-manager apps after a review.
 - Android 11+ still blocks other apps' `Android/data` and `Android/obb` folders for every app without special tools.
-- Not included yet: cloud storage services (S3, Google Drive, OneDrive, Dropbox), FTPS (encrypted FTP), RAR archives.
+- Not included yet: cloud storage services (S3, Google Drive, OneDrive, Dropbox), password-protected RAR archives.
 The app manager uses QUERY_ALL_PACKAGES, which Google Play only allows for certain app types (sideloaded APKs are fine).
 
 ## Credits

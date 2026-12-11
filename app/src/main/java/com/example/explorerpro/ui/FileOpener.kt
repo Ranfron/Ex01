@@ -11,6 +11,7 @@ import android.provider.Settings
 import android.widget.Toast
 import androidx.core.content.FileProvider
 import com.example.explorerpro.R
+import com.example.explorerpro.fs.ApkBundle
 import com.example.explorerpro.fs.FileKinds
 import com.example.explorerpro.fs.Kind
 import com.example.explorerpro.util.Prefs
@@ -33,11 +34,15 @@ object FileOpener {
         val builtin = Prefs.viewers(activity)
         when {
             ext == "apk" -> install(activity, file)
+            ApkBundle.isBundleName(file.name) -> BundleInstallActivity.start(activity, file)
             builtin && kind == Kind.IMAGE ->
                 ImageViewerActivity.start(activity, file, siblings.filter { FileKinds.of(it.name, false) == Kind.IMAGE })
             builtin && (kind == Kind.VIDEO || kind == Kind.AUDIO) ->
                 MediaPlayerActivity.start(activity, file, siblings.filter { FileKinds.of(it.name, false) == kind })
             builtin && kind == Kind.PDF -> PdfViewerActivity.start(activity, file)
+            builtin && ext in FileKinds.sqliteExt -> SqliteViewerActivity.start(activity, file)
+            builtin && ext in FileKinds.fontExt -> FontViewerActivity.start(activity, file)
+            builtin && ext == "epub" -> EpubReaderActivity.start(activity, file)
             ext in FileKinds.textExt && file.length() <= EditorActivity.MAX_BYTES -> EditorActivity.start(activity, file)
             else -> view(activity, file, false)
         }

@@ -6,6 +6,7 @@ package com.example.explorerpro.ui
 import android.app.Activity
 import android.content.Context
 import android.content.DialogInterface
+import android.system.Os
 import android.text.Editable
 import android.text.TextWatcher
 import android.view.LayoutInflater
@@ -20,6 +21,7 @@ import com.example.explorerpro.fs.FileInfo
 import com.example.explorerpro.fs.FileKinds
 import com.example.explorerpro.fs.FileOps
 import com.example.explorerpro.fs.Formatters
+import com.example.explorerpro.fs.UnixMode
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -117,13 +119,23 @@ object Dialogs {
             .setMessage(R.string.prop_calculating)
             .setPositiveButton(R.string.close, null)
         if (withChecksums) builder.setNeutralButton(R.string.prop_checksums, null)
+        if (single) builder.setNegativeButton(R.string.prop_edit_perms, null)
         val dialog = builder.show()
         dialog.findViewById<TextView>(android.R.id.message)?.setTextIsSelectable(true)
 
         var base = ""
-        activity.lifecycleScope.launch {
-            base = withContext(Dispatchers.IO) { describe(activity, files) }
-            dialog.setMessage(base)
+        fun load() {
+            activity.lifecycleScope.launch {
+                base = withContext(Dispatchers.IO) { describe(activity, files) }
+                dialog.setMessage(base)
+            }
+        }
+        load()
+        if (single) {
+            // the permissions editor opens on top, and the facts are read again when it is done
+            dialog.getButton(DialogInterface.BUTTON_NEGATIVE).setOnClickListener {
+                PermissionsDialog.show(activity, first) { load() }
+            }
         }
         if (withChecksums) {
             dialog.getButton(DialogInterface.BUTTON_NEUTRAL).setOnClickListener { button ->
@@ -143,6 +155,14 @@ object Dialogs {
         }
     }
 
+    /** The real Unix mode and owner, as `ls -l` shows them, for example "drwxr-xr-x (0755) 1000:1000". "?" when the system does not say. */
+    private fun unixMode(f: File): String = try {
+        val st = Os.stat(f.path)
+        UnixMode.typeChar(st.st_mode).toString() + UnixMode.rwx(st.st_mode) + " (" + UnixMode.octal(st.st_mode) + ") " + st.st_uid + ":" + st.st_gid
+    } catch (e: Exception) {
+        "?"
+    }
+
     private fun describe(context: Context, files: List<File>): String {
         val sb = StringBuilder()
         if (files.size == 1) {
@@ -160,6 +180,7 @@ object Dialogs {
             sb.append(context.getString(R.string.prop_modified)).append(": ")
                 .append(Formatters.date(f.lastModified())).append('\n')
             sb.append(context.getString(R.string.prop_perms)).append(": ").append(Formatters.perms(f))
+            sb.append('\n').append(context.getString(R.string.prop_mode)).append(": ").append(unixMode(f))
             for ((label, value) in FileInfo.extra(context, f)) {
                 sb.append('\n').append(label).append(": ").append(value)
             }

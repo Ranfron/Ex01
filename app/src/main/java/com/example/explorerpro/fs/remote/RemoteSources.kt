@@ -20,7 +20,9 @@ object RemoteSources {
             }
         }
         Protocol.WEBDAV -> WebDavFileSource(profile)
-        Protocol.FTP -> FtpFileSource(profile)
+        Protocol.FTP, Protocol.FTPS -> FtpFileSource(profile) { fingerprint ->
+            ProfileStore.pinFingerprint(context.applicationContext, profile.id, fingerprint)
+        }
         Protocol.ROOT -> RootFileSource(writable = !profile.readOnly)
     }
 }

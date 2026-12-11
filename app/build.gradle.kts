@@ -15,8 +15,8 @@ android {
         applicationId = "com.example.explorerpro"
         minSdk = 26
         targetSdk = 36
-        versionCode = 42
-        versionName = "3.0.0"
+        versionCode = 46
+        versionName = "3.4.0"
         vectorDrawables {
             useSupportLibrary = true
         }
@@ -115,6 +115,8 @@ dependencies {
     // 7z archives: Apache Commons Compress (Apache 2.0) and the XZ decoder it uses for LZMA (public domain)
     implementation("org.apache.commons:commons-compress:1.27.1")
     implementation("org.tukaani:xz:1.10")
+    // RAR reading (junrar, the library Amaze and Ghost Files use). Check its licence before a store release.
+    implementation("com.github.junrar:junrar:7.5.5")
     // Unit tests for the pure logic (run on the JVM, no phone needed)
     testImplementation("junit:junit:4.13.2")
 }

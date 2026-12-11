@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Pure black, used only in dark mode when the Pure black setting is on. -->
+    <color name="amoled_background">#FF000000</color>
+</resources>

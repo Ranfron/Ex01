@@ -155,4 +155,11 @@ object Prefs {
     fun setAccent(context: Context, id: String) {
         sp(context).edit().putString("accent", id).apply()
     }
+
+    /** Pure black background in dark mode, for OLED and AMOLED screens. Off by default. */
+    fun amoled(context: Context): Boolean = sp(context).getBoolean("amoled", false)
+
+    fun setAmoled(context: Context, on: Boolean) {
+        sp(context).edit().putBoolean("amoled", on).apply()
+    }
 }

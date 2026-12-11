@@ -12,20 +12,40 @@ import java.io.InputStreamReader
 import java.io.OutputStreamWriter
 import java.net.InetSocketAddress
 import java.net.Socket
+import java.security.SecureRandom
+import javax.net.ssl.SSLContext
+import javax.net.ssl.SSLSocket
+import javax.net.ssl.SSLSocketFactory
+import javax.net.ssl.TrustManager
 
 /**
  * Plain FTP (passive mode, UTF-8 names): routers with a USB disk, cameras, web hosts, old servers.
  * Lists with MLSD when the server knows it (exact sizes and times), with LIST otherwise. Downloads can continue
  * from a byte offset (REST), so an interrupted download resumes.
  *
- * FTP has no encryption: the password and the files cross the network as they are. Use it only on a network you trust.
+ * Plain FTP has no encryption: the password and the files cross the network as they are. Use it only on a network you trust.
+ * FTPS ([Protocol.FTPS]) is explicit TLS (AUTH TLS, RFC 4217): the control and the data connections are encrypted. The
+ * server certificate is remembered on the first connection, as an SFTP host key is (see [CertificatePin]).
  * One connection does one thing at a time: a download that is still open is stopped when another call comes in.
  */
-class FtpFileSource(private val profile: RemoteProfile, forceList: Boolean = false) : FileSource {
+class FtpFileSource(
+    private val profile: RemoteProfile,
+    forceList: Boolean = false,
+    /** Called once with the certificate fingerprint of a new FTPS server, so the profile can keep it. */
+    private val onNewCertificate: (String) -> Unit = {}
+) : FileSource {
 
     private class Reply(val code: Int, val text: String)
 
-    private val socket = Socket()
+    /** The control connection. It becomes a TLS socket after AUTH TLS on an FTPS profile. */
+    private var socket: Socket = Socket()
+    private val secure = profile.protocol == Protocol.FTPS
+    private val pin = CertificatePin(profile.fingerprint)
+
+    /** The TLS settings, made when the first encrypted connection is opened (plain FTP never needs them). */
+    private val factory: SSLSocketFactory by lazy {
+        SSLContext.getInstance("TLS").apply { init(null, arrayOf<TrustManager>(pin), SecureRandom()) }.socketFactory
+    }
     private lateinit var reader: BufferedReader
     private lateinit var writer: BufferedWriter
 
@@ -42,9 +62,9 @@ class FtpFileSource(private val profile: RemoteProfile, forceList: Boolean = fal
         try {
             socket.connect(InetSocketAddress(profile.host, profile.port), CONNECT_TIMEOUT_MS)
             socket.soTimeout = READ_TIMEOUT_MS
-            reader = BufferedReader(InputStreamReader(socket.getInputStream(), Charsets.UTF_8))
-            writer = BufferedWriter(OutputStreamWriter(socket.getOutputStream(), Charsets.UTF_8))
+            useControl(socket)
             expect(readReply(), 200..299, "The server did not welcome us")
+            if (secure) secureControl()
             val user = profile.user.ifEmpty { "anonymous" }
             var r = command("USER " + noNewlines(user))
             if (r.code == 331 || r.code == 332) {
@@ -124,10 +144,47 @@ class FtpFileSource(private val profile: RemoteProfile, forceList: Boolean = fal
             data.close()
             throw e
         }
-        return data
+        if (!secure) return data
+        try {
+            return tls(data)
+        } catch (e: Throwable) {
+            data.close()
+            throw e
+        }
     }
 
     // ───────────────────────────── FileSource ─────────────────────────────
+
+    private fun useControl(s: Socket) {
+        reader = BufferedReader(InputStreamReader(s.getInputStream(), Charsets.UTF_8))
+        writer = BufferedWriter(OutputStreamWriter(s.getOutputStream(), Charsets.UTF_8))
+    }
+
+    /** Explicit FTPS: the connection starts in clear text, AUTH TLS turns the control connection into TLS. */
+    private fun secureControl() {
+        expect(command("AUTH TLS"), 234..234, "The server does not offer encrypted FTP (AUTH TLS)")
+        socket = tls(socket)
+        useControl(socket)
+        command("PBSZ 0") // required before PROT; TLS always uses 0
+        expect(command("PROT P"), 200..299, "The server refused encrypted data connections")
+        // Remember the certificate of a new server, and check the data connections against it from now on.
+        pin.learned?.let {
+            pin.pinned = it
+            onNewCertificate(it)
+        }
+    }
+
+    /**
+     * Wraps a connected socket in TLS. The port is always the control port, so the data connections ask for the
+     * same TLS session as the control one (servers such as vsftpd require that reuse).
+     */
+    private fun tls(plain: Socket): SSLSocket {
+        val ssl = factory.createSocket(plain, profile.host, profile.port, true) as SSLSocket
+        ssl.useClientMode = true
+        ssl.soTimeout = READ_TIMEOUT_MS
+        ssl.startHandshake()
+        return ssl
+    }
 
     override fun list(path: String): List<FileItem> {
         val dir = target(path)

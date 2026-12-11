@@ -3,6 +3,65 @@
 Versions 1.7.0 to 1.16.0 were written and checked in this project's working files. Since 1.20.1 the code compiles
 on GitHub Actions (the `build-apk` job); 2.0.0 is the first version in which the release build goes all the way through.
 
+## 3.4.0
+- New: **EPUB reader**. A tap on an `.epub` opens the book. The chapters are shown in a WebView that gets every page and picture
+  straight from the zip, so nothing is unpacked to disk. JavaScript is off and every address outside the book is refused, so a book
+  cannot run code or call out. The page colours follow the light or dark theme, the text size can be changed (Menu), a Contents
+  list (EPUB 3 navigation or EPUB 2 NCX; the chapter list when the book has none) jumps to a chapter, and the chapter you were
+  on is remembered. The file is checked first for a zip bomb, too many entries and paths that leave the archive.
+- New: the **font viewer shows the names inside the font file**: full name, family, style, PostScript name, and whether it is a
+  TTF, OTF or TTC (and how many fonts a collection holds). The reader checks every offset against the file size.
+- Tests for the EPUB reading (EPUB 3 and EPUB 2), the path folding, the style injection, the safety checks and the font names.
+- Not compiled here, as before. MOBI books are not supported.
+
+## 3.3.0
+- New: **App bundle installer** for `.apks`, `.xapk` and `.apkm` files (split APKs). A tap opens an install screen that ticks the
+  parts this phone needs: the CPU type, the nearest screen density and the languages set on the phone. It warns when a needed
+  part is missing (for example a bundle with only an x86 part on an ARM phone, which would crash). The parts go to one
+  PackageInstaller session and the phone shows its own confirmation. The expansion (OBB) files of an XAPK are copied to
+  `Android/obb` after the install, and a failure there is reported in words.
+- Bundles count as APKs in the storage analysis and get the APK icon.
+- New: **Permissions** in Properties. The dialog now shows the real Unix mode and owner (for example `-rw-r--r-- (0644) 10123:10123`),
+  and a **Permissions** button opens an editor with owner, group and others, each with read, write and execute. The change is tried
+  as the app first and, if the system refuses, run as root with `chmod` (folders can take it for everything inside, `chmod -R`).
+  The setuid, setgid and sticky bits are kept as they are. Without root, only the app's own files can be changed.
+- Tests for the part sorting (installed, bundletool and XAPK names), the part selection, the missing-part warnings and the JSON reader.
+- Not compiled here, as before. The install itself (the phone's confirmation screen, Play Protect) can only be tried on a phone.
+
+## 3.2.0
+- New: **RAR archives** (`.rar`). They are listed, browsed, opened and extracted like ZIP and 7z, read with junrar. RAR 4
+  and most RAR 5 archives work. A password-protected or damaged RAR is reported with a clear message instead of a crash.
+  Reading one file inside a RAR walks the archive up to that file, so it is slower than ZIP.
+- New: **FTPS** connection type (FTP with TLS, explicit `AUTH TLS`). The control and the data connections are encrypted
+  (`PROT P`). The server certificate is remembered on the first connection, like an SFTP host key: a different certificate
+  later is refused. No certificate authority is needed, which suits NAS boxes with their own certificate.
+- Protocol colours and hints in the Network screen cover the new type.
+- Tests for the RAR name and archive rules.
+- Checked outside the build: every `when` over the connection types handles FTPS; every resource id and string used by the
+  changed screens exists. Not compiled here, as with 3.1.0: the first Build APK run is the first real compile.
+- Note on FTPS: the test of a real FTPS server has not been done yet. It is the first thing to try after the build.
+
+## 3.1.0
+- New: **SQLite database viewer**. `.db`, `.sqlite`, `.sqlite3` and `.db3` files open in a viewer with the tables and views,
+  100 rows a page, and a query box for one statement (SELECT, WITH, PRAGMA or EXPLAIN). The file is opened read-only, so
+  nothing in the database can be changed from there. Binary (BLOB) cells show their size.
+- New: **Font viewer**. `.ttf`, `.otf` and `.ttc` files show sample text, a size slider (12 to 72 sp), and a check of
+  whether the font has the English letters and the Hindi (Devanagari) letters.
+- New: **Keyboard shortcuts** on the main screen, for a hardware keyboard: Ctrl+A select all, Ctrl+C / Ctrl+X / Ctrl+V copy,
+  cut, paste; Ctrl+Z undo; Ctrl+F search; Ctrl+H hidden files; Ctrl+G list / grid; Ctrl+T new tab; Ctrl+W close tab;
+  Ctrl+N new file; Ctrl+Shift+N new folder; F2 rename; Forward Delete (Fn+Backspace) deletes the selection, with the usual
+  confirmation; F5 or Ctrl+R refresh; Backspace goes up one folder; Escape clears the selection. Each one runs the same code as
+  its menu item, and none of them runs while a text field has the focus.
+- New: **Disk map** in the storage analyzer: a treemap of the biggest folders and files of the volume. A tap opens that item.
+- New: **Pure black in dark mode** (Settings). Dark screens use a true black background, which saves power on OLED and AMOLED phones. Off by default; light mode is unchanged.
+- Tests for the treemap layout (boxes add up to the whole, stay inside, do not overlap), the read-only query check and
+  quoting of table names, and the keyboard shortcut mapping.
+- Checked outside the build: the treemap was checked with 3,000 random layouts plus fixed cases; every resource id and
+  string used by the new screens exists; the new screens' strings are in English, Hindi and Hinglish; the font sample
+  lines that have no translation show the English text.
+- Not yet compiled here: the build environment that made this version has no Kotlin compiler or Android SDK, so the first
+  run of the **Build APK** workflow is the first real compile. If it fails, the log names the file and line.
+
 ## 3.0.0
 Version 3 is the 2.x line, kept whole, with the build fixed. No feature was added or removed.
 - Fix: **the release build did not compile**. `SafCopyDialog.kt` used `CoroutineScope.isActive` (the check inside "Copy out" that stops

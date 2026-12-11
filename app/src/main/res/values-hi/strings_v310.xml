@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- SQLite viewer -->
+    <string name="sqlite_unreadable">यह फ़ाइल डेटाबेस के रूप में नहीं खुल सकती।</string>
+    <string name="sqlite_no_tables">इस डेटाबेस में कोई टेबल या व्यू नहीं है।</string>
+    <string name="sqlite_query_hint">SELECT * FROM तालिका_नाम LIMIT 20</string>
+    <string name="sqlite_prev">पिछला</string>
+    <string name="sqlite_next">अगला</string>
+    <string name="sqlite_run">क्वेरी चलाएँ</string>
+    <string name="sqlite_only_read">यहाँ केवल एक SELECT, WITH, PRAGMA या EXPLAIN क्वेरी चल सकती है। डेटाबेस केवल-पढ़ने के मोड में खुलता है, इसलिए कुछ भी बदला नहीं जा सकता।</string>
+    <string name="sqlite_query_error">क्वेरी में त्रुटि: %1$s</string>
+    <string name="sqlite_rows_of">पंक्तियाँ %1$d-%2$d / कुल %3$d</string>
+    <string name="sqlite_query_rows">क्वेरी से %1$d पंक्तियाँ मिलीं</string>
+    <string name="sqlite_rows_capped">पहली %1$d पंक्तियाँ दिख रही हैं</string>
+    <string name="sqlite_empty">कोई पंक्ति नहीं</string>
+    <string name="sqlite_null">NULL</string>
+    <string name="sqlite_blob">[BLOB %1$d बाइट]</string>
+
+    <!-- Font viewer -->
+    <string name="font_unreadable">यह फ़ाइल इस फ़ोन पर दिखाने लायक फ़ॉन्ट नहीं है।</string>
+    <string name="font_too_big">यह फ़ॉन्ट फ़ाइल 30 MB से बड़ी है, इसलिए नहीं खोली गई।</string>
+    <string name="font_size">आकार</string>
+    <string name="font_coverage">अंग्रेज़ी अक्षर: %1$s  •  हिंदी (देवनागरी) अक्षर: %2$s</string>
+    <string name="font_yes">हाँ</string>
+    <string name="font_no">नहीं</string>
+
+    <!-- Storage analyzer disk map -->
+    <string name="storage_disk_map">डिस्क मैप (किसी बॉक्स पर टैप करें, फ़ोल्डर खुलेगा)</string>
+    <!-- Pure black in dark mode -->
+    <string name="settings_amoled">डार्क मोड में पूरी तरह काला बैकग्राउंड</string>
+    <!-- FTPS (FTP with TLS) -->
+    <string name="net_ftps_note">पहली बार जुड़ने पर सर्वर का सर्टिफ़िकेट भरोसे में लिया जाता है, SFTP की तरह। बाद में वही सर्टिफ़िकेट आना चाहिए।</string>
+    <!-- App bundle installer (.apks, .xapk, .apkm) -->
+    <string name="bundle_title">ऐप बंडल इंस्टॉल करें</string>
+    <string name="bundle_unreadable">इस फ़ाइल को ऐप बंडल की तरह नहीं पढ़ा जा सका: %1$s</string>
+    <string name="bundle_splits">इंस्टॉल होने वाले हिस्से</string>
+    <string name="bundle_install">इंस्टॉल करें</string>
+    <string name="bundle_split_line">%1$s  ·  %2$s</string>
+    <string name="bundle_module"> (मॉड्यूल %1$s)</string>
+    <string name="bundle_issue_no_abi">%1$s वाला हिस्सा%2$s नहीं है। बंडल में सिर्फ़ %3$s है, इसलिए ऐप शायद क्रैश होगा।</string>
+    <string name="bundle_issue_abi_off">%1$s वाला हिस्सा%2$s चुना नहीं गया है।</string>
+    <string name="bundle_issue_density">स्क्रीन-डेंसिटी वाला कोई हिस्सा%1$s चुना नहीं गया: आइकन और तस्वीरें ग़ायब हो सकती हैं।</string>
+    <string name="bundle_issue_language">कोई भाषा वाला हिस्सा%1$s चुना नहीं गया: कुछ टेक्स्ट ग़ायब हो सकता है।</string>
+    <string name="bundle_issue_lang_fallback">%1$s भाषा वाला हिस्सा%2$s नहीं है, इसलिए ऐप %3$s इस्तेमाल करेगा।</string>
+    <string name="bundle_obb">इसमें %1$d एक्सपैंशन फ़ाइल है (%2$s)। इंस्टॉल के बाद वे Android/obb में कॉपी होंगी।</string>
+    <string name="bundle_obb_done">%1$d एक्सपैंशन फ़ाइल Android/obb में कॉपी हुई।</string>
+    <string name="bundle_obb_failed">एक्सपैंशन फ़ाइलें कॉपी नहीं हो सकीं (%1$s)। उन्हें खुद Android/obb में कॉपी करें।</string>
+    <string name="bundle_need_permission">खुली हुई सेटिंग्स में ExplorerPro को ऐप इंस्टॉल करने की अनुमति दें, फिर दोबारा इंस्टॉल दबाएँ।</string>
+    <string name="bundle_installing">इंस्टॉल हो रहा है…</string>
+    <string name="bundle_installed">इंस्टॉल हो गया।</string>
+    <string name="bundle_failed">इंस्टॉल नहीं हो सका: %1$s</string>
+    <string name="bundle_status_cancelled">रद्द किया गया</string>
+    <string name="bundle_status_blocked">सिस्टम या Play Protect ने रोक दिया। Play Store में Play Protect सेटिंग्स खोलकर स्कैनिंग थोड़ी देर बंद करें, इंस्टॉल करें, फिर चालू कर दें।</string>
+    <string name="bundle_status_conflict">इंस्टॉल किए हुए ऐप से टकराव (अलग सिग्नेचर या पुराना वर्ज़न)।</string>
+    <string name="bundle_status_incompatible">इस फ़ोन के साथ संगत नहीं (CPU टाइप या Android वर्ज़न)।</string>
+    <string name="bundle_status_invalid">पैकेज ख़राब है या कुछ हिस्से कम हैं।</string>
+    <string name="bundle_status_storage">स्टोरेज में जगह कम है।</string>
+    <string name="bundle_status_failed">इंस्टॉल नहीं हो सका</string>
+    <!-- Permissions (chmod) -->
+    <string name="prop_mode">मोड और मालिक</string>
+    <string name="prop_edit_perms">अनुमतियाँ</string>
+    <string name="perm_title">%1$s की अनुमतियाँ</string>
+    <string name="perm_owner">मालिक</string>
+    <string name="perm_group">समूह</string>
+    <string name="perm_others">बाकी सब</string>
+    <string name="perm_read">पढ़ना</string>
+    <string name="perm_write">लिखना</string>
+    <string name="perm_exec">चलाना</string>
+    <string name="perm_mode_line">मोड %1$s  (%2$s)</string>
+    <string name="perm_recursive">अंदर की हर चीज़ पर भी लागू करें</string>
+    <string name="perm_apply">लागू करें</string>
+    <string name="perm_done">अनुमतियाँ बदल गईं।</string>
+    <string name="perm_failed">अनुमतियाँ नहीं बदल सकीं: %1$s</string>
+    <string name="perm_unreadable">इस आइटम की अनुमतियाँ पढ़ी नहीं जा सकतीं।</string>
+    <string name="perm_needs_root">सिस्टम ने मना कर दिया, और इस फ़ोन में इसे करने के लिए रूट एक्सेस नहीं है।</string>
+    <!-- EPUB reader and font details -->
+    <string name="epub_unreadable_short">यह किताब खोली नहीं जा सकती।</string>
+    <string name="epub_unreadable">इस किताब को पढ़ा नहीं जा सका: %1$s</string>
+    <string name="epub_contents">विषय-सूची</string>
+    <string name="epub_bigger">बड़ा टेक्स्ट</string>
+    <string name="epub_smaller">छोटा टेक्स्ट</string>
+    <string name="epub_chapter_of">अध्याय %1$d / %2$d</string>
+    <string name="epub_chapter_n">अध्याय %1$d</string>
+    <string name="epub_prev">पिछला</string>
+    <string name="epub_next">अगला</string>
+    <string name="font_meta_full">नाम: %1$s</string>
+    <string name="font_meta_family">परिवार: %1$s</string>
+    <string name="font_meta_style">स्टाइल: %1$s</string>
+    <string name="font_meta_ps">PostScript नाम: %1$s</string>
+    <string name="font_meta_format">फ़ॉर्मैट: %1$s</string>
+    <string name="font_meta_collection">फ़ॉर्मैट: %1$s  ·  इस फ़ाइल में %2$d फ़ॉन्ट</string>
+</resources>

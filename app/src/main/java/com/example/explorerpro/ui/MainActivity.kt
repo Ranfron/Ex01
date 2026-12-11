@@ -11,10 +11,12 @@ import android.os.Build
 import android.os.Bundle
 import android.text.Editable
 import android.text.TextWatcher
+import android.view.KeyEvent
 import android.view.MenuItem
 import android.view.View
 import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputMethodManager
+import android.widget.EditText
 import android.widget.ImageView
 import android.widget.TextView
 import android.widget.Toast
@@ -313,6 +315,49 @@ class MainActivity : AppCompatActivity() {
         binding.navSettings.setOnClickListener {
             binding.drawer.closeDrawer(GravityCompat.START)
             startActivity(Intent(this, SettingsActivity::class.java))
+        }
+    }
+
+    /**
+     * Hardware keyboard shortcuts (see [KeyShortcuts]). They are skipped while a text field has the focus, so typing and
+     * the search box keep their keys, and while the navigation drawer is open.
+     */
+    override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+        if (event.action == KeyEvent.ACTION_DOWN && event.repeatCount == 0 &&
+            currentFocus !is EditText && !binding.drawer.isDrawerOpen(GravityCompat.START)
+        ) {
+            val shortcut = KeyShortcuts.match(event.keyCode, event.isCtrlPressed, event.isShiftPressed)
+            if (shortcut != null) {
+                runShortcut(shortcut)
+                return true
+            }
+        }
+        return super.dispatchKeyEvent(event)
+    }
+
+    /** Each shortcut does what the matching menu item does, and only where that item would be offered. */
+    private fun runShortcut(shortcut: KeyShortcuts.Shortcut) {
+        val s = vm.state.value
+        val hasSelection = s.selected.isNotEmpty()
+        val inFolder = s.location is Location.Dir
+        when (shortcut) {
+            KeyShortcuts.Shortcut.SELECT_ALL -> runAction(R.id.actSelectAll)
+            KeyShortcuts.Shortcut.COPY -> if (hasSelection) runAction(R.id.actCopy)
+            KeyShortcuts.Shortcut.CUT -> if (hasSelection) runAction(R.id.actCut)
+            KeyShortcuts.Shortcut.PASTE -> vm.paste()
+            KeyShortcuts.Shortcut.UNDO -> vm.undo()
+            KeyShortcuts.Shortcut.FIND -> vm.startSearch()
+            KeyShortcuts.Shortcut.HIDDEN -> runAction(R.id.actHidden)
+            KeyShortcuts.Shortcut.GRID -> runAction(R.id.actView)
+            KeyShortcuts.Shortcut.NEW_TAB -> vm.newTab()
+            KeyShortcuts.Shortcut.CLOSE_TAB -> if (s.tabs.size > 1) vm.closeTab(s.active)
+            KeyShortcuts.Shortcut.NEW_FILE -> if (inFolder) runAction(R.id.actNewFile)
+            KeyShortcuts.Shortcut.NEW_FOLDER -> if (inFolder) runAction(R.id.actNewFolder)
+            KeyShortcuts.Shortcut.RENAME -> if (s.selected.size == 1) runAction(R.id.actRename)
+            KeyShortcuts.Shortcut.DELETE -> if (hasSelection) runAction(R.id.actDelete)
+            KeyShortcuts.Shortcut.REFRESH -> vm.reload()
+            KeyShortcuts.Shortcut.UP -> vm.goUp()
+            KeyShortcuts.Shortcut.CLEAR -> if (hasSelection) vm.clearSelection() else if (s.query != null) vm.endSearch()
         }
     }
 
@@ -711,13 +756,16 @@ class MainActivity : AppCompatActivity() {
         R.id.actImageTools, R.id.actHex, R.id.actShred, R.id.actEncrypt, R.id.actDecrypt, R.id.actProps
     )
 
-    private fun onMenuItem(item: MenuItem): Boolean {
-        if (item.itemId in GRANT_BLOCKED && vm.selectedEntries().any { !it.isLocal }) {
+    private fun onMenuItem(item: MenuItem): Boolean = runAction(item.itemId)
+
+    /** Runs the action of a toolbar or menu item by its id. The keyboard shortcuts use it too, so both behave alike. */
+    private fun runAction(id: Int): Boolean {
+        if (id in GRANT_BLOCKED && vm.selectedEntries().any { !it.isLocal }) {
             notSupportedYet()
             return true
         }
         val s = vm.state.value
-        when (item.itemId) {
+        when (id) {
             // normal toolbar
             R.id.actSearch -> vm.startSearch()
             R.id.actView -> vm.setGrid(!s.grid)

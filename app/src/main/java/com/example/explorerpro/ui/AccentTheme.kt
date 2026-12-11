@@ -27,5 +27,7 @@ object AccentTheme {
         )
         // Android 12 and newer: take the colours from the wallpaper. Older phones keep the chosen palette.
         if (Prefs.accent(activity) == "dynamic") DynamicColors.applyToActivityIfAvailable(activity)
+        // Pure black in dark mode. The colour resolves to the normal background in light mode, so nothing changes there.
+        if (Prefs.amoled(activity)) activity.theme.applyStyle(R.style.ThemeOverlay_ExplorerPro_Amoled, true)
     }
 }

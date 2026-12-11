@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- SQLite viewer -->
+    <string name="sqlite_unreadable">Ye file database ke roop me nahi khul sakti.</string>
+    <string name="sqlite_no_tables">Is database me koi table ya view nahi hai.</string>
+    <string name="sqlite_query_hint">SELECT * FROM table_naam LIMIT 20</string>
+    <string name="sqlite_prev">Pichhla</string>
+    <string name="sqlite_next">Agla</string>
+    <string name="sqlite_run">Query chalao</string>
+    <string name="sqlite_only_read">Yahan sirf ek SELECT, WITH, PRAGMA ya EXPLAIN query chal sakti hai. Database sirf-padhne (read-only) mode me khulta hai, isliye kuch bhi badla nahi ja sakta.</string>
+    <string name="sqlite_query_error">Query me galti: %1$s</string>
+    <string name="sqlite_rows_of">Row %1$d-%2$d / kul %3$d</string>
+    <string name="sqlite_query_rows">Query se %1$d row mili</string>
+    <string name="sqlite_rows_capped">Pehli %1$d row dikh rahi hai</string>
+    <string name="sqlite_empty">Koi row nahi</string>
+    <string name="sqlite_null">NULL</string>
+    <string name="sqlite_blob">[BLOB %1$d bytes]</string>
+
+    <!-- Font viewer -->
+    <string name="font_unreadable">Ye file phone par dikhne wala font nahi hai.</string>
+    <string name="font_too_big">Ye font file 30 MB se badi hai, isliye nahi khuli.</string>
+    <string name="font_size">Size</string>
+    <string name="font_coverage">English letters: %1$s  •  Hindi (Devanagari) letters: %2$s</string>
+    <string name="font_yes">haan</string>
+    <string name="font_no">nahi</string>
+
+    <!-- Storage analyzer disk map -->
+    <string name="storage_disk_map">Disk map (box par tap karo, folder khulega)</string>
+    <!-- Pure black in dark mode -->
+    <string name="settings_amoled">Dark mode me pure black background</string>
+    <!-- FTPS (FTP with TLS) -->
+    <string name="net_ftps_note">Pehli baar connect karne par server ka certificate trust hota hai, SFTP ki tarah. Baad me wahi certificate aana chahiye.</string>
+    <!-- App bundle installer (.apks, .xapk, .apkm) -->
+    <string name="bundle_title">App bundle install karo</string>
+    <string name="bundle_unreadable">Ye file app bundle ki tarah nahi padhi ja saki: %1$s</string>
+    <string name="bundle_splits">Install hone wale hisse</string>
+    <string name="bundle_install">Install karo</string>
+    <string name="bundle_split_line">%1$s  ·  %2$s</string>
+    <string name="bundle_module"> (module %1$s)</string>
+    <string name="bundle_issue_no_abi">%1$s wala hissa%2$s nahi hai. Bundle me sirf %3$s hai, isliye app shayad crash hoga.</string>
+    <string name="bundle_issue_abi_off">%1$s wala hissa%2$s chuna nahi gaya.</string>
+    <string name="bundle_issue_density">Screen-density wala koi hissa%1$s chuna nahi gaya: icon aur images gayab ho sakte hain.</string>
+    <string name="bundle_issue_language">Koi language wala hissa%1$s chuna nahi gaya: kuch text gayab ho sakta hai.</string>
+    <string name="bundle_issue_lang_fallback">%1$s language wala hissa%2$s nahi hai, isliye app %3$s use karega.</string>
+    <string name="bundle_obb">Isme %1$d expansion file hai (%2$s). Install ke baad wo Android/obb me copy hogi.</string>
+    <string name="bundle_obb_done">%1$d expansion file Android/obb me copy hui.</string>
+    <string name="bundle_obb_failed">Expansion files copy nahi ho saki (%1$s). Unhe khud Android/obb me copy karo.</string>
+    <string name="bundle_need_permission">Khuli hui settings me ExplorerPro ko app install karne ki permission do, phir dobara Install dabao.</string>
+    <string name="bundle_installing">Install ho raha hai…</string>
+    <string name="bundle_installed">Install ho gaya.</string>
+    <string name="bundle_failed">Install nahi ho saka: %1$s</string>
+    <string name="bundle_status_cancelled">Cancel kiya gaya</string>
+    <string name="bundle_status_blocked">System ya Play Protect ne rok diya. Play Store me Play Protect settings kholkar scanning thodi der band karo, install karo, phir chalu kar do.</string>
+    <string name="bundle_status_conflict">Installed app se takrav (alag signature ya purana version).</string>
+    <string name="bundle_status_incompatible">Is phone ke saath compatible nahi (CPU type ya Android version).</string>
+    <string name="bundle_status_invalid">Package kharab hai ya kuch hisse kam hain.</string>
+    <string name="bundle_status_storage">Storage me jagah kam hai.</string>
+    <string name="bundle_status_failed">Install nahi ho saka</string>
+    <!-- Permissions (chmod) -->
+    <string name="prop_mode">Mode aur owner</string>
+    <string name="prop_edit_perms">Permissions</string>
+    <string name="perm_title">%1$s ki permissions</string>
+    <string name="perm_owner">Owner</string>
+    <string name="perm_group">Group</string>
+    <string name="perm_others">Baaki sab</string>
+    <string name="perm_read">Padhna</string>
+    <string name="perm_write">Likhna</string>
+    <string name="perm_exec">Chalana</string>
+    <string name="perm_mode_line">Mode %1$s  (%2$s)</string>
+    <string name="perm_recursive">Andar ki har cheez par bhi lagao</string>
+    <string name="perm_apply">Lagao</string>
+    <string name="perm_done">Permissions badal gayi.</string>
+    <string name="perm_failed">Permissions nahi badal saki: %1$s</string>
+    <string name="perm_unreadable">Is item ki permissions padhi nahi ja sakti.</string>
+    <string name="perm_needs_root">System ne mana kar diya, aur is phone me ise karne ke liye root access nahi hai.</string>
+    <!-- EPUB reader and font details -->
+    <string name="epub_unreadable_short">Ye kitab khul nahi sakti.</string>
+    <string name="epub_unreadable">Is kitab ko padha nahi ja saka: %1$s</string>
+    <string name="epub_contents">Contents</string>
+    <string name="epub_bigger">Bada text</string>
+    <string name="epub_smaller">Chhota text</string>
+    <string name="epub_chapter_of">Chapter %1$d / %2$d</string>
+    <string name="epub_chapter_n">Chapter %1$d</string>
+    <string name="epub_prev">Pichhla</string>
+    <string name="epub_next">Agla</string>
+    <string name="font_meta_full">Naam: %1$s</string>
+    <string name="font_meta_family">Family: %1$s</string>
+    <string name="font_meta_style">Style: %1$s</string>
+    <string name="font_meta_ps">PostScript naam: %1$s</string>
+    <string name="font_meta_format">Format: %1$s</string>
+    <string name="font_meta_collection">Format: %1$s  ·  is file me %2$d font</string>
+</resources>

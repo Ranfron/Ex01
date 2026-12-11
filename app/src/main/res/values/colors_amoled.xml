@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Background of the pure-black option. In light mode it is the normal background, so the option changes nothing there. -->
+    <color name="amoled_background">@color/md_background</color>
+</resources>

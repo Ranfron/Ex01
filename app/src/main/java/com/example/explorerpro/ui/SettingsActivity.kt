@@ -81,6 +81,7 @@ class SettingsActivity : AppCompatActivity() {
             }
         }
         setupAccentPicker()
+        setupAmoled()
         binding.swHidden.setOnCheckedChangeListener { _, checked -> Prefs.setShowHidden(this, checked) }
         binding.swThumbs.setOnCheckedChangeListener { _, checked -> Prefs.setThumbs(this, checked) }
         binding.swConfirmDelete.setOnCheckedChangeListener { _, checked -> Prefs.setConfirmDelete(this, checked) }
@@ -153,6 +154,20 @@ class SettingsActivity : AppCompatActivity() {
             if (picked != Prefs.accent(this)) {
                 Prefs.setAccent(this, picked)
                 // Start again from the main screen, so no open screen keeps the old colours.
+                startActivity(
+                    Intent(this, MainActivity::class.java)
+                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
+                )
+            }
+        }
+    }
+
+    /** Pure black in dark mode. Like the accent picker, a change starts the app again so no open screen keeps the old look. */
+    private fun setupAmoled() {
+        binding.swAmoled.isChecked = Prefs.amoled(this)
+        binding.swAmoled.setOnCheckedChangeListener { _, checked ->
+            if (checked != Prefs.amoled(this)) {
+                Prefs.setAmoled(this, checked)
                 startActivity(
                     Intent(this, MainActivity::class.java)
                         .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)

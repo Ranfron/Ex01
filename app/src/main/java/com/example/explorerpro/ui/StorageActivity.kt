@@ -107,6 +107,8 @@ class StorageActivity : AppCompatActivity() {
         binding.filesBox.removeAllViews()
         binding.tvFoldersTitle.showIf(false)
         binding.tvFilesTitle.showIf(false)
+        binding.tvMapTitle.showIf(false)
+        binding.treemap.showIf(false)
         binding.usageBar.setSegments(emptyList())
 
         val total = volume.total
@@ -170,6 +172,22 @@ class StorageActivity : AppCompatActivity() {
             )
         }
         binding.usageBar.setSegments(segments)
+
+        // the disk map: the same top-level items as the folder list, each a box sized by its bytes
+        val mapItems = r.biggestFolders.map { (file, size) ->
+            TreemapView.Item(
+                label = file.name,
+                detail = Formatters.size(size),
+                value = size.toDouble(),
+                color = ContextCompat.getColor(this, Icons.color(FileKinds.of(file.name, file.isDirectory)))
+            )
+        }
+        binding.tvMapTitle.showIf(mapItems.isNotEmpty())
+        binding.treemap.showIf(mapItems.isNotEmpty())
+        binding.treemap.setItems(mapItems) { index ->
+            val file = r.biggestFolders[index].first
+            openInFiles(if (file.isDirectory) file.path else volume.root.path)
+        }
 
         binding.tvFoldersTitle.showIf(r.biggestFolders.isNotEmpty())
         for ((file, size) in r.biggestFolders) {

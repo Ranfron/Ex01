@@ -10,6 +10,7 @@ enum class Protocol(val label: String, val defaultPort: Int) {
     SFTP("SFTP · SSH server", 22),
     WEBDAV("WebDAV · Nextcloud, ownCloud, NAS", 443),
     FTP("FTP · router, camera, web host (not encrypted)", 21),
+    FTPS("FTPS · FTP with encryption (TLS)", 21),
     ROOT("This phone, with root access", 0)
 }
 

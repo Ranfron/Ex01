@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- SQLite viewer -->
+    <string name="sqlite_unreadable">This file cannot be opened as a database.</string>
+    <string name="sqlite_no_tables">This database has no tables or views.</string>
+    <string name="sqlite_query_hint">SELECT * FROM table_name LIMIT 20</string>
+    <string name="sqlite_prev">Previous</string>
+    <string name="sqlite_next">Next</string>
+    <string name="sqlite_run">Run query</string>
+    <string name="sqlite_only_read">Only one SELECT, WITH, PRAGMA or EXPLAIN query can run here. The database opens read-only, so nothing can be changed.</string>
+    <string name="sqlite_query_error">Query error: %1$s</string>
+    <string name="sqlite_rows_of">Rows %1$d-%2$d of %3$d</string>
+    <string name="sqlite_query_rows">%1$d rows from the query</string>
+    <string name="sqlite_rows_capped">Showing the first %1$d rows</string>
+    <string name="sqlite_empty">No rows</string>
+    <string name="sqlite_null">NULL</string>
+    <string name="sqlite_blob">[BLOB %1$d bytes]</string>
+
+    <!-- Font viewer -->
+    <string name="font_unreadable">This file is not a font this phone can show.</string>
+    <string name="font_too_big">This font file is bigger than 30 MB, so it is not opened.</string>
+    <string name="font_size">Size</string>
+    <string name="font_coverage">English letters: %1$s  •  Hindi (Devanagari) letters: %2$s</string>
+    <string name="font_yes">yes</string>
+    <string name="font_no">no</string>
+    <string name="font_sample_big" formatted="false">Aa Bb Cc</string>
+    <string name="font_sample_latin" formatted="false">ABCDEFGHIJKLMNOPQRSTUVWXYZ abcdefghijklmnopqrstuvwxyz 0123456789 !@#$%&amp;*</string>
+    <string name="font_sample_pangram" formatted="false">The quick brown fox jumps over the lazy dog.</string>
+    <string name="font_sample_hindi" formatted="false">कखगघङ चछजझञ टठडढण अआइईउऊ</string>
+
+    <!-- Storage analyzer disk map -->
+    <string name="storage_disk_map">Disk map (tap a box to open it)</string>
+    <!-- Pure black in dark mode -->
+    <string name="settings_amoled">Pure black in dark mode</string>
+    <!-- FTPS (FTP with TLS) -->
+    <string name="net_ftps_note">The first connection trusts the server's certificate, as with SFTP. Later connections must show the same one.</string>
+    <!-- App bundle installer (.apks, .xapk, .apkm) -->
+    <string name="bundle_title">Install app bundle</string>
+    <string name="bundle_unreadable">This file could not be read as an app bundle: %1$s</string>
+    <string name="bundle_splits">Parts to install</string>
+    <string name="bundle_install">Install</string>
+    <string name="bundle_split_line">%1$s  ·  %2$s</string>
+    <string name="bundle_module"> (module %1$s)</string>
+    <string name="bundle_issue_no_abi">There is no %1$s part%2$s. The bundle only has %3$s, so the app will probably crash.</string>
+    <string name="bundle_issue_abi_off">The %1$s part%2$s is not ticked.</string>
+    <string name="bundle_issue_density">No screen-density part%1$s is ticked: icons and pictures may be missing.</string>
+    <string name="bundle_issue_language">No language part%1$s is ticked: some text may be missing.</string>
+    <string name="bundle_issue_lang_fallback">There is no %1$s language part%2$s, so the app will use %3$s.</string>
+    <string name="bundle_obb">Includes %1$d expansion file(s), %2$s. They are copied to Android/obb after the install.</string>
+    <string name="bundle_obb_done">Copied %1$d expansion file(s) to Android/obb.</string>
+    <string name="bundle_obb_failed">The expansion files could not be copied (%1$s). Copy them to Android/obb by hand.</string>
+    <string name="bundle_need_permission">Allow ExplorerPro to install apps in the settings screen that opened, then tap Install again.</string>
+    <string name="bundle_installing">Installing…</string>
+    <string name="bundle_installed">Installed.</string>
+    <string name="bundle_failed">Install failed: %1$s</string>
+    <string name="bundle_status_cancelled">Cancelled</string>
+    <string name="bundle_status_blocked">Blocked by the system or Play Protect. In the Play Store open the Play Protect settings, turn scanning off for a moment, install, then turn it on again.</string>
+    <string name="bundle_status_conflict">Conflicts with the installed app (a different signature, or an older version).</string>
+    <string name="bundle_status_incompatible">Not compatible with this phone (CPU type or Android version).</string>
+    <string name="bundle_status_invalid">The package is invalid or some parts are missing.</string>
+    <string name="bundle_status_storage">Not enough storage space.</string>
+    <string name="bundle_status_failed">Install failed</string>
+    <!-- Permissions (chmod) -->
+    <string name="prop_mode">Mode and owner</string>
+    <string name="prop_edit_perms">Permissions</string>
+    <string name="perm_title">Permissions of %1$s</string>
+    <string name="perm_owner">Owner</string>
+    <string name="perm_group">Group</string>
+    <string name="perm_others">Others</string>
+    <string name="perm_read">Read</string>
+    <string name="perm_write">Write</string>
+    <string name="perm_exec">Run</string>
+    <string name="perm_mode_line">Mode %1$s  (%2$s)</string>
+    <string name="perm_recursive">Apply to everything inside</string>
+    <string name="perm_apply">Apply</string>
+    <string name="perm_done">Permissions changed.</string>
+    <string name="perm_failed">Could not change the permissions: %1$s</string>
+    <string name="perm_unreadable">The permissions of this item cannot be read.</string>
+    <string name="perm_needs_root">The system refused, and this phone has no root access to do it.</string>
+    <!-- EPUB reader and font details -->
+    <string name="epub_unreadable_short">This book cannot be opened.</string>
+    <string name="epub_unreadable">This book could not be read: %1$s</string>
+    <string name="epub_contents">Contents</string>
+    <string name="epub_bigger">Bigger text</string>
+    <string name="epub_smaller">Smaller text</string>
+    <string name="epub_chapter_of">Chapter %1$d of %2$d</string>
+    <string name="epub_chapter_n">Chapter %1$d</string>
+    <string name="epub_prev">Previous</string>
+    <string name="epub_next">Next</string>
+    <string name="font_meta_full">Name: %1$s</string>
+    <string name="font_meta_family">Family: %1$s</string>
+    <string name="font_meta_style">Style: %1$s</string>
+    <string name="font_meta_ps">PostScript name: %1$s</string>
+    <string name="font_meta_format">Format: %1$s</string>
+    <string name="font_meta_collection">Format: %1$s  ·  %2$d fonts in this file</string>
+</resources>

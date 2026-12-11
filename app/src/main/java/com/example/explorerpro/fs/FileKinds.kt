@@ -19,6 +19,12 @@ object FileKinds {
         "sql", "srt", "toml", "gitignore"
     )
 
+    /** Databases the SQLite viewer opens. */
+    val sqliteExt = setOf("db", "sqlite", "sqlite3", "db3")
+
+    /** Fonts the font viewer opens. */
+    val fontExt = setOf("ttf", "otf", "ttc")
+
     fun ext(name: String): String {
         val i = name.lastIndexOf('.')
         return if (i > 0 && i < name.length - 1) name.substring(i + 1).lowercase() else ""
@@ -32,7 +38,7 @@ object FileKinds {
             e in videos -> Kind.VIDEO
             e in audios -> Kind.AUDIO
             e in archives -> Kind.ARCHIVE
-            e == "apk" -> Kind.APK
+            e == "apk" || e in ApkBundle.EXTENSIONS -> Kind.APK
             e == "pdf" -> Kind.PDF
             e in docs -> Kind.DOC
             e in textExt -> Kind.TEXT

@@ -66,4 +66,11 @@
         <item name="textAppearanceLabelSmall">@style/TextAppearance.App.LabelSmall</item>
     </style>
 
+    <!-- Pure black in dark mode (Settings -> Pure black). Applied on top of the accent theme in AccentTheme.apply. -->
+    <style name="ThemeOverlay.ExplorerPro.Amoled">
+        <item name="android:colorBackground">@color/amoled_background</item>
+        <item name="colorSurface">@color/amoled_background</item>
+        <item name="colorSurfaceContainerLowest">@color/amoled_background</item>
+    </style>
+
 </resources>

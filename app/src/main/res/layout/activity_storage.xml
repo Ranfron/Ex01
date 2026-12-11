@@ -71,6 +71,22 @@
                 android:orientation="vertical" />
 
             <TextView
+                android:id="@+id/tvMapTitle"
+                style="@style/Widget.App.SectionTitle"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="20dp"
+                android:layout_marginBottom="4dp"
+                android:text="@string/storage_disk_map"
+                android:visibility="gone" />
+
+            <com.example.explorerpro.ui.TreemapView
+                android:id="@+id/treemap"
+                android:layout_width="match_parent"
+                android:layout_height="240dp"
+                android:visibility="gone" />
+
+            <TextView
                 android:id="@+id/tvFoldersTitle"
                 style="@style/Widget.App.SectionTitle"
                 android:layout_width="match_parent"

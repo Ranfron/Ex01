@@ -3,6 +3,10 @@
 Versions 1.7.0 to 1.16.0 were written and checked in this project's working files. Since 1.20.1 the code compiles
 on GitHub Actions (the `build-apk` job); 2.0.0 is the first version in which the release build goes all the way through.
 
+## 3.4.1
+- Fix: the build stopped on the FTPS hint string (`net_ftps_note`), which had an apostrophe that Android resources do not accept
+  unescaped. The text now avoids apostrophes, as the rest of the app's strings do.
+
 ## 3.4.0
 - New: **EPUB reader**. A tap on an `.epub` opens the book. The chapters are shown in a WebView that gets every page and picture
   straight from the zip, so nothing is unpacked to disk. JavaScript is off and every address outside the book is refused, so a book

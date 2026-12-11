@@ -33,7 +33,7 @@
     <!-- Pure black in dark mode -->
     <string name="settings_amoled">Pure black in dark mode</string>
     <!-- FTPS (FTP with TLS) -->
-    <string name="net_ftps_note">The first connection trusts the server's certificate, as with SFTP. Later connections must show the same one.</string>
+    <string name="net_ftps_note">The first connection trusts the certificate of the server, as with SFTP. Later connections must show the same certificate.</string>
     <!-- App bundle installer (.apks, .xapk, .apkm) -->
     <string name="bundle_title">Install app bundle</string>
     <string name="bundle_unreadable">This file could not be read as an app bundle: %1$s</string>

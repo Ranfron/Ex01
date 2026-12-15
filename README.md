@@ -37,8 +37,14 @@ First start: tap **Allow** on the banner and switch on **All files access** for 
   documents, archives, APKs, folders), minimum size (1 MB ... 1 GB) and modified date (today ... last year).
   The name box understands wildcards (`*.jpg`, `IMG_20??*`) and regular expressions (`re:^report_\d{4}`).
   With a filter on, an empty name box lists everything that passes it, e.g. *all videos over 100 MB from the last 7 days*
-- **Search inside files** (v2.0, search filters -> "Search inside text files"): looks for the typed words (or a `re:` regular
-  expression) inside text files up to 5 MB and shows the first matching line with its line number
+- **Search inside files** (v2.0, extended in 3.8; search filters -> "Search inside files (text and documents)"): looks for the typed words (or a `re:`
+  regular expression) inside text files up to 5 MB **and inside Word (.docx), Excel (.xlsx), PowerPoint (.pptx), OpenDocument
+  (.odt / .ods / .odp) and EPUB documents** (their text is taken out of the zipped XML; a spreadsheet row is one line, numbers
+  included) and shows the first matching line with its line number. Built against zip bombs: parts over 24 MB are skipped
+- **Detected type** (v3.8): a file is also recognised by its first bytes, whatever its name says. Properties shows "Detected type"
+  when the name and the content disagree (a PNG called `.jpg`, a ZIP called `.bin`); a picture, video, audio or PDF without a
+  usable extension (`IMG_1234`, `download`) opens in the built-in viewer or in a matching app; a text file without an extension
+  (`README`, `LICENSE`, `Makefile`) opens in the editor. 47 kinds of file with a clear signature; plain text, XML and HTML are never guessed
 
 **Archives and viewers**
 - Open ZIP, JAR (and, via "Browse as archive", APK / DOCX / XLSX / EPUB...) like a folder: browse, preview a file, extract selected files or everything
@@ -70,6 +76,9 @@ First start: tap **Allow** on the banner and switch on **All files access** for 
 - **FTP** (v2.0): also saves connections to FTP servers (a router with a USB disk, a camera, a web host). Passive mode, exact
   listings with MLSD / MLST (or LIST when the server has no MLSD), interrupted downloads continue from where they stopped (REST).
   Works with everything above: Transfers, backups and two-way sync. FTP is not encrypted, so a warning is shown when you save one
+- **Plain-language network errors** (v3.8): "Cannot find the server", "The server did not answer in time", "Login failed. Check the
+  user name and the password", and so on, in all three languages, instead of `java.net.UnknownHostException: nas.local`. The
+  transfer queue and the backup log use the same sentences in English
 
 **Transfers and backups** (v1.8, Network locations -> Transfers icon)
 - A transfer queue runs downloads and uploads in the background: it keeps going when you leave the screen, shows a notification with progress, and lets you pause, resume or cancel every job
@@ -158,6 +167,15 @@ First start: tap **Allow** on the banner and switch on **All files access** for 
 - Equalizer for songs and videos: presets, one slider per band, kept between launches (menu on the video screen)
 - Terminal from the drawer: type a command, see its output, "cd" to move, arrows for earlier commands. Runs as ExplorerPro, never as root
 
+**Cloud, vault and access** (v3.6)
+- **S3 cloud storage**: Amazon S3, Cloudflare R2, MinIO, Wasabi, Backblaze B2, DigitalOcean Spaces as a normal connection (Network -> new connection -> S3)
+- **Protected vault** (menu -> Protected vault): files encrypted on the phone, opened only with the screen lock
+- **Shizuku access** (Network -> menu): Android/data and Android/obb of other apps without root
+- **Owner and SELinux context** in the permissions editor, with root
+
+**Two panes** (v3.5)
+- **Two panes** (menu -> Two panes): two places at once, each a folder of the phone, the inside of an archive, or a saved network connection. Copy or move between them, delete, new folder. Side by side in landscape, one above the other in portrait
+
 **Books and fonts** (v3.4)
 - **EPUB reader**: chapters, contents list, text size, light or dark page colours, remembers your chapter. JavaScript is off and nothing outside the book is loaded
 - **Font viewer** now also shows the full name, family, style and PostScript name stored in the font file
@@ -245,7 +263,9 @@ app/src/main/java/com/example/explorerpro/
   ui/StorageActivity.kt  storage analyzer (fs/StorageScan.kt does the walk, ui/UsageBarView.kt draws the bar)
   ui/SearchFilterDialog.kt  type / size / date filter (fs/SearchFilter.kt: filter + NameMatch for wildcards and regex)
   fs/JunkFinder.kt       junk cleaner scan
-  fs/ContentSearch.kt    search inside text files
+  fs/ContentSearch.kt    search inside text files and documents (docx, xlsx, pptx, odt/ods/odp, epub)
+  fs/ContentSniff.kt     what a file is, by its first bytes
+  fs/remote/NetErrors.kt what went wrong with a network location, in plain words (ui/NetErrorText.kt translates it)
   fs/remote/             FileSource: Local, SMB, SFTP, WebDAV, FTP (FtpFileSource + FtpListing), Root; Transfer, ProfileStore
   fs/Tar.kt              tar / tar.gz / gz reader and writer (no library)
   fs/Vault.kt            password encryption (.epro files)
@@ -260,6 +280,8 @@ app/src/main/java/com/example/explorerpro/
   fs/Rar.kt              RAR archives (junrar); fs/remote/CertificatePin.kt FTPS certificate memory
   fs/ApkBundle.kt        split-APK bundles (parts, selection, warnings); ui/BundleInstaller.kt installs them
   fs/UnixMode.kt         Unix modes (octal, rwx, checks); ui/PermissionsDialog.kt edits them
+  ui/DualPaneActivity.kt two folders at once; fs/PaneRules.kt its two rules
+  fs/remote/S3*.kt S3 storage; fs/VaultBox.kt + ui/VaultActivity.kt the vault; fs/root/ShellLauncher.kt su or Shizuku
   fs/Epub.kt             EPUB reading and safety checks; ui/EpubReaderActivity.kt shows the book; fs/FontMetadata.kt font names
   ui/SqliteViewerActivity.kt, ui/FontViewerActivity.kt, ui/TreemapView.kt, ui/KeyShortcuts.kt
 ```

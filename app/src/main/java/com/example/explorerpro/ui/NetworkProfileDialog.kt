@@ -46,7 +46,7 @@ object NetworkProfileDialog {
         val etBase: EditText = view.findViewById(R.id.etBase)
         val spProtocol: Spinner = view.findViewById(R.id.spProtocol)
         // Root is not something to type in: it opens from the Network screen, so it is left out of the list.
-        val protocols = Protocol.entries.filter { it != Protocol.ROOT }
+        val protocols = Protocol.entries.filter { it != Protocol.ROOT && it != Protocol.SHIZUKU && it != Protocol.DROPBOX }
 
         spProtocol.adapter = ArrayAdapter(activity, android.R.layout.simple_spinner_item, protocols.map { it.label })
             .also { it.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item) }
@@ -63,6 +63,7 @@ object NetworkProfileDialog {
         }
 
         // Switching protocol moves the port (when it still had a default value) and the hints.
+        val shareHint = tilShare.hint
         fun applyProtocol(proto: Protocol) {
             val port = etPort.text.toString().trim()
             if (port.isEmpty() || protocols.any { it.defaultPort.toString() == port }) {
@@ -74,10 +75,12 @@ object NetworkProfileDialog {
                     Protocol.SFTP -> R.string.net_hint_host_sftp
                     Protocol.WEBDAV -> R.string.net_hint_host_webdav
                     Protocol.FTP, Protocol.FTPS -> R.string.net_hint_host_ftp
-                    Protocol.ROOT -> R.string.net_hint_root
+                    Protocol.S3 -> R.string.net_hint_host_s3
+                    Protocol.ROOT, Protocol.SHIZUKU, Protocol.DROPBOX -> R.string.net_hint_root
                 }
             )
-            tilShare.visibility = if (proto == Protocol.SMB) View.VISIBLE else View.GONE
+            tilShare.visibility = if (proto == Protocol.SMB || proto == Protocol.S3) View.VISIBLE else View.GONE
+            tilShare.hint = if (proto == Protocol.S3) activity.getString(R.string.net_field_bucket) else shareHint
         }
 
         spProtocol.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
@@ -112,7 +115,7 @@ object NetworkProfileDialog {
                 tilName.error = if (name.isEmpty()) required else null
                 tilHost.error = if (host.isEmpty()) required else null
                 tilPort.error = if (port == null || port !in 1..65535) activity.getString(R.string.net_err_port) else null
-                tilShare.error = if (proto == Protocol.SMB && share.isEmpty()) required else null
+                tilShare.error = if ((proto == Protocol.SMB || proto == Protocol.S3) && share.isEmpty()) required else null
                 if (tilName.error != null || tilHost.error != null || tilPort.error != null || tilShare.error != null) {
                     return@setOnClickListener
                 }
@@ -128,6 +131,9 @@ object NetworkProfileDialog {
                 }
                 if (proto == Protocol.FTPS) {
                     Toast.makeText(activity, R.string.net_ftps_note, Toast.LENGTH_LONG).show()
+                }
+                if (proto == Protocol.S3) {
+                    Toast.makeText(activity, R.string.net_s3_note, Toast.LENGTH_LONG).show()
                 }
 
                 val profile = RemoteProfile(

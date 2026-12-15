@@ -24,7 +24,10 @@ object FileInfo {
             return out
         }
         try {
-            when (FileKinds.of(f.name, false)) {
+            // what the first bytes say (a name that says nothing, or the wrong thing, does not fool this)
+            val sniffed = ContentSniff.detect(f)
+            val byName = FileKinds.of(f.name, false)
+            when (if (byName == Kind.OTHER) sniffed?.kind ?: byName else byName) {
                 Kind.IMAGE -> image(context, f, out)
                 Kind.VIDEO, Kind.AUDIO -> media(context, f, out)
                 Kind.APK -> apk(context, f, out)
@@ -32,6 +35,9 @@ object FileInfo {
             }
             if (Archives.isZipLike(f.name) && FileKinds.of(f.name, false) != Kind.APK) {
                 ZipFile(f).use { out.add(context.getString(R.string.prop_entries) to it.size().toString()) }
+            }
+            if (sniffed != null && FileKinds.ext(f.name) !in sniffed.exts) {
+                out.add(context.getString(R.string.prop_looks_like) to "${sniffed.label} (.${sniffed.exts.first()})")
             }
         } catch (_: Exception) {
             // an unreadable file just shows fewer lines

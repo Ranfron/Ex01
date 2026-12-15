@@ -353,6 +353,8 @@
     <string name="music_stop">बंद करें</string>
     <string name="music_position">%2$d में से %1$d</string>
     <!-- v2.0: search inside files -->
-    <string name="filter_in_content">टेक्स्ट फ़ाइलों के अंदर खोजें</string>
-    <string name="filter_in_content_hint">तब खोज बॉक्स के शब्द फ़ाइलों के नाम में नहीं, फ़ाइलों के अंदर (5 MB तक की टेक्स्ट फ़ाइलें) खोजे जाते हैं। पहली मिलने वाली लाइन दिखती है।</string>
+    <string name="filter_in_content">फ़ाइलों के अंदर खोजें (टेक्स्ट और दस्तावेज़)</string>
+    <string name="filter_in_content_hint">तब खोज बॉक्स के शब्द फ़ाइलों के नाम में नहीं, फ़ाइलों के अंदर खोजे जाते हैं: 5 MB तक की टेक्स्ट फ़ाइलें, और Word, Excel, PowerPoint, OpenDocument और EPUB दस्तावेज़। पहली मिलने वाली लाइन दिखती है।</string>
+    <!-- v3.1: the type found by looking inside the file -->
+    <string name="prop_looks_like">पहचाना गया प्रकार</string>
 </resources>

@@ -31,10 +31,8 @@ object RootShell {
 internal object RootStreams {
 
     /** Reads what [command] writes to standard output. Closing the stream stops the process. */
-    fun read(command: String): InputStream {
-        val process = ProcessBuilder("su", "-c", command)
-            .redirectError(ProcessBuilder.Redirect.to(java.io.File("/dev/null")))
-            .start()
+    fun read(command: String, launcher: ShellLauncher = SuLauncher): InputStream {
+        val process = launcher.startCommand(command, discardErrors = true)
         return object : FilterInputStream(process.inputStream) {
             override fun close() {
                 try {
@@ -47,10 +45,8 @@ internal object RootStreams {
     }
 
     /** Feeds [input] to [command] on standard input, and fails when the command fails. */
-    fun write(command: String, input: InputStream) {
-        val process = ProcessBuilder("su", "-c", command)
-            .redirectOutput(ProcessBuilder.Redirect.to(java.io.File("/dev/null")))
-            .start()
+    fun write(command: String, input: InputStream, launcher: ShellLauncher = SuLauncher) {
+        val process = launcher.startCommand(command, discardOutput = true)
         process.outputStream.use { out -> input.copyTo(out, 64 * 1024) }
         val error = process.errorStream.use { it.readBytes() }
         val code = process.waitFor()

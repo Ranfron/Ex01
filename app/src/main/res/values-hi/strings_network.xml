@@ -48,4 +48,12 @@
     <string name="net_note">पासवर्ड फ़ोन की Keystore वाली कुंजी से एन्क्रिप्ट होते हैं। SFTP सर्वर की host key याद रखी जाती है: बदल जाए तो कनेक्शन रोक दिया जाता है।</string>
     <string name="net_hint_host_ftp">सर्वर का नाम / IP, जैसे 192.168.1.1</string>
     <string name="net_ftp_warning">सादा FTP पासवर्ड और फ़ाइलें बिना एन्क्रिप्शन के भेजता है। सिर्फ़ भरोसेमंद नेटवर्क पर इस्तेमाल करें।</string>
+    <!-- v3.1: what went wrong with a network location, in plain words -->
+    <string name="net_problem_unknown_host">सर्वर नहीं मिला। पता जाँचें और देखें कि फ़ोन ऑनलाइन है।</string>
+    <string name="net_problem_timeout">सर्वर ने समय पर जवाब नहीं दिया। वह बंद हो सकता है, Wi-Fi की पहुँच से बाहर हो सकता है या फ़ायरवॉल ने रोका हो सकता है।</string>
+    <string name="net_problem_refused">सर्वर ने कनेक्शन मना कर दिया। पोर्ट नंबर जाँचें और देखें कि सेवा चल रही है।</string>
+    <string name="net_problem_unreachable">सर्वर तक पहुँचा नहीं जा सकता। Wi-Fi या मोबाइल डेटा जाँचें।</string>
+    <string name="net_problem_tls">सुरक्षित कनेक्शन नहीं बन पाया: सर्वर का सर्टिफ़िकेट भरोसेमंद नहीं है या पते से मेल नहीं खाता।</string>
+    <string name="net_problem_login">लॉगिन नहीं हुआ। यूज़र नाम और पासवर्ड जाँचें।</string>
+    <string name="net_problem_reset">कनेक्शन बीच में कट गया। दोबारा कोशिश करें।</string>
 </resources>

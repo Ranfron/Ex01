@@ -53,6 +53,16 @@
         app:showAsAction="never" />
 
     <item
+        android:id="@+id/actVault"
+        android:title="@string/vault_menu"
+        app:showAsAction="never" />
+
+    <item
+        android:id="@+id/actDualPane"
+        android:title="@string/dual_menu_open"
+        app:showAsAction="never" />
+
+    <item
         android:id="@+id/actFolderSizes"
         android:title="@string/folder_sizes"
         app:showAsAction="never" />

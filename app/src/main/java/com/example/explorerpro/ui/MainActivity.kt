@@ -865,6 +865,11 @@ class MainActivity : AppCompatActivity() {
             R.id.actBrowseArchive -> vm.selectedEntries().singleOrNull()?.let { vm.openLocation(Location.Arc(it.path, "")) }
 
             // tools in the normal toolbar
+            R.id.actVault -> VaultActivity.start(
+                this,
+                vm.selectedEntries().filter { it.isLocal && !it.dir }.mapNotNull { it.localFileOrNull }.map { it.path }
+            )
+            R.id.actDualPane -> DualPaneActivity.start(this, (s.location as? Location.Dir)?.path)
             R.id.actFolderSizes -> vm.computeFolderSizes()
             R.id.actShareWifi -> (s.location as? Location.Dir)?.let { ServerActivity.start(this, it.path) }
             R.id.actSaveSearch -> vm.state.value.query?.let { SavedSearchesDialog.save(this, it, vm.state.value.filter) }

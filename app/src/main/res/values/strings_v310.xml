@@ -93,4 +93,88 @@
     <string name="font_meta_ps">PostScript name: %1$s</string>
     <string name="font_meta_format">Format: %1$s</string>
     <string name="font_meta_collection">Format: %1$s  ·  %2$d fonts in this file</string>
+    <!-- Two panes -->
+    <string name="dual_menu_open">Two panes</string>
+    <string name="dual_title">Two panes</string>
+    <string name="dual_up">Up</string>
+    <string name="dual_empty">Empty folder</string>
+    <string name="dual_copy">Copy</string>
+    <string name="dual_move">Move</string>
+    <string name="dual_delete">Delete</string>
+    <string name="dual_new_folder">New folder</string>
+    <string name="dual_select_hint">Long-press to select. Copy and Move send the selection to the other pane.</string>
+    <string name="dual_selected">%1$d selected  ·  to: %2$s</string>
+    <string name="dual_copying">Copying</string>
+    <string name="dual_moving">Moving</string>
+    <string name="dual_trashing">Moving to trash</string>
+    <string name="dual_deleting">Deleting</string>
+    <string name="dual_done">Done</string>
+    <string name="dual_failed">Failed: %1$s</string>
+    <string name="dual_delete_q">Delete %1$d item(s)?</string>
+    <string name="dual_to_trash">They go to the trash, where you can restore them.</string>
+    <string name="dual_forever">This cannot be undone.</string>
+    <string name="dual_exists">That name is already used here.</string>
+    <string name="dual_bad_name">That name is not allowed.</string>
+    <string name="dual_inside">A folder cannot be copied or moved into itself.</string>
+    <string name="dual_cannot_open">This folder cannot be opened.</string>
+    <string name="dual_select_all">Select all</string>
+    <string name="dual_refresh">Refresh</string>
+    <string name="dual_swap">Swap panes</string>
+    <!-- S3 cloud storage -->
+    <string name="net_hint_host_s3">Endpoint, e.g. s3.amazonaws.com or https://minio.local:9000</string>
+    <string name="net_field_bucket">Bucket (or bucket@region)</string>
+    <string name="net_s3_note">For S3 the user is the access key and the password is the secret key. If the region is not in the address, write the bucket as bucket@region.</string>
+    <!-- Owner and SELinux -->
+    <string name="perm_root_read">Owner and SELinux (needs root)</string>
+    <string name="perm_owner_hint">Owner, as user or user:group</string>
+    <string name="perm_context">SELinux context: %1$s</string>
+    <string name="perm_bad_owner">That owner is not valid. Use a user, or user:group, with letters, digits, _ . - only.</string>
+    <!-- Protected vault -->
+    <string name="vault_menu">Protected vault</string>
+    <string name="vault_title">Protected vault</string>
+    <string name="vault_box_note">Files here are encrypted on this phone. The key is kept in the Android Keystore, and the vault opens with your screen lock. Uninstalling the app or clearing its data loses the vault for good.</string>
+    <string name="vault_no_lock">Set a screen lock (PIN, pattern, password or fingerprint) in the phone settings first. The vault opens with it.</string>
+    <string name="vault_empty">The vault is empty. In the file list, select files and choose Protected vault in the menu to move them in.</string>
+    <string name="vault_lock">Lock now</string>
+    <string name="vault_open">Open</string>
+    <string name="vault_copy_out">Copy out (keep in vault)</string>
+    <string name="vault_take_out">Take out of the vault</string>
+    <string name="vault_delete">Delete</string>
+    <string name="vault_delete_q">Delete %1$s from the vault for good?</string>
+    <string name="vault_adding">Moving into the vault</string>
+    <string name="vault_opening">Opening</string>
+    <string name="vault_taking_out">Taking out</string>
+    <string name="vault_done_added">%1$d file(s) moved into the vault.</string>
+    <string name="vault_skipped">  %1$d skipped: folders cannot be added yet.</string>
+    <string name="vault_done_out">Saved in %1$s</string>
+    <string name="vault_failed">Failed: %1$s</string>
+    <string name="vault_item_line">%1$s  ·  %2$s</string>
+    <!-- Shizuku -->
+    <string name="net_shizuku_menu">This phone with Shizuku (no root)</string>
+    <string name="shizuku_title">Shizuku access</string>
+    <string name="shizuku_profile_name">This phone (Shizuku)</string>
+    <string name="shizuku_not_installed">Shizuku is not installed. Install the Shizuku app, start it, and try again.</string>
+    <string name="shizuku_not_running">Shizuku is installed but not running. Open Shizuku and start it (with wireless debugging, or with root), then try again.</string>
+    <string name="shizuku_asking">Allow ExplorerPro in the Shizuku window, then choose this again.</string>
+    <string name="shizuku_warning">Shizuku lends this app the rights of the Android shell. That is enough to see and change the folders of other apps in Android/data and Android/obb, without root, but not to touch system files. Open it read-only unless you need to change something.</string>
+    <!-- Two panes: network and archives -->
+    <string name="dual_connect">Connect to a saved connection…</string>
+    <string name="dual_this_phone">Back to this phone</string>
+    <string name="dual_no_connections">There is no saved connection yet. Add one in Network first.</string>
+    <string name="dual_read_only">An archive is read-only: files can only be taken out of it.</string>
+    <string name="dual_not_supported">That combination is not supported.</string>
+    <string name="dual_uploading">Uploading</string>
+    <string name="dual_downloading">Downloading</string>
+    <string name="dual_extracting">Taking out of the archive</string>
+    <string name="dual_exists_there">%1$s already exists there, so nothing was copied.</string>
+    <string name="dual_swap_local_only">Panes can be swapped when both show folders of this phone.</string>
+    <string name="dual_archive_delete">Files inside an archive cannot be deleted or changed here.</string>
+    <!-- Dropbox -->
+    <string name="net_dropbox_menu">Dropbox account (sign in)</string>
+    <string name="dropbox_intro">Sign in with your Dropbox account in the browser. The app asks only for access to your files, and keeps a refresh token, encrypted on this phone, instead of your password.</string>
+    <string name="dropbox_not_configured">Dropbox is not set up in this build yet. The owner of the app has to register a Dropbox app and add its key in DropboxApi.kt.</string>
+    <string name="dropbox_sign_in">Sign in with Dropbox</string>
+    <string name="dropbox_connected">Dropbox account added. Open it from Network.</string>
+    <string name="dropbox_failed_sign_in">The sign-in was not completed. Try again from the start.</string>
+    <string name="dropbox_failed">Sign-in failed: %1$s</string>
 </resources>

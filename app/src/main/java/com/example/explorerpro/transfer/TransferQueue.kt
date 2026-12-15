@@ -6,6 +6,7 @@ package com.example.explorerpro.transfer
 import android.content.Context
 import android.net.Uri
 import com.example.explorerpro.fs.remote.FileItem
+import com.example.explorerpro.fs.remote.NetErrors
 import com.example.explorerpro.fs.remote.RemotePaths
 import com.example.explorerpro.fs.remote.RemoteProfile
 import com.example.explorerpro.share.Device
@@ -213,7 +214,7 @@ object TransferQueue {
         publish()
     }
 
-    private fun errorText(e: Exception): String = e.message ?: e.javaClass.simpleName
+    private fun errorText(e: Exception): String = NetErrors.english(e)
 }
 
 /** One job inside the queue. Its progress lives in [ctl]; the screens only see [snapshot]s. */

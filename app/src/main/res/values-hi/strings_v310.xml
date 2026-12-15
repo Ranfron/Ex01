@@ -89,4 +89,88 @@
     <string name="font_meta_ps">PostScript नाम: %1$s</string>
     <string name="font_meta_format">फ़ॉर्मैट: %1$s</string>
     <string name="font_meta_collection">फ़ॉर्मैट: %1$s  ·  इस फ़ाइल में %2$d फ़ॉन्ट</string>
+    <!-- Two panes -->
+    <string name="dual_menu_open">दो पैन</string>
+    <string name="dual_title">दो पैन</string>
+    <string name="dual_up">ऊपर</string>
+    <string name="dual_empty">खाली फ़ोल्डर</string>
+    <string name="dual_copy">कॉपी</string>
+    <string name="dual_move">मूव</string>
+    <string name="dual_delete">हटाएँ</string>
+    <string name="dual_new_folder">नया फ़ोल्डर</string>
+    <string name="dual_select_hint">चुनने के लिए देर तक दबाएँ। कॉपी और मूव चुनी हुई चीज़ें दूसरे पैन में भेजते हैं।</string>
+    <string name="dual_selected">%1$d चुने गए  ·  यहाँ: %2$s</string>
+    <string name="dual_copying">कॉपी हो रहा है</string>
+    <string name="dual_moving">मूव हो रहा है</string>
+    <string name="dual_trashing">ट्रैश में भेजा जा रहा है</string>
+    <string name="dual_deleting">हटाया जा रहा है</string>
+    <string name="dual_done">हो गया</string>
+    <string name="dual_failed">नहीं हो सका: %1$s</string>
+    <string name="dual_delete_q">%1$d आइटम हटाएँ?</string>
+    <string name="dual_to_trash">वे ट्रैश में जाएँगे, जहाँ से वापस लाए जा सकते हैं।</string>
+    <string name="dual_forever">इसे वापस नहीं किया जा सकता।</string>
+    <string name="dual_exists">यह नाम यहाँ पहले से है।</string>
+    <string name="dual_bad_name">यह नाम मान्य नहीं है।</string>
+    <string name="dual_inside">किसी फ़ोल्डर को उसी के अंदर कॉपी या मूव नहीं किया जा सकता।</string>
+    <string name="dual_cannot_open">यह फ़ोल्डर खोला नहीं जा सकता।</string>
+    <string name="dual_select_all">सब चुनें</string>
+    <string name="dual_refresh">रीफ़्रेश</string>
+    <string name="dual_swap">पैन बदलें</string>
+    <!-- S3 cloud storage -->
+    <string name="net_hint_host_s3">एंडपॉइंट, जैसे s3.amazonaws.com या https://minio.local:9000</string>
+    <string name="net_field_bucket">बकेट (या bucket@region)</string>
+    <string name="net_s3_note">S3 में यूज़र एक्सेस की है और पासवर्ड सीक्रेट की है। अगर रीजन पते में नहीं है तो बकेट को bucket@region लिखें।</string>
+    <!-- Owner and SELinux -->
+    <string name="perm_root_read">मालिक और SELinux (रूट चाहिए)</string>
+    <string name="perm_owner_hint">मालिक, user या user:group</string>
+    <string name="perm_context">SELinux संदर्भ: %1$s</string>
+    <string name="perm_bad_owner">यह मालिक मान्य नहीं है। user या user:group लिखें, सिर्फ़ अक्षर, अंक, _ . - के साथ।</string>
+    <!-- Protected vault -->
+    <string name="vault_menu">सुरक्षित वॉल्ट</string>
+    <string name="vault_title">सुरक्षित वॉल्ट</string>
+    <string name="vault_box_note">यहाँ की फ़ाइलें इस फ़ोन पर एन्क्रिप्ट रहती हैं। चाबी Android Keystore में रहती है, और वॉल्ट आपके स्क्रीन लॉक से खुलता है। ऐप अनइंस्टॉल करने या उसका डेटा मिटाने पर वॉल्ट हमेशा के लिए खो जाता है।</string>
+    <string name="vault_no_lock">पहले फ़ोन की सेटिंग्स में स्क्रीन लॉक (PIN, पैटर्न, पासवर्ड या फ़िंगरप्रिंट) लगाएँ। वॉल्ट उसी से खुलता है।</string>
+    <string name="vault_empty">वॉल्ट खाली है। फ़ाइल सूची में फ़ाइलें चुनें और मेन्यू में सुरक्षित वॉल्ट चुनकर उन्हें अंदर ले जाएँ।</string>
+    <string name="vault_lock">अभी लॉक करें</string>
+    <string name="vault_open">खोलें</string>
+    <string name="vault_copy_out">बाहर कॉपी करें (वॉल्ट में रहे)</string>
+    <string name="vault_take_out">वॉल्ट से बाहर निकालें</string>
+    <string name="vault_delete">हटाएँ</string>
+    <string name="vault_delete_q">%1$s को वॉल्ट से हमेशा के लिए हटाएँ?</string>
+    <string name="vault_adding">वॉल्ट में डाला जा रहा है</string>
+    <string name="vault_opening">खुल रहा है</string>
+    <string name="vault_taking_out">बाहर निकाला जा रहा है</string>
+    <string name="vault_done_added">%1$d फ़ाइल वॉल्ट में चली गई।</string>
+    <string name="vault_skipped">  %1$d छोड़ी गईं: फ़ोल्डर अभी जोड़े नहीं जा सकते।</string>
+    <string name="vault_done_out">यहाँ सेव हुआ: %1$s</string>
+    <string name="vault_failed">नहीं हो सका: %1$s</string>
+    <string name="vault_item_line">%1$s  ·  %2$s</string>
+    <!-- Shizuku -->
+    <string name="net_shizuku_menu">यह फ़ोन Shizuku के साथ (बिना रूट)</string>
+    <string name="shizuku_title">Shizuku एक्सेस</string>
+    <string name="shizuku_profile_name">यह फ़ोन (Shizuku)</string>
+    <string name="shizuku_not_installed">Shizuku इंस्टॉल नहीं है। Shizuku ऐप इंस्टॉल करें, उसे चालू करें और फिर कोशिश करें।</string>
+    <string name="shizuku_not_running">Shizuku इंस्टॉल है पर चल नहीं रहा। Shizuku खोलकर उसे चालू करें (वायरलेस डीबगिंग या रूट से), फिर कोशिश करें।</string>
+    <string name="shizuku_asking">Shizuku की विंडो में ExplorerPro को अनुमति दें, फिर इसे दोबारा चुनें।</string>
+    <string name="shizuku_warning">Shizuku इस ऐप को Android शेल के अधिकार देता है। इतने से बिना रूट के Android/data और Android/obb में दूसरे ऐप्स के फ़ोल्डर देखे और बदले जा सकते हैं, पर सिस्टम फ़ाइलें नहीं छुई जा सकतीं। कुछ बदलना न हो तो सिर्फ़-पढ़ने के लिए खोलें।</string>
+    <!-- Two panes: network and archives -->
+    <string name="dual_connect">सेव किए कनेक्शन से जुड़ें…</string>
+    <string name="dual_this_phone">इस फ़ोन पर वापस</string>
+    <string name="dual_no_connections">अभी कोई सेव कनेक्शन नहीं है। पहले नेटवर्क में एक जोड़ें।</string>
+    <string name="dual_read_only">आर्काइव सिर्फ़-पढ़ने के लिए है: उससे फ़ाइलें बाहर ही निकाली जा सकती हैं।</string>
+    <string name="dual_not_supported">यह जोड़ी समर्थित नहीं है।</string>
+    <string name="dual_uploading">अपलोड हो रहा है</string>
+    <string name="dual_downloading">डाउनलोड हो रहा है</string>
+    <string name="dual_extracting">आर्काइव से बाहर निकाला जा रहा है</string>
+    <string name="dual_exists_there">%1$s वहाँ पहले से है, इसलिए कुछ कॉपी नहीं हुआ।</string>
+    <string name="dual_swap_local_only">पैन तभी बदले जा सकते हैं जब दोनों इस फ़ोन के फ़ोल्डर दिखा रहे हों।</string>
+    <string name="dual_archive_delete">आर्काइव के अंदर की फ़ाइलें यहाँ हटाई या बदली नहीं जा सकतीं।</string>
+    <!-- Dropbox -->
+    <string name="net_dropbox_menu">Dropbox खाता (साइन इन)</string>
+    <string name="dropbox_intro">ब्राउज़र में अपने Dropbox खाते से साइन इन करें। ऐप सिर्फ़ आपकी फ़ाइलों की पहुँच माँगता है, और आपका पासवर्ड नहीं, बल्कि इस फ़ोन पर एन्क्रिप्ट किया हुआ रिफ़्रेश टोकन रखता है।</string>
+    <string name="dropbox_not_configured">इस बिल्ड में Dropbox अभी सेट नहीं है। ऐप के मालिक को Dropbox ऐप रजिस्टर करके उसकी कुंजी DropboxApi.kt में डालनी होगी।</string>
+    <string name="dropbox_sign_in">Dropbox से साइन इन करें</string>
+    <string name="dropbox_connected">Dropbox खाता जोड़ दिया गया। उसे नेटवर्क से खोलें।</string>
+    <string name="dropbox_failed_sign_in">साइन इन पूरा नहीं हुआ। शुरू से दोबारा कोशिश करें।</string>
+    <string name="dropbox_failed">साइन इन नहीं हो सका: %1$s</string>
 </resources>

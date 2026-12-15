@@ -8,6 +8,14 @@
         android:title="@string/net_transfers"
         app:showAsAction="always" />
     <item
+        android:id="@+id/actDropbox"
+        android:title="@string/net_dropbox_menu"
+        app:showAsAction="never" />
+    <item
+        android:id="@+id/actShizuku"
+        android:title="@string/net_shizuku_menu"
+        app:showAsAction="never" />
+    <item
         android:id="@+id/actRoot"
         android:title="@string/net_root_menu"
         app:showAsAction="never" />

@@ -12,6 +12,8 @@ import android.widget.Toast
 import androidx.core.content.FileProvider
 import com.example.explorerpro.R
 import com.example.explorerpro.fs.ApkBundle
+import com.example.explorerpro.fs.ContentSearch
+import com.example.explorerpro.fs.ContentSniff
 import com.example.explorerpro.fs.FileKinds
 import com.example.explorerpro.fs.Kind
 import com.example.explorerpro.util.Prefs
@@ -27,10 +29,13 @@ object FileOpener {
      * Pictures, videos, songs and PDFs open in the built-in viewers (when that is on in Settings),
      * text in the editor, APKs in the installer, everything else in a matching app.
      * [siblings] are the other files of the list, so a viewer can go to the next or previous one.
+     * A name that says nothing ("IMG_1234", "download", ".bin") is not the end of it: the first bytes of the file tell what it is.
      */
     fun open(activity: Activity, file: File, siblings: List<File> = emptyList()) {
         val ext = FileKinds.ext(file.name)
-        val kind = FileKinds.of(file.name, false)
+        val byName = FileKinds.of(file.name, false)
+        val sniffed = if (byName == Kind.OTHER && ext != "apk" && ext !in FileKinds.textExt) ContentSniff.detect(file) else null
+        val kind = sniffed?.kind ?: byName
         val builtin = Prefs.viewers(activity)
         when {
             ext == "apk" -> install(activity, file)
@@ -44,13 +49,17 @@ object FileOpener {
             builtin && ext in FileKinds.fontExt -> FontViewerActivity.start(activity, file)
             builtin && ext == "epub" -> EpubReaderActivity.start(activity, file)
             ext in FileKinds.textExt && file.length() <= EditorActivity.MAX_BYTES -> EditorActivity.start(activity, file)
-            else -> view(activity, file, false)
+            // a file without any extension that is plain text (README, LICENSE, Makefile) belongs in the editor too
+            ext.isEmpty() && sniffed == null && file.length() <= EditorActivity.MAX_BYTES && ContentSearch.looksLikeText(file) ->
+                EditorActivity.start(activity, file)
+            else -> view(activity, file, false, sniffed?.mime)
         }
     }
 
-    fun view(activity: Activity, file: File, chooser: Boolean) {
+    /** [mime] is for a file whose name does not say what it is (see [open]); otherwise the name decides. */
+    fun view(activity: Activity, file: File, chooser: Boolean, mime: String? = null) {
         val intent = Intent(Intent.ACTION_VIEW)
-            .setDataAndType(uriFor(activity, file), FileKinds.mime(file.name))
+            .setDataAndType(uriFor(activity, file), mime ?: FileKinds.mime(file.name))
             .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
         try {
             activity.startActivity(if (chooser) Intent.createChooser(intent, file.name) else intent)

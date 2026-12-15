@@ -15,8 +15,8 @@ android {
         applicationId = "com.example.explorerpro"
         minSdk = 26
         targetSdk = 36
-        versionCode = 48
-        versionName = "3.4.2"
+        versionCode = 52
+        versionName = "3.8.0"
         vectorDrawables {
             useSupportLibrary = true
         }
@@ -117,6 +117,9 @@ dependencies {
     implementation("org.tukaani:xz:1.10")
     // RAR reading (junrar, the library Amaze and Ghost Files use). Check its licence before a store release.
     implementation("com.github.junrar:junrar:7.5.5")
+    // Shizuku: shell rights without root (Android/data of other apps). The same version Ghost Files builds with.
+    implementation("dev.rikka.shizuku:api:13.1.5")
+    implementation("dev.rikka.shizuku:provider:13.1.5")
     // Unit tests for the pure logic (run on the JVM, no phone needed)
     testImplementation("junit:junit:4.13.2")
 }

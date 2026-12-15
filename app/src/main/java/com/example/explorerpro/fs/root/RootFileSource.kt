@@ -15,7 +15,7 @@ import java.io.InputStream
  * because raw bytes must not pass through a text shell. Writes are refused unless the connection was opened
  * with changes allowed, and system partitions are never touched.
  */
-class RootFileSource(private val writable: Boolean) : FileSource {
+class RootFileSource(private val writable: Boolean, private val launcher: ShellLauncher = SuLauncher) : FileSource {
 
     private var session: RootSession? = null
 
@@ -23,7 +23,7 @@ class RootFileSource(private val writable: Boolean) : FileSource {
     @Synchronized
     private fun shell(): RootSession {
         session?.takeIf { it.alive }?.let { return it }
-        val fresh = RootSession.open() ?: throw IOException("Root is not granted to ExplorerPro")
+        val fresh = RootSession.open(launcher) ?: throw IOException(launcher.unavailableMessage)
         session = fresh
         return fresh
     }
@@ -69,14 +69,14 @@ class RootFileSource(private val writable: Boolean) : FileSource {
         } else {
             "cat ${RootPaths.quote(path)}"
         }
-        return RootStreams.read(command)
+        return RootStreams.read(command, launcher)
     }
 
     /** Writes to a ".part" file first and renames it, so a broken copy never replaces the real file. */
     override fun write(path: String, input: InputStream, size: Long) {
         requireWritable(path)
         val part = RootPaths.quote("$path.part")
-        RootStreams.write("cat > $part && mv -f $part ${RootPaths.quote(path)}", input)
+        RootStreams.write("cat > $part && mv -f $part ${RootPaths.quote(path)}", input, launcher)
     }
 
     override fun mkdir(path: String) {

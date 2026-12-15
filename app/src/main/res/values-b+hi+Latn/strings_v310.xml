@@ -89,4 +89,88 @@
     <string name="font_meta_ps">PostScript naam: %1$s</string>
     <string name="font_meta_format">Format: %1$s</string>
     <string name="font_meta_collection">Format: %1$s  ·  is file me %2$d font</string>
+    <!-- Two panes -->
+    <string name="dual_menu_open">Do pane</string>
+    <string name="dual_title">Do pane</string>
+    <string name="dual_up">Upar</string>
+    <string name="dual_empty">Khali folder</string>
+    <string name="dual_copy">Copy</string>
+    <string name="dual_move">Move</string>
+    <string name="dual_delete">Delete</string>
+    <string name="dual_new_folder">Naya folder</string>
+    <string name="dual_select_hint">Select karne ke liye der tak dabao. Copy aur Move chuni hui cheezein dusre pane me bhejte hain.</string>
+    <string name="dual_selected">%1$d chune gaye  ·  yahan: %2$s</string>
+    <string name="dual_copying">Copy ho raha hai</string>
+    <string name="dual_moving">Move ho raha hai</string>
+    <string name="dual_trashing">Trash me bheja ja raha hai</string>
+    <string name="dual_deleting">Delete ho raha hai</string>
+    <string name="dual_done">Ho gaya</string>
+    <string name="dual_failed">Nahi ho saka: %1$s</string>
+    <string name="dual_delete_q">%1$d item delete karein?</string>
+    <string name="dual_to_trash">Wo trash me jayenge, jahan se wapas la sakte ho.</string>
+    <string name="dual_forever">Ise wapas nahi kiya ja sakta.</string>
+    <string name="dual_exists">Ye naam yahan pehle se hai.</string>
+    <string name="dual_bad_name">Ye naam allowed nahi hai.</string>
+    <string name="dual_inside">Folder ko usi ke andar copy ya move nahi kar sakte.</string>
+    <string name="dual_cannot_open">Ye folder khul nahi sakta.</string>
+    <string name="dual_select_all">Sab select karo</string>
+    <string name="dual_refresh">Refresh</string>
+    <string name="dual_swap">Pane badlo</string>
+    <!-- S3 cloud storage -->
+    <string name="net_hint_host_s3">Endpoint, jaise s3.amazonaws.com ya https://minio.local:9000</string>
+    <string name="net_field_bucket">Bucket (ya bucket@region)</string>
+    <string name="net_s3_note">S3 me user access key hai aur password secret key hai. Agar region address me nahi hai to bucket ko bucket@region likho.</string>
+    <!-- Owner and SELinux -->
+    <string name="perm_root_read">Owner aur SELinux (root chahiye)</string>
+    <string name="perm_owner_hint">Owner, user ya user:group</string>
+    <string name="perm_context">SELinux context: %1$s</string>
+    <string name="perm_bad_owner">Ye owner valid nahi hai. user ya user:group likho, sirf letters, digits, _ . - ke saath.</string>
+    <!-- Protected vault -->
+    <string name="vault_menu">Surakshit vault</string>
+    <string name="vault_title">Surakshit vault</string>
+    <string name="vault_box_note">Yahan ki files is phone par encrypted rehti hain. Chabi Android Keystore me rehti hai, aur vault aapke screen lock se khulta hai. App uninstall karne ya uska data mitane par vault hamesha ke liye kho jata hai.</string>
+    <string name="vault_no_lock">Pehle phone ki settings me screen lock (PIN, pattern, password ya fingerprint) lagao. Vault usi se khulta hai.</string>
+    <string name="vault_empty">Vault khali hai. File list me files select karo aur menu me Surakshit vault chunkar unhe andar bhejo.</string>
+    <string name="vault_lock">Abhi lock karo</string>
+    <string name="vault_open">Kholo</string>
+    <string name="vault_copy_out">Bahar copy karo (vault me rahe)</string>
+    <string name="vault_take_out">Vault se bahar nikalo</string>
+    <string name="vault_delete">Delete</string>
+    <string name="vault_delete_q">%1$s ko vault se hamesha ke liye delete karein?</string>
+    <string name="vault_adding">Vault me daala ja raha hai</string>
+    <string name="vault_opening">Khul raha hai</string>
+    <string name="vault_taking_out">Bahar nikala ja raha hai</string>
+    <string name="vault_done_added">%1$d file vault me chali gayi.</string>
+    <string name="vault_skipped">  %1$d chhodi gayi: folder abhi add nahi ho sakte.</string>
+    <string name="vault_done_out">Yahan save hua: %1$s</string>
+    <string name="vault_failed">Nahi ho saka: %1$s</string>
+    <string name="vault_item_line">%1$s  ·  %2$s</string>
+    <!-- Shizuku -->
+    <string name="net_shizuku_menu">Ye phone Shizuku ke saath (bina root)</string>
+    <string name="shizuku_title">Shizuku access</string>
+    <string name="shizuku_profile_name">Ye phone (Shizuku)</string>
+    <string name="shizuku_not_installed">Shizuku install nahi hai. Shizuku app install karo, use chalu karo aur phir koshish karo.</string>
+    <string name="shizuku_not_running">Shizuku install hai par chal nahi raha. Shizuku kholkar use chalu karo (wireless debugging ya root se), phir koshish karo.</string>
+    <string name="shizuku_asking">Shizuku ki window me ExplorerPro ko permission do, phir ise dobara chuno.</string>
+    <string name="shizuku_warning">Shizuku is app ko Android shell ke adhikar deta hai. Itne se bina root ke Android/data aur Android/obb me dusre apps ke folders dekhe aur badle ja sakte hain, par system files nahi chhui ja sakti. Kuch badalna na ho to sirf-padhne ke liye kholo.</string>
+    <!-- Two panes: network and archives -->
+    <string name="dual_connect">Saved connection se judo…</string>
+    <string name="dual_this_phone">Is phone par wapas</string>
+    <string name="dual_no_connections">Abhi koi saved connection nahi hai. Pehle Network me ek jodo.</string>
+    <string name="dual_read_only">Archive sirf-padhne ke liye hai: usse files bahar hi nikali ja sakti hain.</string>
+    <string name="dual_not_supported">Ye jodi supported nahi hai.</string>
+    <string name="dual_uploading">Upload ho raha hai</string>
+    <string name="dual_downloading">Download ho raha hai</string>
+    <string name="dual_extracting">Archive se bahar nikala ja raha hai</string>
+    <string name="dual_exists_there">%1$s wahan pehle se hai, isliye kuch copy nahi hua.</string>
+    <string name="dual_swap_local_only">Pane tabhi badle ja sakte hain jab dono is phone ke folder dikha rahe hon.</string>
+    <string name="dual_archive_delete">Archive ke andar ki files yahan delete ya change nahi ho sakti.</string>
+    <!-- Dropbox -->
+    <string name="net_dropbox_menu">Dropbox account (sign in)</string>
+    <string name="dropbox_intro">Browser me apne Dropbox account se sign in karo. App sirf aapki files ki access maangta hai, aur aapka password nahi, balki is phone par encrypt kiya hua refresh token rakhta hai.</string>
+    <string name="dropbox_not_configured">Is build me Dropbox abhi set nahi hai. App ke owner ko Dropbox app register karke uski key DropboxApi.kt me daalni hogi.</string>
+    <string name="dropbox_sign_in">Dropbox se sign in karo</string>
+    <string name="dropbox_connected">Dropbox account add ho gaya. Use Network se kholo.</string>
+    <string name="dropbox_failed_sign_in">Sign in poora nahi hua. Shuru se dobara koshish karo.</string>
+    <string name="dropbox_failed">Sign in nahi ho saka: %1$s</string>
 </resources>

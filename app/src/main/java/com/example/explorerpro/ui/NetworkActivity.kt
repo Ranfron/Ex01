@@ -38,6 +38,7 @@ import com.example.explorerpro.fs.remote.RemotePaths
 import com.example.explorerpro.fs.remote.RemoteProfile
 import com.example.explorerpro.fs.remote.RemoteSources
 import com.example.explorerpro.fs.root.RootShell
+import com.example.explorerpro.fs.root.ShizukuLauncher
 import com.example.explorerpro.transfer.TransferQueue
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import kotlinx.coroutines.Dispatchers
@@ -125,6 +126,8 @@ class NetworkActivity : AppCompatActivity() {
             when (item.itemId) {
                 R.id.actTransfers -> startActivity(Intent(this, TransfersActivity::class.java))
                 R.id.actRoot -> openRoot()
+                R.id.actShizuku -> openShizuku()
+                R.id.actDropbox -> DropboxSignInActivity.start(this)
             }
             true
         }
@@ -237,7 +240,10 @@ class NetworkActivity : AppCompatActivity() {
             Protocol.WEBDAV -> R.color.kind_video
             Protocol.FTP -> R.color.kind_audio
             Protocol.FTPS -> R.color.kind_image
+            Protocol.S3 -> R.color.kind_archive
             Protocol.ROOT -> R.color.kind_pdf
+            Protocol.SHIZUKU -> R.color.kind_pdf
+            Protocol.DROPBOX -> R.color.kind_doc
         }
     )
 
@@ -270,6 +276,36 @@ class NetworkActivity : AppCompatActivity() {
                 .show()
         }
     }
+
+    /** Shizuku: the phone's own folders, with the rights of the Android shell. Needs no root; it does see Android/data of other apps. */
+    private fun openShizuku() {
+        when (ShizukuLauncher.status(this)) {
+            ShizukuLauncher.Status.NOT_INSTALLED -> toast(getString(R.string.shizuku_not_installed))
+            ShizukuLauncher.Status.NOT_RUNNING -> toast(getString(R.string.shizuku_not_running))
+            ShizukuLauncher.Status.NEEDS_PERMISSION -> {
+                toast(getString(R.string.shizuku_asking))
+                runCatching { ShizukuLauncher.requestPermission() }
+            }
+            ShizukuLauncher.Status.READY -> MaterialAlertDialogBuilder(this)
+                .setTitle(R.string.shizuku_title)
+                .setMessage(R.string.shizuku_warning)
+                .setPositiveButton(R.string.root_open_read_only) { _, _ -> connect(shizukuProfile(readOnly = true)) }
+                .setNeutralButton(R.string.root_open_write) { _, _ -> connect(shizukuProfile(readOnly = false)) }
+                .setNegativeButton(R.string.net_cancel, null)
+                .show()
+        }
+    }
+
+    private fun shizukuProfile(readOnly: Boolean) = RemoteProfile(
+        id = "shizuku-local",
+        name = getString(R.string.shizuku_profile_name),
+        protocol = Protocol.SHIZUKU,
+        host = "this phone",
+        port = 0,
+        user = "",
+        password = "",
+        readOnly = readOnly
+    )
 
     private fun rootProfile(readOnly: Boolean) = RemoteProfile(
         id = "root-local",
@@ -443,6 +479,6 @@ class NetworkActivity : AppCompatActivity() {
     }
 
     private fun showError(e: Throwable) {
-        toast(getString(R.string.net_err_generic, e.message ?: e.javaClass.simpleName))
+        toast(NetErrorText.of(this, e))
     }
 }

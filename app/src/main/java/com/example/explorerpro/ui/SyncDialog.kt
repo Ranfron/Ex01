@@ -102,7 +102,7 @@ object SyncDialog {
         activity.lifecycleScope.launch {
             val result = withContext(Dispatchers.IO) { runCatching { SyncRunner.preview(app, pair, profile) } }
             result.onSuccess { showPlan(activity, pair, it) }.onFailure {
-                val text = activity.getString(R.string.net_err_generic, it.message ?: it.javaClass.simpleName)
+                val text = NetErrorText.of(activity, it)
                 Toast.makeText(activity, text, Toast.LENGTH_LONG).show()
             }
         }

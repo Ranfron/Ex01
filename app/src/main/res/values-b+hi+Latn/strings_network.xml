@@ -48,4 +48,12 @@
     <string name="tool_network">Network locations</string>
     <string name="net_hint_host_ftp">Server ka naam / IP, jaise 192.168.1.1</string>
     <string name="net_ftp_warning">Plain FTP password aur files bina encryption ke bhejta hai. Sirf bharose wale network par use karo.</string>
+    <!-- v3.1: what went wrong with a network location, in plain words -->
+    <string name="net_problem_unknown_host">Server nahi mila. Pata jaanchein aur dekhein ki phone online hai.</string>
+    <string name="net_problem_timeout">Server ne samay par jawab nahi diya. Woh band ho sakta hai, Wi-Fi ki pahunch se bahar ho sakta hai ya firewall ne roka ho sakta hai.</string>
+    <string name="net_problem_refused">Server ne connection mana kar diya. Port number jaanchein aur dekhein ki service chal rahi hai.</string>
+    <string name="net_problem_unreachable">Server tak pahuncha nahi ja sakta. Wi-Fi ya mobile data jaanchein.</string>
+    <string name="net_problem_tls">Surakshit connection nahi ban paya: server ka certificate bharose layak nahi hai ya pate se match nahi karta.</string>
+    <string name="net_problem_login">Login nahi hua. User naam aur password jaanchein.</string>
+    <string name="net_problem_reset">Connection beech me kat gaya. Dobara koshish karein.</string>
 </resources>

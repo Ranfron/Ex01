@@ -86,11 +86,12 @@ class RootSession private constructor(private val process: Process) : Closeable 
     }
 
     companion object {
-        /** Starts `su` and checks that it answers as root. Null when the superuser app says no. */
-        fun open(): RootSession? = runCatching {
-            val process = ProcessBuilder("su").redirectErrorStream(true).start()
+        /** Starts a shell with [launcher] (`su` by default) and checks that it runs with the rights the launcher stands for. Null when not. */
+        fun open(launcher: ShellLauncher = SuLauncher): RootSession? = runCatching {
+            val process = launcher.startShell()
             val session = RootSession(process)
-            if (session.run("id -u").output.trim() == "0") {
+            val uid = session.run("id -u").output.trim().toIntOrNull()
+            if (uid != null && launcher.acceptsUid(uid)) {
                 session
             } else {
                 session.close()

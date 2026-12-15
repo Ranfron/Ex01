@@ -353,6 +353,8 @@
     <string name="music_stop">Band karein</string>
     <string name="music_position">%2$d me se %1$d</string>
     <!-- v2.0: search inside files -->
-    <string name="filter_in_content">Text files ke andar khojein</string>
-    <string name="filter_in_content_hint">Tab search box ke shabd files ke naam me nahi, files ke andar (5 MB tak ki text files) khoje jate hain. Pehli milne wali line dikhti hai.</string>
+    <string name="filter_in_content">Files ke andar khojein (text aur documents)</string>
+    <string name="filter_in_content_hint">Tab search box ke shabd files ke naam me nahi, files ke andar khoje jate hain: 5 MB tak ki text files, aur Word, Excel, PowerPoint, OpenDocument aur EPUB documents. Pehli milne wali line dikhti hai.</string>
+    <!-- v3.1: the type found by looking inside the file -->
+    <string name="prop_looks_like">Pehchana gaya type</string>
 </resources>

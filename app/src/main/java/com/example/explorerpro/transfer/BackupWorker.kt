@@ -18,6 +18,7 @@ import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import com.example.explorerpro.R
+import com.example.explorerpro.fs.remote.NetErrors
 import com.example.explorerpro.fs.remote.ProfileStore
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -47,7 +48,7 @@ class BackupWorker(context: Context, params: WorkerParameters) : CoroutineWorker
                     withContext(Dispatchers.IO) {
                         Jobs.syncFolder(app, profile, File(plan.localPath), plan.remoteDir, Ctl())
                     }
-                }.getOrElse { "Failed: ${it.message ?: it.javaClass.simpleName}" }
+                }.getOrElse { "Failed: ${NetErrors.english(it)}" }
             }
             BackupStore.recordRun(app, plan.id, System.currentTimeMillis(), result)
         }

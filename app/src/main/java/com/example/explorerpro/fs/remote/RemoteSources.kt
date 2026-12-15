@@ -5,6 +5,7 @@ package com.example.explorerpro.fs.remote
 
 import android.content.Context
 import com.example.explorerpro.fs.root.RootFileSource
+import com.example.explorerpro.fs.root.ShizukuLauncher
 import org.bouncycastle.jce.provider.BouncyCastleProvider
 import java.security.Security
 
@@ -20,10 +21,13 @@ object RemoteSources {
             }
         }
         Protocol.WEBDAV -> WebDavFileSource(profile)
+        Protocol.S3 -> S3FileSource(profile)
         Protocol.FTP, Protocol.FTPS -> FtpFileSource(profile) { fingerprint ->
             ProfileStore.pinFingerprint(context.applicationContext, profile.id, fingerprint)
         }
         Protocol.ROOT -> RootFileSource(writable = !profile.readOnly)
+        Protocol.SHIZUKU -> RootFileSource(writable = !profile.readOnly, launcher = ShizukuLauncher)
+        Protocol.DROPBOX -> DropboxFileSource(profile)
     }
 }
 

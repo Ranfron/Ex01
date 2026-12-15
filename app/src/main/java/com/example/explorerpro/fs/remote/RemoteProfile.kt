@@ -11,7 +11,10 @@ enum class Protocol(val label: String, val defaultPort: Int) {
     WEBDAV("WebDAV · Nextcloud, ownCloud, NAS", 443),
     FTP("FTP · router, camera, web host (not encrypted)", 21),
     FTPS("FTPS · FTP with encryption (TLS)", 21),
-    ROOT("This phone, with root access", 0)
+    S3("S3 · Amazon, Cloudflare R2, MinIO, Wasabi", 443),
+    ROOT("This phone, with root access", 0),
+    SHIZUKU("This phone, with Shizuku (no root)", 0),
+    DROPBOX("Dropbox · your account (sign in)", 443)
 }
 
 /** A saved connection. [password] is stored encrypted on disk (see [ProfileStore]). */

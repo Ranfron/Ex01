@@ -48,4 +48,12 @@
     <string name="net_note">Passwords are encrypted with a key kept in the Android Keystore. SFTP servers are remembered by their host key: if it changes, the connection is refused.</string>
     <string name="net_hint_host_ftp">Server name / IP, e.g. 192.168.1.1</string>
     <string name="net_ftp_warning">Plain FTP sends the password and the files without encryption. Use it only on a network you trust.</string>
+    <!-- v3.1: what went wrong with a network location, in plain words -->
+    <string name="net_problem_unknown_host">Cannot find the server. Check the address, and that this phone is online.</string>
+    <string name="net_problem_timeout">The server did not answer in time. It may be switched off, out of Wi-Fi range or blocked by a firewall.</string>
+    <string name="net_problem_refused">The server refused the connection. Check the port number and that the service is running.</string>
+    <string name="net_problem_unreachable">The server cannot be reached. Check the Wi-Fi or mobile data connection.</string>
+    <string name="net_problem_tls">The secure connection failed: the server certificate is not trusted or does not match the address.</string>
+    <string name="net_problem_login">Login failed. Check the user name and the password.</string>
+    <string name="net_problem_reset">The connection was cut off. Try again.</string>
 </resources>

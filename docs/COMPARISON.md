@@ -10,14 +10,14 @@ Versions compared: ExplorerPro 3.1.0. Others: Amaze, Material Files, Fossify, Vo
 
 | Feature | ExplorerPro 3.1 | Seen in |
 |---|---|---|
-| Dual-pane browsing | No | Ghost, FreeFile, WizeFiles, Solid, X-plore |
+| Dual-pane browsing | **Yes (3.5, 3.6)**: a separate screen; each pane shows a folder, an archive or a network connection | Ghost, FreeFile, WizeFiles, Solid, X-plore |
 | Tabs | Yes | most |
 | Keyboard shortcuts | **Yes (3.1)** | WizeFiles, Ghost |
 | Disk map (treemap) in storage analysis | **Yes (3.1)** | Ghost, WizeFiles, X-plore |
 | SQLite database viewer | **Yes (3.1)** | Root Files, Amaze |
 | Font viewer | **Yes (3.1)**, with the font names since 3.4 | WizeFiles, MiXplorer |
 | EPUB reader | **Yes (3.4)**; MOBI is not supported | WizeFiles, MiXplorer |
-| Cloud accounts (Google Drive, Dropbox, OneDrive) | No | WizeFiles, Ordo, Amaze (plug-in), X-plore |
+| Cloud accounts (Google Drive, Dropbox, OneDrive) | **Dropbox (3.7)**; Google Drive and OneDrive not yet | WizeFiles, Ordo, Amaze (plug-in), X-plore |
 | S3 storage | No | WizeFiles, FreeFile |
 | FTP | Yes | Ghost, WizeFiles, FreeFile, Voyager, Material Files |
 | FTPS (FTP over TLS) | **Yes (3.2)** | Ghost, WizeFiles, FreeFile |
@@ -27,9 +27,9 @@ Versions compared: ExplorerPro 3.1.0. Others: Amaze, Material Files, Fossify, Vo
 | 7z, tar.bz2, tar.xz | Yes | Root Files, FreeFile |
 | Editing archive contents | No | WizeFiles, MiXplorer |
 | Root access | Yes (read-only by default) | many |
-| Permissions and owner | **Yes (3.3)**: the mode and owner are shown, and the permissions can be edited (as the app, else root). SELinux context is not shown yet | Material Files, Root Files |
-| Shizuku access | No | Ghost, Root Files, WizeFiles |
-| Protected vault with screen-lock unlock | No (has encrypted `.epro` files and app lock) | Ordo, WizeFiles, Solid |
+| Permissions and owner | **Yes (3.3, 3.6)**: the mode and owner are shown, the permissions can be edited (as the app, else root), and with root the owner (`chown`) and the SELinux context are read and the owner changed | Material Files, Root Files |
+| Shizuku access | **Yes (3.6)** | Ghost, Root Files, WizeFiles |
+| Protected vault with screen-lock unlock | **Yes (3.6)** | Ordo, WizeFiles, Solid |
 | Encrypted files (AES-256-GCM, PBKDF2) | Yes (`.epro`) | Amaze, WizeFiles |
 | Scheduled backup and two-way sync | Yes | WizeFiles |
 | Secure delete | Yes | WizeFiles |
@@ -53,11 +53,12 @@ Versions compared: ExplorerPro 3.1.0. Others: Amaze, Material Files, Fossify, Vo
 
 ## Next steps, in order
 
-1. **Shizuku access**: other apps' `Android/data` and `Android/obb` folders without root.
-2. **Protected vault**: a folder that stays encrypted (AES-256-GCM) and opens with the screen lock.
-3. **Dual-pane layout** for tablets and landscape phones.
-4. **Cloud accounts** (Google Drive, Dropbox, OneDrive) through their OAuth sign-in. The largest item left.
-5. **SELinux context and owner change** (`chown`, `ls -Z`) in Properties, for root users.
+1. **Google Drive and OneDrive** through their own sign-in, like Dropbox. Each needs an app registered with the company, and its own
+   addressing (Drive uses file IDs, OneDrive a path API). Until they are added, Dropbox, S3-compatible storage (Amazon, Cloudflare R2, Wasabi,
+   Backblaze, MinIO) and WebDAV (Nextcloud, ownCloud, Box, pCloud, Koofr) cover cloud access.
+2. **Dropbox uploads over 150 MB** through upload sessions.
+3. **Two panes as the main layout** on tablets, as a switch in Settings.
+4. **Folders in the protected vault**, and a count of what the vault holds in the menu.
 
 ## Scale
 

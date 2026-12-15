@@ -7,6 +7,10 @@
 -keepattributes SourceFile,LineNumberTable
 -renamesourcefileattribute SourceFile
 
+# Shizuku: its newProcess method is called by name, so it must keep its name.
+-keep class rikka.shizuku.** { *; }
+-dontwarn rikka.shizuku.**
+
 # Network locations: SSH and SMB libraries find their algorithms and classes by name,
 # and BouncyCastle is used as a security provider. Keep them whole in release builds.
 -keep class net.schmizz.sshj.** { *; }

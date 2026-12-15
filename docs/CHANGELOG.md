@@ -3,6 +3,72 @@
 Versions 1.7.0 to 1.16.0 were written and checked in this project's working files. Since 1.20.1 the code compiles
 on GitHub Actions (the `build-apk` job); 2.0.0 is the first version in which the release build goes all the way through.
 
+## 3.8.0
+Enhancements, each with unit tests. Nothing was removed, and no existing behaviour changed except where it is listed here.
+- New: **search inside documents**. "Search inside files" now also reads Word, Excel, PowerPoint, OpenDocument and EPUB files
+  (docx, docm, xlsx, xlsm, pptx, pptm, odt, ods, odp, epub). The text is taken out of the zipped XML with plain string handling that
+  behaves the same on a phone and on a computer (paragraphs, table rows, shared strings, slide order, entities such as `&amp;`
+  and `&#233;`). Tracked-change deletions and the `<script>` / `<style>` of an EPUB are left out. A part larger than 24 MB, or a file
+  that is not really a zip, is skipped without an error. The tests use real files made by python-docx, openpyxl, python-pptx and odfpy.
+- New: **detected type** (`ContentSniff`). The first bytes of a file say what it is. The Properties dialog shows "Detected type"
+  when the name disagrees; `FileOpener` uses it for a file whose extension is unknown, so a picture without an extension opens in the
+  viewer and the system gets the right MIME type; a file with no extension that is plain text opens in the editor.
+  Tested against real files (JPEG, PNG, GIF, WebP, BMP, TIFF, ICO, PDF, GZIP, BZip2, XZ, TAR, SQLite) and every Office format.
+- New: **network errors in plain words** (`NetErrors`, `NetErrorText`): unknown host, timeout, refused, unreachable, certificate,
+  login and cut connection, found by looking through the whole chain of causes (SMB, SSH and OkHttp wrap each other's exceptions).
+  A cut connection that Android reports as an `SSLException` is not mistaken for a certificate problem.
+- Tests: **121 new unit tests** (15 new test classes) covering code that had none: tar and tar.gz (including a path-escape attempt),
+  encryption (every size around a piece boundary, a wrong password, a changed byte, a cut-off file, cancelling), the text diff (checked
+  against a slow textbook method for the fewest changes), undo / redo, the colour highlighter (including random junk), the hex view,
+  line and column arithmetic, organize, secure delete, junk finder, storage scan and the picture-size arithmetic. In a local run of the merged tree, 375 tests pass (the 70 test classes that build in that check); the 9 test files that do not build there need libraries or classes that check does not have, so they were not run.
+- Compatibility: nothing new needs more than Android 8 (`readNBytes`, which only exists from Android 13, was avoided on purpose).
+
+## 3.6.0
+- New: **S3 cloud storage** (Network -> new connection -> S3). Amazon S3, Cloudflare R2, MinIO, Wasabi, Backblaze B2 and DigitalOcean Spaces
+  open like any other connection: browse, open, copy, move, rename, delete and make folders, with download resume. The user is the
+  access key, the password is the secret key (stored encrypted, like every password), the bucket goes in the Bucket field
+  (`bucket` or `bucket@region`), and a folder inside the bucket can be the starting folder. The region is read from the address
+  when it is there (`s3.eu-west-1.amazonaws.com`). Leave the keys empty to read a public bucket. Requests are signed with AWS
+  Signature 4, written for this app and checked against the examples AWS publishes. A file goes up in one request (up to 5 GB).
+- New: **Owner and SELinux context** in the permissions editor. With root, a button reads the owner (`user:group`) and the SELinux context of the
+  item, shows the context, and lets you change the owner (`chown`, with `-R` for the contents of a folder). The owner is checked
+  (letters, digits, _ . - and one colon) before it goes into a command, and the path is always quoted. Root is asked for only when
+  that button is pressed, so changing plain permissions raises no superuser prompt.
+- New: **Protected vault** (menu -> Protected vault). Select files in the file list, choose Protected vault, and they are encrypted into the
+  vault and removed from where they were. The vault opens only after the phone's screen lock (PIN, pattern, password or fingerprint) is entered,
+  and stays open for five minutes. Each file is encrypted with AES-256-GCM in pieces (the same code as the `.epro` files), under a random
+  password that is kept sealed by an Android Keystore key, so the files are useless when copied off the phone. Even names, sizes and dates
+  are sealed. From the vault a file can be opened (a plain copy lives in the app cache until you leave the screen), copied out, taken out
+  (back to its folder), or deleted. The screen cannot be screenshotted and is hidden in the recent-apps list. The key itself does not
+  ask for the screen lock, so changing the lock never destroys the vault. Uninstalling the app or clearing its data does.
+  A folder cannot be added yet.
+- New: **Shizuku access** (Network -> menu -> This phone with Shizuku). Shizuku lends the app the rights of the Android shell, with no root.
+  That is enough to browse, copy and change the folders of other apps in **Android/data** and **Android/obb**, which Android 11 and
+  later hide from normal apps. It opens as a connection like the root one (read-only or with writing) and uses the same code
+  to list, read and write files, started through Shizuku instead of `su`. The root code itself is unchanged: the way a shell is started
+  is now a small interface with two implementations. Shizuku has to be installed and running; the app tells you which of those is missing.
+- Changed: **Two panes** can now show more than a folder of the phone. Each pane can open **the inside of an archive** (tap a zip, 7z, tar or RAR;
+  read-only, files are taken out of it into a new folder named after the archive) and **a saved network connection** (menu -> Connect to a saved
+  connection; SMB, SFTP, WebDAV, FTP, FTPS, S3). Copy and Move work between a folder and a connection in both directions, and between two
+  connections, with cancel. A name that already exists on the other side stops the copy before anything is written, and a local file is never
+  overwritten. Delete on a connection asks first and removes for good. A pane returns to the phone with Up at the top of the connection or with
+  "Back to this phone".
+- New: **Dropbox** (Network -> Dropbox account (sign in)). Sign in with your Dropbox account in the browser. The sign-in uses OAuth with PKCE,
+  so the app keeps no secret; only a refresh token is stored, encrypted like every password. A Dropbox account then opens like any connection:
+  browse, open, copy, move, rename, delete and make folders, with download resume. Dropbox files are addressed by path, so a folder is a path.
+  Files over 150 MB cannot be sent yet (Dropbox needs upload sessions for them). Setting it up needs a Dropbox app whose key goes in
+  `DropboxApi.kt`, with the redirect `explorerpro-dropbox://auth` registered in it. Until the key is there, the sign-in screen says so.
+  Google Drive and OneDrive are not in this version: each needs its own app registration.
+
+## 3.5.0
+- New: **Two panes** (menu -> Two panes). Two folders side by side (one above the other on a portrait phone). Tap a folder to open
+  it, long-press to select. **Copy** and **Move** send the selection of the pane you touched last to the folder in the other pane,
+  **Delete** follows the trash setting (with a question first), and **New folder** makes a folder in that pane. The menu has Select
+  all, Swap panes and Refresh. It is a screen of its own and uses the same file operations as the main screen, with progress and
+  cancel (leave the screen). A folder cannot be copied or moved into itself. The second pane opens where it was left last time.
+- Tests for the two rules of the screen (a folder inside itself, and valid folder names).
+- Not compiled here, as before. Two panes work on local folders; network and archive locations are not offered in it yet.
+
 ## 3.4.2
 - Fix: the build stopped at resource linking, on the pure-black overlay style. A style whose name has dots takes the part before the
   last dot as its parent, and `ThemeOverlay.ExplorerPro` does not exist. The overlay now says it has no parent (`parent=""`).

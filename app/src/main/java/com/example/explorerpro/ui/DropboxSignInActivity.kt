@@ -12,7 +12,7 @@ import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
 import com.example.explorerpro.R
-import com.example.explorerpro.databinding.ActivityDropboxSignInBinding
+import com.example.explorerpro.databinding.ActivityDropboxSigninBinding
 import com.example.explorerpro.fs.remote.DropboxApi
 import com.example.explorerpro.fs.remote.DropboxAuth
 import com.example.explorerpro.fs.remote.Pkce
@@ -42,14 +42,14 @@ class DropboxSignInActivity : AppCompatActivity() {
         }
     }
 
-    private lateinit var b: ActivityDropboxSignInBinding
+    private lateinit var b: ActivityDropboxSigninBinding
     private val prefs by lazy { getSharedPreferences(PREFS, Context.MODE_PRIVATE) }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         AccentTheme.apply(this)
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        b = ActivityDropboxSignInBinding.inflate(layoutInflater)
+        b = ActivityDropboxSigninBinding.inflate(layoutInflater)
         setContentView(b.root)
         b.root.applySystemBarPadding()
         b.toolbar.setNavigationOnClickListener { finish() }

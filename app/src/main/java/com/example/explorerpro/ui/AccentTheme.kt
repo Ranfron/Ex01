@@ -22,6 +22,14 @@ object AccentTheme {
                 "lotus" -> R.style.Theme_ExplorerPro_Lotus
                 "peepal" -> R.style.Theme_ExplorerPro_Peepal
                 "graphite" -> R.style.Theme_ExplorerPro_Graphite
+                "ruby" -> R.style.Theme_ExplorerPro_Ruby
+                "ember" -> R.style.Theme_ExplorerPro_Ember
+                "gold" -> R.style.Theme_ExplorerPro_Gold
+                "lime" -> R.style.Theme_ExplorerPro_Lime
+                "ocean" -> R.style.Theme_ExplorerPro_Ocean
+                "indigo" -> R.style.Theme_ExplorerPro_Indigo
+                "orchid" -> R.style.Theme_ExplorerPro_Orchid
+                "cocoa" -> R.style.Theme_ExplorerPro_Cocoa
                 else -> R.style.Theme_ExplorerPro
             }
         )

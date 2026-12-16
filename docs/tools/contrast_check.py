@@ -43,7 +43,8 @@ dark = {**light, **load(RES / 'values-night/colors.xml'), **load(RES / 'values-n
 modes = {'light': light, 'dark': dark}
 
 PALETTES = {'sapphire': ('brand_primary', 'brand_on_primary', 'brand_primary_container', 'brand_on_primary_container')}
-for a in ['monsoon', 'saffron', 'lotus', 'peepal', 'graphite']:
+for a in ['monsoon', 'saffron', 'lotus', 'peepal', 'graphite',
+          'ruby', 'ember', 'gold', 'lime', 'ocean', 'indigo', 'orchid', 'cocoa']:
     PALETTES[a] = (f'accent_{a}_primary', f'accent_{a}_on_primary', f'accent_{a}_container', f'accent_{a}_on_container')
 
 KINDS = ['kind_folder', 'kind_image', 'kind_video', 'kind_audio', 'kind_archive',

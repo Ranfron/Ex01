@@ -9,7 +9,7 @@ object FileKinds {
     private val images = setOf("jpg", "jpeg", "png", "gif", "webp", "bmp", "heic", "heif")
     private val videos = setOf("mp4", "mkv", "avi", "mov", "webm", "3gp", "m4v", "flv", "wmv")
     private val audios = setOf("mp3", "wav", "flac", "ogg", "m4a", "aac", "opus", "amr", "wma")
-    private val archives = setOf("zip", "rar", "7z", "tar", "gz", "bz2", "xz", "tgz")
+    private val archives = setOf("zip", "rar", "7z", "tar", "gz", "bz2", "xz", "tgz", "tbz2", "tbz", "txz", "lz4", "tlz4", "zst", "tzst")
     private val docs = setOf("doc", "docx", "xls", "xlsx", "ppt", "pptx", "odt", "ods", "odp", "rtf", "epub")
 
     /** Files the built-in editor opens. */

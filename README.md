@@ -167,6 +167,51 @@ First start: tap **Allow** on the banner and switch on **All files access** for 
 - Equalizer for songs and videos: presets, one slider per band, kept between launches (menu on the video screen)
 - Terminal from the drawer: type a command, see its output, "cd" to move, arrows for earlier commands. Runs as ExplorerPro, never as root
 
+**Split ZIP** (v3.12)
+- **Compress to split ZIP** (selection menu): one folder, or only files, cut into pieces of 25 MB, 100 MB, 650 MB, 1 GB or just
+  under 4 GB (`name.z01`, `name.z02` ... and `name.zip` last). Keep all the pieces in one folder
+- A split ZIP is opened, browsed and extracted from its last piece (`name.zip`); it cannot be changed in place
+
+**WebDAV drive, Zstandard, keyboard focus** (v3.11)
+- **The phone as a WebDAV drive**: the Wi-Fi server's address now also speaks WebDAV, so a PC or Mac can mount it
+  (Windows: "Map network drive", Mac: Finder -> Connect to Server, Linux: `davfs2` / file manager). Browse, download, upload,
+  make folders, rename / move, copy and delete. Same PIN (any user name) and the same "Allow uploads" switch: with uploads off
+  the drive is read-only. Windows needs HTTPS or a registry setting (`BasicAuthLevel = 2`) for a password over plain `http://`;
+  Mac, Linux and most Android / iOS WebDAV apps do not
+- **Zstandard**: `.tar.zst`, `.tzst` and single `.zst` files are browsed, extracted and created (adds about 1 MB to the APK,
+  the native library for each processor type)
+- **Keyboard and TV remote**: the row that has the focus now shows an outline, so the file list can be used with the arrow keys
+- A server that refuses a request without reading it (wrong password, uploads off) now ends the connection cleanly, so the
+  browser always sees the answer
+
+**Drag and drop, more archive formats, subtitles** (v3.10)
+- **Two panes: drag and drop.** Select files, then long-press one of the selected rows and drag the selection to the other
+  pane; on drop you choose Copy or Move. A long press on a row that is not selected still just selects it
+- **Change a ZIP in place** (two panes): copy or move files onto an open ZIP to add them (a file of the same name is
+  replaced); select entries inside a ZIP and Delete to take them out. A ZIP with a password can lose entries, not gain them;
+  7z, RAR and tar stay read-only
+- **New archives in more formats**: `.7z`, `.tar.xz`, `.tar.bz2`, `.tar.lz4` as well as `.zip`, `.tar.gz` and `.tar` (the name
+  you type decides)
+- **Not enough room is caught first**: before a ZIP, 7z or RAR is unpacked its unpacked size is compared with the free space,
+  so a full phone (or an archive that expands to something enormous) no longer ends in a half-unpacked folder
+- **Subtitles**: `movie.srt` next to `movie.mp4` is shown while the video plays (menu: Subtitles on / off); UTF-8 and old
+  8-bit files both work
+- **Picture-in-picture** has a play / pause button in the small window
+- The password question also appears in the two-panes screen
+
+**Protected archives, big Dropbox uploads, PiP and more** (v3.9)
+- **Password-protected archives**: ZIP (old ZipCrypto and AES), 7z and RAR 4 ask for the password when a file is opened or
+  extracted, and again if it was wrong. The password is kept in memory only until the app closes. New selection-menu entry
+  **Compress to ZIP with password** makes an AES-256 ZIP. RAR 5 encryption is not supported by the RAR library
+- **Extract** on a `.7z` or `.rar` file in a folder now works (it used to unpack nothing); `.tbz2`, `.tbz`, `.txz` are recognised
+- **LZ4**: `.tar.lz4`, `.tlz4` and single `.lz4` files are browsed and extracted
+- **Dropbox files over 150 MB** are sent in pieces (an upload session), each piece repeated up to three times if the network fails
+- **Picture-in-picture** for video: Home or swipe-up keeps the video playing in a small window; also in the player's menu
+- **Android TV**: the app shows on the TV home screen (basic: started from the launcher, no touch screen needed)
+- **Eight more accent colours** (Ruby, Ember, Gold, Lime, Ocean, Indigo, Orchid, Cocoa), all checked for contrast
+- Plain `http://` WebDAV (a NAS on the home Wi-Fi) connects again on Android 9 and newer; folders list faster (one file-attribute
+  read per file instead of three); other apps are given links only to storage and the app's own folders, not the whole filesystem
+
 **Cloud, vault and access** (v3.6)
 - **S3 cloud storage**: Amazon S3, Cloudflare R2, MinIO, Wasabi, Backblaze B2, DigitalOcean Spaces as a normal connection (Network -> new connection -> S3)
 - **Protected vault** (menu -> Protected vault): files encrypted on the phone, opened only with the screen lock
@@ -185,7 +230,7 @@ First start: tap **Allow** on the banner and switch on **All files access** for 
 - **Install `.apks`, `.xapk`, `.apkm`** (split APKs): the parts for this phone's CPU, screen and languages are ticked for you, with a warning when a needed part is missing. XAPK expansion files are copied to Android/obb
 
 **Archives and FTPS** (v3.2)
-- **RAR** (`.rar`): listed, browsed, opened and extracted like ZIP and 7z. RAR 4 and most RAR 5 work; password-protected RAR is not supported yet
+- **RAR** (`.rar`): listed, browsed, opened and extracted like ZIP and 7z. RAR 4 and most RAR 5 work; password-protected RAR 4 since v3.9
 - **FTPS** (FTP with TLS, `AUTH TLS`): the control and data connections are encrypted. The server certificate is remembered on the first connection, like an SFTP host key
 
 **Viewers, keyboard and disk map** (v3.1)
@@ -296,7 +341,7 @@ and keeps updates compatible. For a real release create your own key with `keyto
 
 - All files access is allowed for sideloaded apps. Google Play only allows it for file-manager apps after a review.
 - Android 11+ still blocks other apps' `Android/data` and `Android/obb` folders for every app without special tools.
-- Not included yet: cloud storage services (S3, Google Drive, OneDrive, Dropbox), password-protected RAR archives.
+- Not included yet: Google Drive and OneDrive, RAR 5 encryption, scripting, a full terminal. S3-compatible storage and Dropbox are included.
 The app manager uses QUERY_ALL_PACKAGES, which Google Play only allows for certain app types (sideloaded APKs are fine).
 
 ## Credits

@@ -8,4 +8,13 @@
     <string name="accent_peepal">Peepal green</string>
     <string name="accent_graphite">Graphite</string>
     <string name="accent_dynamic">Match my wallpaper (Android 12 and newer)</string>
+    <!-- More accents (3.9) -->
+    <string name="accent_ruby">Ruby red</string>
+    <string name="accent_ember">Ember orange</string>
+    <string name="accent_gold">Gold</string>
+    <string name="accent_lime">Lime green</string>
+    <string name="accent_ocean">Ocean blue</string>
+    <string name="accent_indigo">Indigo</string>
+    <string name="accent_orchid">Orchid purple</string>
+    <string name="accent_cocoa">Cocoa brown</string>
 </resources>

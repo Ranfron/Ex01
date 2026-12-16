@@ -1,66 +1,109 @@
 # ExplorerPro against nine open-source file managers
 
-This page lists what the other file managers in the comparison set can do, which of those features ExplorerPro
-already has, and what comes next. Competitor features come from their own README files, not from running their apps.
+Updated for **3.12.0**. Competitor features come from their README files, manifests, build files and folder layout, **not**
+from running their apps; "best implementation" below means "the most complete or best-structured one we could see in the
+source", not a benchmark. Compared: Amaze, Material Files, Fossify, Voyager, Root Files, Ghost Files (TwinPane), FreeFile,
+WizeFiles, Ordo.
 
-Versions compared: ExplorerPro 3.1.0. Others: Amaze, Material Files, Fossify, Voyager, Root Files, Ghost Files
-(TwinPane), FreeFile, WizeFiles, Ordo.
+## The nine at a glance
+
+| Project | Licence | UI | Kotlin lines (non-test) | Test files | Strongest at |
+|---|---|---|---|---|---|
+| WizeFiles | GPL-3.0-**only** | Views | ~126,500 | 453 | Everything: cloud, Transfer Center, sync, archive editing, cleanup, TV |
+| Ordo | GPL-3.0+ | Views | ~127,000 | 199 | Music / video players, storage analysis, vault + backup, on-device AI commands |
+| Material Files | GPL-3.0+ | Views | ~61,000 | 0 | Filesystem layer (NIO2 + Linux syscalls), symlinks, permissions, SELinux |
+| Ghost Files | MIT | Compose | ~38,600 | 82 | Dual-pane, Root / Shizuku / own privilege path, ADB, hosting FTP / WebDAV / SFTP / SMB |
+| FreeFile | MIT | Compose | ~38,800 | 6 | VFS design, PTY terminal, Lua scripting, encrypted ZIP, search index |
+| Amaze | GPL-3.0 | Views | ~34,200 | 212 | App manager, DB reader, mature tabs |
+| Voyager | GPL-3.0 | Compose | ~33,400 | 178 | Remote clients, 20 themes, zstd / lz4 archives, Android TV, tests |
+| Root Files | GPL-3.0 | Views | ~7,300 | 1 | Root + Shizuku, 26 themes, password ZIP / 7z |
+| Fossify | GPL-3.0 | Views | ~7,100 | 0 | Small and lean, lock for hidden items |
+| **ExplorerPro 3.12.0** | GPL-3.0+ | Views | ~26,500 | 80 | See "Where ExplorerPro already leads" |
 
 ## Feature matrix
 
-| Feature | ExplorerPro 3.1 | Seen in |
+| Feature | ExplorerPro | Seen in |
 |---|---|---|
-| Dual-pane browsing | **Yes (3.5, 3.6)**: a separate screen; each pane shows a folder, an archive or a network connection | Ghost, FreeFile, WizeFiles, Solid, X-plore |
-| Tabs | Yes | most |
-| Keyboard shortcuts | **Yes (3.1)** | WizeFiles, Ghost |
-| Disk map (treemap) in storage analysis | **Yes (3.1)** | Ghost, WizeFiles, X-plore |
-| SQLite database viewer | **Yes (3.1)** | Root Files, Amaze |
-| Font viewer | **Yes (3.1)**, with the font names since 3.4 | WizeFiles, MiXplorer |
-| EPUB reader | **Yes (3.4)**; MOBI is not supported | WizeFiles, MiXplorer |
-| Cloud accounts (Google Drive, Dropbox, OneDrive) | **Dropbox (3.7)**; Google Drive and OneDrive not yet | WizeFiles, Ordo, Amaze (plug-in), X-plore |
-| S3 storage | No | WizeFiles, FreeFile |
-| FTP | Yes | Ghost, WizeFiles, FreeFile, Voyager, Material Files |
-| FTPS (FTP over TLS) | **Yes (3.2)** | Ghost, WizeFiles, FreeFile |
-| SFTP, SMB, WebDAV | Yes | most |
-| Phone as a server (FTP, WebDAV, SFTP) | FTP and WebDAV | Ghost (also SFTP and SMB) |
-| RAR archives (read) | **Yes (3.2)** | Amaze, Root Files, FreeFile, WizeFiles |
-| 7z, tar.bz2, tar.xz | Yes | Root Files, FreeFile |
-| Editing archive contents | No | WizeFiles, MiXplorer |
-| Root access | Yes (read-only by default) | many |
-| Permissions and owner | **Yes (3.3, 3.6)**: the mode and owner are shown, the permissions can be edited (as the app, else root), and with root the owner (`chown`) and the SELinux context are read and the owner changed | Material Files, Root Files |
-| Shizuku access | **Yes (3.6)** | Ghost, Root Files, WizeFiles |
-| Protected vault with screen-lock unlock | **Yes (3.6)** | Ordo, WizeFiles, Solid |
-| Encrypted files (AES-256-GCM, PBKDF2) | Yes (`.epro`) | Amaze, WizeFiles |
-| Scheduled backup and two-way sync | Yes | WizeFiles |
-| Secure delete | Yes | WizeFiles |
-| Trash with restore | Yes | most |
-| APK installer, XAPK / APKS | **Yes (3.3)** | WizeFiles, Ghost |
-| Unused-app cleanup | No | WizeFiles |
-| AMOLED (true black) theme | **Yes (3.1)** | Ghost, WizeFiles, Material Files |
-| On-device AI commands | No | Ordo, FreeFile |
-| Music and video players | Yes (with equalizer, sleep timer) | Ordo, WizeFiles, FreeFile |
-| Scripting | No (terminal only) | FreeFile (Lua), Ghost (terminal) |
-| QR-authenticated nearby transfer | No (4 and 6 digit PIN) | WizeFiles |
-| Android TV | No | WizeFiles |
-| Interface languages | English, Hindi, Hinglish | several |
+| Tabs, breadcrumbs, bookmarks, list / grid | Yes | most |
+| Dual pane (folders, archives, network) | Yes | Ghost, FreeFile, Wize |
+| Drag and drop between panes | **Yes (3.10)** | Wize |
+| SMB, SFTP, WebDAV, FTP, FTPS | Yes | most |
+| S3-compatible storage | Yes (3.6) | Wize, FreeFile |
+| Dropbox | Yes, files over 150 MB in pieces (3.9) | Wize, Amaze (paid plug-in) |
+| Google Drive, OneDrive, Box | **No** | Wize, Amaze (plug-in), Ordo (backup to Drive) |
+| Plain `http://` WebDAV | Fixed in 3.8.1 (was refused by Android 9+) | Voyager, Material Files |
+| Phone as server | FTP, HTTP, **WebDAV (3.11)** | Ghost (also SFTP, SMB) |
+| Nearby phone-to-phone transfer | Yes (PIN) | Wize (QR pairing), FreeFile |
+| Transfer queue, resume, scheduled backup, two-way sync | Yes | Wize, Ghost |
+| Search: wildcard, regex, filters, inside text and Office files | Yes | FreeFile, Wize |
+| Search index | Yes (`index/`) | FreeFile, Wize, Voyager |
+| ZIP, 7z, tar family, RAR (read) | Yes | Root Files, FreeFile, Wize |
+| Password-protected ZIP / 7z / RAR 4 | **Yes (3.9)**; RAR 5 encryption not supported | Root Files, FreeFile (zip4j) |
+| Zstandard archives | **Yes (3.11)**; LZ4 since 3.9 | Voyager |
+| Archive editing in place | **ZIP only (3.10)**: add and remove in the two panes | FreeFile, Wize |
+| Split ZIP | **Yes (3.12)** | FreeFile |
+| Create 7z, tar.xz, tar.bz2, tar.lz4 | **Yes (3.10)** | Root Files, Wize |
+| Root, Shizuku | Yes | Ghost, Root Files, FreeFile, Wize |
+| Permissions, owner, SELinux context | Yes (3.3, 3.6) | Material Files, Root Files |
+| Vault, AES-256-GCM encryption | Yes | Ordo, Wize, FreeFile |
+| Trash, secure delete | Yes | most |
+| APK / XAPK / APKS install, app manager | Yes | Wize, Ghost, Amaze |
+| Image, video, audio, PDF, EPUB, font, SQLite, hex, text viewers | Yes | Wize, FreeFile |
+| Picture-in-picture video | **Yes (3.9)** |
+| Subtitles (.srt next to the video) | **Yes (3.10)** | FreeFile, Ordo |
+| Chromecast | **No** | FreeFile, Ordo |
+| Terminal | Command runner | FreeFile (real PTY), Ghost |
+| Scripting | **No** | FreeFile (Lua) |
+| Themes | 14 accents (8 added in 3.9) + wallpaper colours + true black | Root Files (26 + custom), Voyager (20 + custom) |
+| Folder colours | Colour labels on files only | Ordo |
+| Android TV | Launcher entry only (3.9); D-pad use not checked | Voyager, Wize |
+| On-device AI commands | **No** | Ordo |
+| ADB, scrcpy, flashing, SMS / contacts backup | **No** (out of scope) | Ghost |
+| Languages | English, Hindi, Hinglish | several |
 
-## What 3.1 added
+## Where ExplorerPro already leads (not in the other READMEs)
 
-- SQLite database viewer, read-only, with a one-statement query box.
-- Font viewer with a Devanagari (Hindi) letter check.
-- Keyboard shortcuts for the main screen, running the same code as the menu.
-- Disk map in the storage analyzer, using a squarified treemap.
+Search inside Word / Excel / PowerPoint / OpenDocument / EPUB files; file type detected from the first bytes;
+plain-language network errors; two-way sync with a preview and a conflict folder; compare two folders; similar-photo finder;
+checksum-file verify; QR-code reading from pictures; crash screen with a copyable report; Hindi and Hinglish interface.
 
-## Next steps, in order
+## ExplorerPro weak spots found in this review
 
-1. **Google Drive and OneDrive** through their own sign-in, like Dropbox. Each needs an app registered with the company, and its own
-   addressing (Drive uses file IDs, OneDrive a path API). Until they are added, Dropbox, S3-compatible storage (Amazon, Cloudflare R2, Wasabi,
-   Backblaze, MinIO) and WebDAV (Nextcloud, ownCloud, Box, pCloud, Koofr) cover cloud access.
-2. **Dropbox uploads over 150 MB** through upload sessions.
-3. **Two panes as the main layout** on tablets, as a switch in Settings.
-4. **Folders in the protected vault**, and a count of what the vault holds in the menu.
+| # | Finding | Evidence | Status |
+|---|---|---|---|
+| 1 | `http://` WebDAV could be saved but never connected | No `networkSecurityConfig` / `usesCleartextTraffic`; Android 9+ refuses cleartext by default; "Find on Wi-Fi" itself fills `http://ip:port/`. Voyager and Material Files both allow it | **Fixed 3.8.1** |
+| 2 | Three `stat` calls per file when listing a folder | `Entry.of` called `isDirectory`, `length`, `lastModified`. Material Files uses NIO2 attributes | **Fixed** (`Entry.of` 3.8.1, `LocalFileSource` 3.9) |
+| 3 | FileProvider exposes the whole filesystem root | `file_paths.xml`: `<root-path path=".">`. The provider is not exported and grants are per-intent, so the risk is limited, but it is wider than needed | **Fixed 3.9**: paths narrowed to `/storage`, `/mnt`, app folders; anything else is shared as a cache copy |
+| 4 | Release build is not shrunk | R8 off unless `-Pminify=true`; the README says a minified build "had never been run" | Partly: CI job `minified` added in 3.9; still to run on a device before it becomes the default |
+| 5 | Two very large classes | `MainViewModel.kt` 1,226 lines, `MainActivity.kt` 1,034 lines | Open: split by feature (selection, search, clipboard, tabs) |
+| 6 | Little UI test coverage | 80 test files, all logic; none for screens. Wize has 453, Amaze 212, Voyager 178 | Open |
+| 7 | Password-protected archives cannot be opened | `SevenZip.kt`, `Rar.kt` only report it | **Fixed 3.9** (ZIP, 7z, RAR 4) |
 
-## Scale
+## Roadmap
 
-ExplorerPro is about 23,500 lines of Kotlin and Java. The largest competitor in this set (WizeFiles) is about 161,000 lines.
-Closing the whole gap is a multi-release job. Each release should close a few items and keep the build green.
+Everything below 3.8.1 was **written without a compiler**; nothing could be built or run. First make `build-apk` and
+`test` pass in GitHub Actions and try the new screens on a phone.
+
+Done in 3.9: password-protected archives, LZ4, Dropbox upload sessions, picture-in-picture, Android TV launcher entry,
+eight accents, narrower FileProvider, one-read directory listing, CI job for the minified build.
+
+Done in 3.12: split ZIP (create and read).
+
+Done in 3.11: WebDAV server, Zstandard, focus outline for keyboard and remote.
+
+Done in 3.10: drag and drop between panes, ZIP editing, 7z / tar.xz / tar.bz2 / tar.lz4 creation, free-space check before
+unpacking, SRT subtitles, play / pause in the picture-in-picture window.
+
+Still open, in order of value for risk:
+1. Run the `minified` APK on a device, then make R8 the default (finding 4).
+2. Split `MainViewModel` / `MainActivity` (finding 5).
+3. Editing of 7z / tar; an SFTP or SMB server (Ghost has them).
+4. Google Drive and OneDrive sign-in (each needs an app registered with the company, so it cannot be done from code alone).
+5. Chromecast; D-pad navigation checked screen by screen for Android TV.
+6. Large and separate projects: real PTY terminal, scripting, AI commands. Each is a release of its own.
+
+## Licences
+
+ExplorerPro is GPL-3.0-or-later, so code from the GPL-3.0 and MIT projects can be reused with its notice kept. Two cautions:
+WizeFiles is **GPL-3.0-only**; a file copied from it makes that file GPL-3.0-only. Ordo and Material Files are GPL-3.0+.
+So far no code has been copied from any of the nine (see `REFERENCES.md`).

@@ -107,7 +107,10 @@ class DropboxFileSource(private val profile: RemoteProfile) : FileSource {
 
     override fun write(path: String, input: InputStream, size: Long) {
         if (size < 0) throw IOException("The size of the file is needed to send it to Dropbox")
-        if (size > DropboxApi.SIMPLE_UPLOAD_LIMIT) throw IOException("Files over 150 MB cannot be sent to Dropbox yet")
+        if (size > DropboxApi.SIMPLE_UPLOAD_LIMIT) {
+            writeInPieces(path, input, size)
+            return
+        }
         val arg = DropboxApi.json(mapOf("path" to dbPath(path), "mode" to "overwrite", "autorename" to false, "mute" to true))
         val body = object : RequestBody() {
             override fun contentType(): MediaType = OCTET
@@ -119,6 +122,76 @@ class DropboxFileSource(private val profile: RemoteProfile) : FileSource {
         }
         val (code, text) = call(authed(DropboxApi.CONTENT + "/2/files/upload", body).header("Dropbox-API-Arg", arg))
         if (code !in 200..299) throw IOException(friendly(code, text))
+    }
+
+    /**
+     * A file over 150 MB: sent as an upload session, one piece of [DropboxApi.CHUNK_SIZE] at a time. Each piece is kept in
+     * memory until Dropbox has accepted it, so a piece that fails on the network or on Dropbox's side is simply sent again
+     * (three tries) and the whole file does not start over. The file appears in the account only after the last piece.
+     */
+    private fun writeInPieces(path: String, input: InputStream, size: Long) {
+        val target = dbPath(path)
+        val buffer = ByteArray(DropboxApi.CHUNK_SIZE)
+        var sessionId: String? = null
+        var offset = 0L
+        while (true) {
+            val n = readFully(input, buffer)
+            val last = offset + n >= size || n < buffer.size
+            val piece = buffer.copyOf(n)
+            val id = sessionId
+            when {
+                id == null -> {
+                    val text = sendPiece("/2/files/upload_session/start", DropboxApi.sessionStartArg(), piece)
+                    sessionId = DropboxApi.sessionId(text) ?: throw IOException("Dropbox did not start the upload")
+                    offset += n
+                    if (last) sendPiece("/2/files/upload_session/finish", DropboxApi.sessionFinishArg(sessionId, offset, target), ByteArray(0))
+                }
+                last -> {
+                    sendPiece("/2/files/upload_session/finish", DropboxApi.sessionFinishArg(id, offset, target), piece)
+                    offset += n
+                }
+                else -> {
+                    sendPiece("/2/files/upload_session/append_v2", DropboxApi.sessionAppendArg(id, offset), piece)
+                    offset += n
+                }
+            }
+            if (last) break
+        }
+        if (offset != size) throw IOException("The file changed while it was being sent to Dropbox")
+    }
+
+    /** One request of an upload session. Repeated up to three times for a network failure or a busy / failing service. */
+    private fun sendPiece(endpoint: String, arg: String, piece: ByteArray): String {
+        var failure: IOException? = null
+        for (attempt in 1..3) {
+            try {
+                val (code, text) = call(
+                    authed(DropboxApi.CONTENT + endpoint, piece.toRequestBody(OCTET)).header("Dropbox-API-Arg", arg)
+                )
+                if (code in 200..299) return text
+                if (!DropboxApi.isRetryable(code)) throw IOException(friendly(code, text))
+                failure = IOException(friendly(code, text))
+            } catch (e: java.net.SocketTimeoutException) {
+                failure = e // a slow network: try the piece again
+            } catch (e: IOException) {
+                // Dropbox's own refusals (and a sign-in that no longer works) would be refused again; a dropped connection may not be.
+                if (e.message?.startsWith("Dropbox") == true || e.message?.startsWith("Sign in") == true) throw e
+                failure = e
+            }
+            if (attempt < 3) Thread.sleep(attempt * 1500L)
+        }
+        throw failure ?: IOException("Dropbox did not accept the upload")
+    }
+
+    /** Fills [buffer] from [input] as far as the input goes; returns how many bytes it got (less than the size at the end). */
+    private fun readFully(input: InputStream, buffer: ByteArray): Int {
+        var total = 0
+        while (total < buffer.size) {
+            val n = input.read(buffer, total, buffer.size - total)
+            if (n < 0) break
+            total += n
+        }
+        return total
     }
 
     override fun mkdir(path: String) {

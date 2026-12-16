@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="compress_split">Compress to split ZIP…</string>
+    <string name="split_size_title">Choose the size of each piece</string>
+    <string name="split_needs">Choose one folder, or only files, to split into pieces</string>
+    <string-array name="split_sizes">
+        <item>25 MB (for e-mail)</item>
+        <item>100 MB</item>
+        <item>650 MB (a CD)</item>
+        <item>1 GB</item>
+        <item>4 GB (largest file on a FAT32 card)</item>
+    </string-array>
+</resources>

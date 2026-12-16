@@ -4,6 +4,8 @@
 package com.example.explorerpro.fs
 
 import java.io.File
+import java.nio.file.Files
+import java.nio.file.attribute.BasicFileAttributes
 
 enum class SortBy { NAME, SIZE, DATE, TYPE }
 
@@ -116,13 +118,31 @@ data class Entry(
     ) : this(Source.Local(file), dir, size, modified, kind, virtual, group, note)
 
     companion object {
+        /**
+         * One `stat` per file instead of three (`isDirectory`, `length`, `lastModified` each make their own call).
+         * In a folder of thousands of files, on shared storage where every call goes through the FUSE layer, that
+         * is the difference between a list that appears at once and one that lags. Symbolic links are followed,
+         * as `File.isDirectory` does. If the attributes cannot be read (a broken link, no permission), the old
+         * `File` calls are used, so the result is the same as before in every case.
+         */
         fun of(file: File): Entry {
-            val isDir = file.isDirectory
+            val attrs: BasicFileAttributes? = try {
+                Files.readAttributes(file.toPath(), BasicFileAttributes::class.java)
+            } catch (e: Exception) {
+                null
+            }
+            val isDir = attrs?.isDirectory ?: file.isDirectory
+            val size = when {
+                isDir -> 0L
+                attrs != null -> attrs.size()
+                else -> file.length()
+            }
+            val modified = attrs?.lastModifiedTime()?.toMillis() ?: file.lastModified()
             return Entry(
                 file = file,
                 dir = isDir,
-                size = if (isDir) 0L else file.length(),
-                modified = file.lastModified(),
+                size = size,
+                modified = modified,
                 kind = FileKinds.of(file.name, isDir)
             )
         }

@@ -41,11 +41,24 @@ class LocalFileSource : FileSource {
 
     override fun close() {}
 
-    private fun File.toItem() = FileItem(
-        name = name,
-        path = path,
-        isDir = isDirectory,
-        size = if (isDirectory) 0L else length(),
-        modified = lastModified()
-    )
+    /** One attribute read instead of three `File` calls (same as `Entry.of`); the old calls are the fallback. */
+    private fun File.toItem(): FileItem {
+        val attrs = try {
+            java.nio.file.Files.readAttributes(toPath(), java.nio.file.attribute.BasicFileAttributes::class.java)
+        } catch (e: Exception) {
+            null
+        }
+        val dir = attrs?.isDirectory ?: isDirectory
+        return FileItem(
+            name = name,
+            path = path,
+            isDir = dir,
+            size = when {
+                dir -> 0L
+                attrs != null -> attrs.size()
+                else -> length()
+            },
+            modified = attrs?.lastModifiedTime()?.toMillis() ?: lastModified()
+        )
+    }
 }

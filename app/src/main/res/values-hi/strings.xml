@@ -165,7 +165,7 @@
     <string name="server_failed">सर्वर शुरू नहीं हो सका: %1$s</string>
     <string name="server_ftp">FTP सर्वर भी चालू करें (FileZilla जैसे PC प्रोग्राम के लिए)</string>
     <string name="server_ftp_info">FTP पता: %1$s\nयूज़र नेम: कुछ भी। पासवर्ड: ऊपर का PIN।</string>
-    <string name="server_how">इस पते को उसी वाई-फ़ाई से जुड़े फ़ोन या कंप्यूटर के ब्राउज़र में खोलें। यूज़र नेम: कुछ भी। पासवर्ड: ऊपर दिया PIN।</string>
+    <string name="server_how">इस पते को उसी वाई-फ़ाई से जुड़े फ़ोन या कंप्यूटर के ब्राउज़र में खोलें। यूज़र नेम: कुछ भी। पासवर्ड: ऊपर दिया PIN। यही पता PC या Mac पर WebDAV नेटवर्क ड्राइव की तरह भी जोड़ा जा सकता है।</string>
     <string name="server_no_network">वाई-फ़ाई या हॉटस्पॉट नहीं मिला। पहले वाई-फ़ाई से जुड़ें।</string>
     <string name="server_notification_stop">बंद करें</string>
     <string name="server_notification_text">%1$s • %2$d कनेक्शन</string>
@@ -223,7 +223,7 @@
     <string name="viewer_position">%1$d / %2$d</string>
     <string name="volume_internal">इंटरनल स्टोरेज</string>
     <string name="volume_sd">SD कार्ड %1$d</string>
-    <string name="zip_title">आर्काइव का नाम (.zip, .tar.gz या .tar)</string>
+    <string name="zip_title">आर्काइव का नाम (.zip, .7z, .tar.gz, .tar.xz, .tar.bz2 …)</string>
 
     <!-- v1.4: search filters, junk cleaner, storage analyzer, app lock -->
     <string name="junk_empty_folder">खाली फ़ोल्डर</string>
@@ -357,4 +357,12 @@
     <string name="filter_in_content_hint">तब खोज बॉक्स के शब्द फ़ाइलों के नाम में नहीं, फ़ाइलों के अंदर खोजे जाते हैं: 5 MB तक की टेक्स्ट फ़ाइलें, और Word, Excel, PowerPoint, OpenDocument और EPUB दस्तावेज़। पहली मिलने वाली लाइन दिखती है।</string>
     <!-- v3.1: the type found by looking inside the file -->
     <string name="prop_looks_like">पहचाना गया प्रकार</string>
+
+    <!-- Password-protected archives (3.9) -->
+    <string name="compress_pw">पासवर्ड के साथ ZIP में संपीड़ित करें…</string>
+    <string name="zip_title_pw">सुरक्षित ZIP का नाम</string>
+    <string name="zip_password_title">ZIP का पासवर्ड (AES-256)</string>
+    <string name="archive_password_title">%1$s पासवर्ड से सुरक्षित है</string>
+    <string name="archive_password_wrong">गलत पासवर्ड। फिर कोशिश करें।</string>
+    <string name="pip_menu">पिक्चर-इन-पिक्चर</string>
 </resources>

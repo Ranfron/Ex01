@@ -3,15 +3,19 @@
 
 package com.example.explorerpro.ui
 
+import android.content.ClipData
 import android.content.Context
 import android.content.Intent
 import android.content.res.Configuration
 import android.os.Bundle
 import android.os.Environment
+import android.view.DragEvent
 import android.view.Menu
 import android.view.MenuItem
+import android.view.View
 import android.view.ViewGroup
 import android.widget.LinearLayout
+import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
@@ -20,6 +24,8 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.explorerpro.R
 import com.example.explorerpro.databinding.ActivityDualPaneBinding
 import com.example.explorerpro.databinding.ViewPaneBinding
+import com.example.explorerpro.fs.ArchivePasswordRequired
+import com.example.explorerpro.fs.ArchivePasswords
 import com.example.explorerpro.fs.Archives
 import com.example.explorerpro.fs.Entry
 import com.example.explorerpro.fs.FileOps
@@ -28,6 +34,7 @@ import com.example.explorerpro.fs.PaneRules
 import com.example.explorerpro.fs.SortBy
 import com.example.explorerpro.fs.TrashBin
 import com.example.explorerpro.fs.Volumes
+import com.example.explorerpro.fs.ZipEdit
 import com.example.explorerpro.fs.remote.FileItem
 import com.example.explorerpro.fs.remote.FileSource
 import com.example.explorerpro.fs.remote.LocalFileSource
@@ -187,7 +194,7 @@ class DualPaneActivity : AppCompatActivity() {
         var items: List<FileItem> = emptyList()
         val selected = LinkedHashSet<String>()
         private var token = 0
-        val adapter = FileAdapter({ e -> onTap(this, e) }, { e -> toggle(this, e.path, makeActive = true) })
+        val adapter = FileAdapter({ e -> onTap(this, e) }, { e -> onLongPress(this, e.path) })
 
         init {
             ui.list.layoutManager = LinearLayoutManager(this@DualPaneActivity)
@@ -197,6 +204,7 @@ class DualPaneActivity : AppCompatActivity() {
                 up()
             }
             ui.paneCard.setOnClickListener { activate(this) }
+            ui.paneCard.setOnDragListener { _, event -> onDrag(this, event) }
         }
 
         /** Shows [target] (this place again when none is given). The pane only moves there once it has been read. */
@@ -212,7 +220,12 @@ class DualPaneActivity : AppCompatActivity() {
                 val listing = result.getOrNull()
                 if (listing == null) {
                     if (target is Place.Remote && (place as? Place.Remote)?.source !== target.source) closeLater(target.source)
-                    val reason = result.exceptionOrNull()?.message
+                    val failure = result.exceptionOrNull()
+                    if (failure is ArchivePasswordRequired) {
+                        askPassword(failure) { load(target) }
+                        return@launch
+                    }
+                    val reason = failure?.message
                     Toast.makeText(this@DualPaneActivity, reason ?: getString(R.string.dual_cannot_open), Toast.LENGTH_LONG).show()
                     return@launch
                 }
@@ -317,7 +330,7 @@ class DualPaneActivity : AppCompatActivity() {
             title = mark + item.name,
             subtitle = if (item.isDir) "" else Formatters.size(item.size),
             onTap = { onTapRemote(pane, item) },
-            onLong = { toggle(pane, item.path, makeActive = true) }
+            onLong = { onLongPress(pane, item.path) }
         )
     }
 
@@ -369,8 +382,87 @@ class DualPaneActivity : AppCompatActivity() {
         lifecycleScope.launch {
             val result = runCatching { withContext(Dispatchers.IO) { Archives.extractToCache(this@DualPaneActivity, p.file, inner) } }
             result.onSuccess { FileOpener.open(this@DualPaneActivity, it, listOf(it)) }
-                .onFailure { toast(getString(R.string.dual_failed, it.message ?: it.javaClass.simpleName)) }
+                .onFailure {
+                    if (it is ArchivePasswordRequired) {
+                        askPassword(it) { openFromArchive(p, e) }
+                    } else {
+                        toast(getString(R.string.dual_failed, it.message ?: it.javaClass.simpleName))
+                    }
+                }
         }
+    }
+
+    /** Asks for an archive's password, remembers it until the app closes, then repeats what was being done. */
+    private fun askPassword(e: ArchivePasswordRequired, retry: () -> Unit) {
+        PasswordDialog.archive(this, e.archive.name, e.wrong) { password ->
+            ArchivePasswords.put(e.archive, password)
+            retry()
+        }
+    }
+
+    // ───────────────────────── drag and drop between the panes ─────────────────────────
+
+    /** The pane whose selection is being dragged; null when nothing is. */
+    private var dragFrom: Pane? = null
+
+    /**
+     * A long press on a row that is already selected picks the whole selection up, to drop it on the other pane.
+     * A long press on any other row selects it, as before (a tap on a selected row un-selects it).
+     */
+    private fun onLongPress(pane: Pane, key: String) {
+        if (!busy && key in pane.selected) startDrag(pane) else toggle(pane, key, makeActive = true)
+    }
+
+    private fun startDrag(pane: Pane) {
+        activate(pane)
+        dragFrom = pane
+        val label = getString(R.string.dual_drag_label, pane.selected.size)
+        val started = pane.ui.list.startDragAndDrop(ClipData.newPlainText("explorerpro", label), dragShadow(label), null, 0)
+        if (!started) dragFrom = null
+    }
+
+    /** A small label ("3 selected") that follows the finger. */
+    private fun dragShadow(label: String): View.DragShadowBuilder {
+        val chip = TextView(this).apply {
+            text = label
+            textSize = 15f
+            setPadding(40, 24, 40, 24)
+            setBackgroundResource(R.drawable.bg_badge_neutral)
+        }
+        chip.measure(View.MeasureSpec.UNSPECIFIED, View.MeasureSpec.UNSPECIFIED)
+        chip.layout(0, 0, chip.measuredWidth, chip.measuredHeight)
+        return View.DragShadowBuilder(chip)
+    }
+
+    private fun onDrag(target: Pane, event: DragEvent): Boolean {
+        val from = dragFrom
+        when (event.action) {
+            // Only the pane that is not the source wants the drop.
+            DragEvent.ACTION_DRAG_STARTED -> return from != null && from !== target
+            DragEvent.ACTION_DRAG_ENTERED -> target.ui.paneCard.alpha = 0.6f
+            DragEvent.ACTION_DRAG_EXITED -> target.ui.paneCard.alpha = 1f
+            DragEvent.ACTION_DROP -> {
+                target.ui.paneCard.alpha = 1f
+                if (from != null && from !== target) askDropAction(from, target)
+            }
+            DragEvent.ACTION_DRAG_ENDED -> {
+                target.ui.paneCard.alpha = 1f
+                dragFrom = null
+            }
+        }
+        return true
+    }
+
+    /** What to do with the dropped files: the same copy or move the toolbar buttons do. */
+    private fun askDropAction(from: Pane, to: Pane) {
+        if (busy || from.selected.isEmpty()) return
+        MaterialAlertDialogBuilder(this)
+            .setTitle(getString(R.string.dual_drop_title, from.selected.size))
+            .setItems(arrayOf(getString(R.string.dual_drop_copy), getString(R.string.dual_drop_move))) { _, which ->
+                transfer(move = which == 1, from = from, to = to)
+            }
+            .setNegativeButton(R.string.cancel, null)
+            .show()
     }
 
     private fun toggle(pane: Pane, key: String, makeActive: Boolean = false) {
@@ -444,15 +536,13 @@ class DualPaneActivity : AppCompatActivity() {
 
     // ───────────────────────── the actions ─────────────────────────
 
-    private fun transfer(move: Boolean) {
-        val from = active
-        val to = other()
+    private fun transfer(move: Boolean, from: Pane = active, to: Pane = other()) {
         if (from.selected.isEmpty() || busy) return
         when (val src = from.place) {
             is Place.Folder -> when (val dst = to.place) {
                 is Place.Folder -> localToLocal(from.selectedFiles(), dst.dir, move)
                 is Place.Remote -> localToRemote(from.selectedFiles(), dst, move)
-                is Place.Archive -> toast(getString(R.string.dual_read_only))
+                is Place.Archive -> addToZip(from.selectedFiles(), dst, move)
             }
             is Place.Archive -> when (val dst = to.place) {
                 is Place.Folder -> extractOut(src, from.selectedEntries(), dst.dir)
@@ -463,6 +553,18 @@ class DualPaneActivity : AppCompatActivity() {
                 is Place.Remote -> remoteToRemote(src, from.selectedItems(), dst, move)
                 is Place.Archive -> toast(getString(R.string.dual_read_only))
             }
+        }
+    }
+
+    /** Files dropped on a ZIP are added to it (a move also removes the originals once they are in). Other archives are read-only. */
+    private fun addToZip(files: List<File>, dst: Place.Archive, move: Boolean) {
+        if (!ZipEdit.canEdit(dst.file)) {
+            toast(getString(R.string.dual_read_only))
+            return
+        }
+        runOp(if (move) R.string.dual_moving else R.string.dual_copying) { op ->
+            ZipEdit.add(dst.file, files, dst.inner, op.ticker)
+            if (move) for (f in files) FileOps.delete(f, op.ticker)
         }
     }
 
@@ -528,7 +630,15 @@ class DualPaneActivity : AppCompatActivity() {
         if (from.selected.isEmpty() || busy) return
         when (val p = from.place) {
             is Place.Folder -> deleteLocal(from.selectedFiles())
-            is Place.Archive -> toast(getString(R.string.dual_archive_delete))
+            is Place.Archive ->
+                if (p.file.name.endsWith(".zip", ignoreCase = true) && p.file.canWrite()) {
+                    val inners = from.selectedEntries().map { Archives.innerOf(p.file.path, it.path) }
+                    confirmDelete(inners.size, R.string.dual_archive_remove) {
+                        runOp(R.string.dual_deleting) { ZipEdit.remove(p.file, inners) }
+                    }
+                } else {
+                    toast(getString(R.string.dual_archive_delete))
+                }
             is Place.Remote -> {
                 val items = from.selectedItems()
                 confirmDelete(items.size, R.string.dual_forever) {
@@ -628,6 +738,9 @@ class DualPaneActivity : AppCompatActivity() {
                 Toast.makeText(this@DualPaneActivity, R.string.dual_done, Toast.LENGTH_SHORT).show()
             } catch (e: CancellationException) {
                 throw e
+            } catch (e: ArchivePasswordRequired) {
+                // `finally` below frees the screen first; the same operation then runs again with the password
+                askPassword(e) { runOp(labelRes, block) }
             } catch (e: Exception) {
                 Toast.makeText(this@DualPaneActivity, getString(R.string.dual_failed, e.message ?: e.javaClass.simpleName), Toast.LENGTH_LONG).show()
             } finally {

@@ -15,8 +15,8 @@ android {
         applicationId = "com.example.explorerpro"
         minSdk = 26
         targetSdk = 36
-        versionCode = 52
-        versionName = "3.8.0"
+        versionCode = 57
+        versionName = "3.12.0"
         vectorDrawables {
             useSupportLibrary = true
         }
@@ -115,6 +115,11 @@ dependencies {
     // 7z archives: Apache Commons Compress (Apache 2.0) and the XZ decoder it uses for LZMA (public domain)
     implementation("org.apache.commons:commons-compress:1.27.1")
     implementation("org.tukaani:xz:1.10")
+    // Zstandard (.zst, .tar.zst): the native library Commons Compress needs for it. Android needs the AAR, which carries the
+    // .so files for every ABI (about 1 MB more in the APK). BSD licence; the version Commons Compress 1.27.1 is built with.
+    implementation("com.github.luben:zstd-jni:1.5.6-4@aar")
+    // Password-protected ZIP (read ZipCrypto and AES, write AES-256). Apache 2.0, the version FreeFile builds with.
+    implementation("net.lingala.zip4j:zip4j:2.11.5")
     // RAR reading (junrar, the library Amaze and Ghost Files use). Check its licence before a store release.
     implementation("com.github.junrar:junrar:7.5.5")
     // Shizuku: shell rights without root (Android/data of other apps). The same version Ghost Files builds with.

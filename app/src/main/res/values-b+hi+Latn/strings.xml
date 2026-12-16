@@ -165,7 +165,7 @@
     <string name="server_failed">Server shuru nahi ho saka: %1$s</string>
     <string name="server_ftp">FTP server bhi chalu karein (FileZilla jaise PC programs ke liye)</string>
     <string name="server_ftp_info">FTP address: %1$s\nUser name: kuch bhi. Password: upar ka PIN.</string>
-    <string name="server_how">Is address ko usi Wi-Fi se jude phone ya computer ke browser mein kholein. User name: kuch bhi. Password: upar diya gaya PIN.</string>
+    <string name="server_how">Is address ko usi Wi-Fi se jude phone ya computer ke browser mein kholein. User name: kuch bhi. Password: upar diya gaya PIN. Yahi address PC ya Mac par WebDAV network drive ki tarah bhi joda ja sakta hai.</string>
     <string name="server_no_network">Wi-Fi ya hotspot nahi mila. Pehle Wi-Fi se judein.</string>
     <string name="server_notification_stop">Band karein</string>
     <string name="server_notification_text">%1$s • %2$d connection</string>
@@ -223,7 +223,7 @@
     <string name="viewer_position">%1$d / %2$d</string>
     <string name="volume_internal">Internal storage</string>
     <string name="volume_sd">SD card %1$d</string>
-    <string name="zip_title">Archive ka naam (.zip, .tar.gz ya .tar)</string>
+    <string name="zip_title">Archive ka naam (.zip, .7z, .tar.gz, .tar.xz, .tar.bz2 …)</string>
 
     <!-- v1.4: search filters, junk cleaner, storage analyzer, app lock -->
     <string name="junk_empty_folder">Khali folder</string>
@@ -357,4 +357,12 @@
     <string name="filter_in_content_hint">Tab search box ke shabd files ke naam me nahi, files ke andar khoje jate hain: 5 MB tak ki text files, aur Word, Excel, PowerPoint, OpenDocument aur EPUB documents. Pehli milne wali line dikhti hai.</string>
     <!-- v3.1: the type found by looking inside the file -->
     <string name="prop_looks_like">Pehchana gaya type</string>
+
+    <!-- Password-protected archives (3.9) -->
+    <string name="compress_pw">Password ke saath ZIP mein compress karein…</string>
+    <string name="zip_title_pw">Protected ZIP ka naam</string>
+    <string name="zip_password_title">ZIP ka password (AES-256)</string>
+    <string name="archive_password_title">%1$s password se protected hai</string>
+    <string name="archive_password_wrong">Galat password. Dobara koshish karein.</string>
+    <string name="pip_menu">Picture-in-picture</string>
 </resources>

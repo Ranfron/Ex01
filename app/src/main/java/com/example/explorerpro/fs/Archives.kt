@@ -32,7 +32,7 @@ object Archives {
     /** "photos.tar.gz" -> "photos": the name of the folder an archive is unpacked into. */
     fun baseName(name: String): String {
         val lower = name.lowercase()
-        for (suffix in listOf(".tar.gz", ".tar.bz2", ".tar.xz", ".tgz", ".tbz2", ".tbz", ".txz", ".tar", ".gz", ".bz2", ".xz")) {
+        for (suffix in listOf(".tar.gz", ".tar.bz2", ".tar.xz", ".tar.lz4", ".tar.zst", ".tgz", ".tbz2", ".tbz", ".txz", ".tlz4", ".tzst", ".tar", ".gz", ".bz2", ".xz", ".lz4", ".zst")) {
             if (lower.endsWith(suffix) && name.length > suffix.length) return name.substring(0, name.length - suffix.length)
         }
         val dot = name.lastIndexOf('.')
@@ -53,6 +53,7 @@ object Archives {
         if (SevenZip.handles(archive.name)) return SevenZip.index(archive).map { Item(it.name, it.dir, it.size, it.time) }
         if (Rar.handles(archive.name)) return Rar.index(archive).map { Item(it.name, it.dir, it.size, it.time) }
         if (Tar.handles(archive.name)) return Tar.index(archive).map { Item(it.name, it.dir, it.size, it.time) }
+        if (EncryptedZip.isSplit(archive)) return EncryptedZip.list(archive).map { Item(it.name, it.dir, it.size, 0L) }
         val out = ArrayList<Item>()
         ZipFile(archive).use { zip ->
             val all = zip.entries()
@@ -144,6 +145,7 @@ object Archives {
         }
         val relative = { name: String -> if (name.startsWith(basePrefix)) name.substring(basePrefix.length) else name }
 
+        checkSpace(archive, inners, dstDir)
         if (Tar.handles(archive.name)) {
             Tar.extract(archive, wanted, relative, dstDir, t)
             return
@@ -154,6 +156,10 @@ object Archives {
         }
         if (Rar.handles(archive.name)) {
             Rar.extract(archive, wanted, relative, dstDir, t)
+            return
+        }
+        if (EncryptedZip.needsZip4j(archive)) {
+            EncryptedZip.extract(archive, wanted, relative, dstDir, t)
             return
         }
 
@@ -187,6 +193,20 @@ object Archives {
         }
     }
 
+    /**
+     * Refuses to start when what is picked would not fit where it is going. A tar has no index without reading all of it,
+     * so it is not measured; neither is an archive whose index cannot be read (the unpacking itself then gives the reason).
+     */
+    fun checkSpace(archive: File, inners: List<String>, dstDir: File) {
+        if (Tar.handles(archive.name)) return
+        val entries = try {
+            items(archive).map { Triple(it.name.trimEnd('/'), it.dir, it.size) }
+        } catch (e: IOException) {
+            return
+        }
+        SpaceCheck.require(SpaceCheck.unpackedSize(entries, inners), dstDir)
+    }
+
     /** One file of the archive, unpacked into the cache so another app (or a viewer) can open it. */
     fun extractToCache(context: Context, archive: File, inner: String): File {
         val folder = File(File(context.cacheDir, "preview"), System.nanoTime().toString())
@@ -204,6 +224,10 @@ object Archives {
             Rar.readTo(archive, inner, out)
             return out
         }
+        if (EncryptedZip.needsZip4j(archive)) {
+            EncryptedZip.readTo(archive, inner, out)
+            return out
+        }
         ZipFile(archive).use { zip ->
             val e = zip.getEntry(inner) ?: throw IOException("Not found: $inner")
             zip.getInputStream(e).use { input ->
@@ -213,8 +237,9 @@ object Archives {
         return out
     }
 
-    /** Old previews are removed when the app starts. */
+    /** Old previews, and the copies made for sharing, are removed when the app starts. */
     fun clearPreviews(context: Context) {
         File(context.cacheDir, "preview").deleteRecursively()
+        File(context.cacheDir, "shared").deleteRecursively()
     }
 }

@@ -6,13 +6,15 @@ package com.example.explorerpro.fs
 import org.apache.commons.compress.PasswordRequiredException
 import org.apache.commons.compress.archivers.sevenz.SevenZArchiveEntry
 import org.apache.commons.compress.archivers.sevenz.SevenZFile
+import org.apache.commons.compress.archivers.sevenz.SevenZOutputFile
 import java.io.File
 import java.io.IOException
 
 /**
  * 7-Zip archives (.7z), read with Apache Commons Compress (Apache 2.0 licence). As with the other formats,
  * a row inside the archive is listed, opened and extracted without unpacking the whole archive first.
- * Password-protected archives are reported clearly instead of failing with a stack trace.
+ * Password-protected archives raise [ArchivePasswordRequired]; the screens ask for the password (kept in
+ * [ArchivePasswords]) and try again.
  */
 object SevenZip {
 
@@ -21,7 +23,7 @@ object SevenZip {
     fun handles(name: String): Boolean = name.lowercase().endsWith(".7z")
 
     /** Every entry. Folder names end with "/", as in ZIP files, so [Archives] can tell folders apart. */
-    fun index(file: File): List<Item> = guarded {
+    fun index(file: File): List<Item> = guarded(file) {
         open(file).use { sz ->
             sz.entries.map { e -> Item(normalized(e), e.isDirectory, maxOf(e.size, 0L), modified(e)) }
         }
@@ -31,7 +33,7 @@ object SevenZip {
     fun extract(archive: File, wanted: (String) -> Boolean, rel: (String) -> String, dstDir: File, t: FileOps.Ticker) {
         if (!dstDir.mkdirs() && !dstDir.isDirectory) throw IOException("Cannot create ${dstDir.name}")
         val root = dstDir.canonicalPath
-        guarded {
+        guarded(archive) {
             open(archive).use { sz ->
                 var entry = sz.nextEntry
                 while (entry != null) {
@@ -62,9 +64,42 @@ object SevenZip {
         }
     }
 
+    /** A new .7z (LZMA2) with [files]; folders are kept, links skipped. A half-written archive is the caller's to delete. */
+    fun create(files: List<File>, out: File, t: FileOps.Ticker) {
+        val outPath = out.canonicalPath
+        SevenZOutputFile(out).use { sz ->
+            val buf = ByteArray(64 * 1024)
+            fun add(f: File, name: String) {
+                if (FileOps.isSymlink(f) || f.canonicalPath == outPath) return
+                t.tick(0)
+                val entry = sz.createArchiveEntry(f, name)
+                sz.putArchiveEntry(entry)
+                if (f.isDirectory) {
+                    sz.closeArchiveEntry()
+                    f.listFiles()?.sortedBy { it.name }?.forEach { add(it, "$name/${it.name}") }
+                } else {
+                    f.inputStream().use { input ->
+                        while (true) {
+                            val n = input.read(buf)
+                            if (n < 0) break
+                            sz.write(buf, 0, n)
+                            t.tick(n.toLong())
+                        }
+                    }
+                    sz.closeArchiveEntry()
+                }
+            }
+            for (f in files) {
+                t.label(f.name)
+                add(f, f.name)
+            }
+            sz.finish()
+        }
+    }
+
     /** Writes one file of the archive to [out]. */
     fun readTo(file: File, inner: String, out: File) {
-        guarded {
+        guarded(file) {
             open(file).use { sz ->
                 var entry = sz.nextEntry
                 while (entry != null) {
@@ -83,12 +118,25 @@ object SevenZip {
 
     // The File constructor is deprecated in favour of a builder. Both read the same archives.
     @Suppress("DEPRECATION")
-    private fun open(file: File): SevenZFile = guarded { SevenZFile(file) }
+    private fun open(file: File): SevenZFile = guarded(file) {
+        val password = ArchivePasswords.get(file)
+        if (password == null) SevenZFile(file) else SevenZFile(file, password.toCharArray())
+    }
 
-    private inline fun <T> guarded(block: () -> T): T = try {
+    /**
+     * No password where one is needed becomes [ArchivePasswordRequired]. When a password was given and the data still
+     * cannot be read (a wrong password gives checksum or decoder errors, not one clear message), that is reported as a
+     * wrong password, so the screen asks again. A full disk is the one read problem that is not.
+     */
+    private inline fun <T> guarded(file: File, block: () -> T): T = try {
         block()
+    } catch (e: ArchivePasswordRequired) {
+        throw e
     } catch (e: PasswordRequiredException) {
-        throw IOException("This 7z archive is password protected", e)
+        throw ArchivePasswordRequired(file, false, e)
+    } catch (e: IOException) {
+        if (ArchivePasswords.get(file) != null && !ArchivePasswords.isDiskProblem(e)) throw ArchivePasswords.wrong(file, e)
+        throw e
     }
 
     private fun normalized(e: SevenZArchiveEntry): String {

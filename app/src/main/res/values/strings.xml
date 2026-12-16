@@ -170,7 +170,7 @@
     <string name="server_failed">Could not start the server: %1$s</string>
     <string name="server_ftp">Also start an FTP server (for PC programs like FileZilla)</string>
     <string name="server_ftp_info">FTP address: %1$s\nUser name: anything. Password: the PIN above.</string>
-    <string name="server_how">Open this address in a browser on a phone or computer connected to the same Wi-Fi. User name: anything. Password: the PIN above.</string>
+    <string name="server_how">Open this address in a browser on a phone or computer connected to the same Wi-Fi. User name: anything. Password: the PIN above. The same address also works as a WebDAV network drive on a PC or Mac.</string>
     <string name="server_no_network">No Wi-Fi or hotspot found. Connect to Wi-Fi first.</string>
     <string name="server_notification_stop">Stop</string>
     <string name="server_notification_text">%1$s • %2$d connection(s)</string>
@@ -228,7 +228,7 @@
     <string name="viewer_position">%1$d / %2$d</string>
     <string name="volume_internal">Internal storage</string>
     <string name="volume_sd">SD card %1$d</string>
-    <string name="zip_title">Archive name (.zip, .tar.gz or .tar)</string>
+    <string name="zip_title">Archive name (.zip, .7z, .tar.gz, .tar.xz, .tar.bz2 …)</string>
 
     <!-- v1.4: search filters, junk cleaner, storage analyzer, app lock -->
     <string name="junk_empty_folder">Empty folder</string>
@@ -362,4 +362,12 @@
     <string name="filter_in_content_hint">The words in the search box are then looked for inside the files, not in their names: text files up to 5 MB, and Word, Excel, PowerPoint, OpenDocument and EPUB documents. The first matching line is shown.</string>
     <!-- v3.1: the type found by looking inside the file -->
     <string name="prop_looks_like">Detected type</string>
+
+    <!-- Password-protected archives (3.9) -->
+    <string name="compress_pw">Compress to ZIP with password…</string>
+    <string name="zip_title_pw">Name of the protected ZIP</string>
+    <string name="zip_password_title">Password for the ZIP (AES-256)</string>
+    <string name="archive_password_title">%1$s is password protected</string>
+    <string name="archive_password_wrong">Wrong password. Try again.</string>
+    <string name="pip_menu">Picture-in-picture</string>
 </resources>

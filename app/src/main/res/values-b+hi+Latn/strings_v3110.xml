@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="compress_split">Tukdon wali ZIP mein compress karein…</string>
+    <string name="split_size_title">Har tukde ka size chunein</string>
+    <string name="split_needs">Tukdon mein baantne ke liye ek folder ya sirf files chunein</string>
+    <string-array name="split_sizes">
+        <item>25 MB (e-mail ke liye)</item>
+        <item>100 MB</item>
+        <item>650 MB (ek CD)</item>
+        <item>1 GB</item>
+        <item>4 GB (FAT32 card ki sabse badi file)</item>
+    </string-array>
+</resources>

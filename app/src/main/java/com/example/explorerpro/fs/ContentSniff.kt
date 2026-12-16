@@ -43,6 +43,8 @@ object ContentSniff {
     private val gzip = s("GZIP", Kind.ARCHIVE, "application/gzip", "gz", "tgz", "svgz")
     private val bzip2 = s("BZip2", Kind.ARCHIVE, "application/x-bzip2", "bz2", "tbz2", "tbz")
     private val xz = s("XZ", Kind.ARCHIVE, "application/x-xz", "xz", "txz")
+    private val lz4 = s("LZ4", Kind.ARCHIVE, "application/x-lz4", "lz4", "tlz4")
+    private val zstd = s("Zstandard", Kind.ARCHIVE, "application/zstd", "zst", "tzst")
     private val tar = s("TAR", Kind.ARCHIVE, "application/x-tar", "tar")
     private val apk = s("APK", Kind.APK, "application/vnd.android.package-archive", "apk")
     private val docx = s("DOCX", Kind.DOC, "application/vnd.openxmlformats-officedocument.wordprocessingml.document", "docx", "docm")
@@ -114,6 +116,8 @@ object ContentSniff {
             starts(head, n, 0x1F, 0x8B) -> gzip
             ascii(head, n, 0, "BZh") && n >= 4 && head[3].toInt() in '1'.code..'9'.code -> bzip2
             starts(head, n, 0xFD, 0x37, 0x7A, 0x58, 0x5A, 0x00) -> xz
+            starts(head, n, 0x04, 0x22, 0x4D, 0x18) -> lz4
+            starts(head, n, 0x28, 0xB5, 0x2F, 0xFD) -> zstd
             ascii(head, n, 257, "ustar") -> tar
             ascii(head, n, 4, "ftyp") -> isoBase(head, n)
             starts(head, n, 0x1A, 0x45, 0xDF, 0xA3) -> if (containsAscii(head, n, "webm")) webm else matroska

@@ -9,7 +9,9 @@ import android.os.SystemClock
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.explorerpro.R
+import com.example.explorerpro.fs.ArchivePasswordRequired
 import com.example.explorerpro.fs.Archives
+import com.example.explorerpro.fs.EncryptedZip
 import com.example.explorerpro.fs.Category
 import com.example.explorerpro.fs.Conflict
 import com.example.explorerpro.fs.Duplicates
@@ -28,6 +30,7 @@ import com.example.explorerpro.fs.SearchFilter
 import com.example.explorerpro.fs.Shred
 import com.example.explorerpro.fs.SortBy
 import com.example.explorerpro.fs.Vault
+import com.example.explorerpro.fs.SevenZip
 import com.example.explorerpro.fs.Tar
 import com.example.explorerpro.fs.TrashBin
 import com.example.explorerpro.fs.TypeGroup
@@ -64,6 +67,9 @@ class MainViewModel(private val app: Application) : AndroidViewModel(app) {
     /** A short message for the user. It carries a string resource, so the screen words it in its own language. */
     class Msg(val res: Int, val args: List<Any> = emptyList())
 
+    /** An archive wants a password. The screen asks, stores it in ArchivePasswords and then calls [retry]. */
+    class PasswordRequest(val archive: File, val wrong: Boolean, val retry: () -> Unit)
+
     data class State(
         val tabs: List<Location>,
         val active: Int,
@@ -94,6 +100,9 @@ class MainViewModel(private val app: Application) : AndroidViewModel(app) {
 
     private val _events = Channel<Msg>(Channel.BUFFERED)
     val events = _events.receiveAsFlow()
+
+    private val _passwordRequests = Channel<PasswordRequest>(Channel.BUFFERED)
+    val passwordRequests = _passwordRequests.receiveAsFlow()
 
     private var loadJob: Job? = null
     private var searchJob: Job? = null
@@ -176,6 +185,10 @@ class MainViewModel(private val app: Application) : AndroidViewModel(app) {
                 withContext(Dispatchers.IO) { loadEntries(loc, s) }
             } catch (e: CancellationException) {
                 throw e
+            } catch (e: ArchivePasswordRequired) {
+                reported = true
+                if (!silent) _passwordRequests.trySend(PasswordRequest(e.archive, e.wrong) { reload() })
+                null
             } catch (e: Exception) {
                 reported = true
                 if (!silent) emit(R.string.error_fmt, e.message ?: e.javaClass.simpleName)
@@ -766,6 +779,10 @@ class MainViewModel(private val app: Application) : AndroidViewModel(app) {
                 if (announce) emit(R.string.done)
             } catch (e: CancellationException) {
                 emit(R.string.cancelled)
+            } catch (e: ArchivePasswordRequired) {
+                _passwordRequests.trySend(
+                    PasswordRequest(e.archive, e.wrong) { launchOp(labelRes, announce, total, refresh, work) }
+                )
             } catch (e: Exception) {
                 emit(R.string.error_fmt, e.message ?: e.javaClass.simpleName)
             } finally {
@@ -912,25 +929,27 @@ class MainViewModel(private val app: Application) : AndroidViewModel(app) {
         }
     }
 
-    fun zipSelected(name: String) {
+    /**
+     * The name decides the format: .7z, .tar.gz / .tgz, .tar.bz2, .tar.xz, .tar.lz4, .tar, or ZIP (the default).
+     * [password] makes a ZIP with every file encrypted (AES-256); the name then always ends up as a ZIP.
+     */
+    fun zipSelected(name: String, password: String? = null) {
         if (refuseGranted()) return
         val files = selectedFiles()
         val folder = files.firstOrNull()?.parentFile ?: return
         val clean = name.trim().ifEmpty { "archive" }
-        // the name decides the format: .tar.gz / .tgz, .tar, or ZIP (the default)
         val lower = clean.lowercase()
-        val format = when {
-            lower.endsWith(".tar.gz") || lower.endsWith(".tgz") -> 1
-            lower.endsWith(".tar") -> 2
-            else -> 0
-        }
-        val out = FileOps.uniqueTarget(folder, if (format != 0 || lower.endsWith(".zip")) clean else "$clean.zip")
+        val packing = if (password != null) null else Tar.packingFor(clean)
+        val sevenZ = password == null && lower.endsWith(".7z")
+        val plainZip = packing == null && !sevenZ
+        val out = FileOps.uniqueTarget(folder, if (!plainZip || lower.endsWith(".zip")) clean else "$clean.zip")
         _state.update { it.copy(selected = emptySet()) }
         launchOp(R.string.compressing, true, { files.sumOf { FileOps.size(it) } }) { ticker ->
             try {
-                when (format) {
-                    1 -> Tar.create(files, out, true, ticker)
-                    2 -> Tar.create(files, out, false, ticker)
+                when {
+                    password != null -> EncryptedZip.create(files, out, password.toCharArray(), ticker)
+                    packing != null -> Tar.create(files, out, packing, ticker)
+                    sevenZ -> SevenZip.create(files, out, ticker)
                     else -> FileOps.zip(files, out, ticker)
                 }
             } catch (e: Throwable) {
@@ -940,13 +959,36 @@ class MainViewModel(private val app: Application) : AndroidViewModel(app) {
         }
     }
 
+    /** A ZIP in pieces (name.z01, name.z02 ... name.zip): one folder, or only files; [pieceBytes] each. */
+    fun splitZipSelected(name: String, pieceBytes: Long) {
+        if (refuseGranted()) return
+        val files = selectedFiles()
+        val folder = files.firstOrNull()?.parentFile ?: return
+        if (files.size > 1 && files.any { it.isDirectory }) {
+            emit(R.string.split_needs)
+            return
+        }
+        val clean = name.trim().ifEmpty { "archive" }
+        val out = FileOps.uniqueTarget(folder, if (clean.lowercase().endsWith(".zip")) clean else "$clean.zip")
+        _state.update { it.copy(selected = emptySet()) }
+        launchOp(R.string.compressing, true, { files.sumOf { FileOps.size(it) } }) { _ ->
+            EncryptedZip.createSplit(files, out, pieceBytes)
+        }
+    }
+
     fun unzipSelected() {
         val zip = selectedEntries().singleOrNull()?.localFileOrNull ?: return
         val folder = zip.parentFile ?: return
         val dst = FileOps.uniqueTarget(folder, Archives.baseName(zip.name))
         _state.update { it.copy(selected = emptySet()) }
         launchOp(R.string.extracting, true, { 0L }) { ticker ->
-            if (Tar.handles(zip.name)) Archives.extract(zip, emptyList(), "", dst, ticker) else FileOps.unzip(zip, dst, ticker)
+            // A plain ZIP keeps its own fast path. Everything else (tar, 7z, RAR, a password-protected ZIP) goes
+            // through Archives, which knows each format; 7z and RAR used to land in the ZIP code and unpack nothing.
+            val plainZip = Archives.isZipLike(zip.name) && !EncryptedZip.needsZip4j(zip)
+            if (plainZip) Archives.checkSpace(zip, emptyList(), dst)
+            extractCleaning(dst) {
+                if (plainZip) FileOps.unzip(zip, dst, ticker) else Archives.extract(zip, emptyList(), "", dst, ticker)
+            }
         }
     }
 
@@ -984,7 +1026,17 @@ class MainViewModel(private val app: Application) : AndroidViewModel(app) {
         val dst = FileOps.uniqueTarget(folder, Archives.baseName(archive.name))
         _state.update { it.copy(selected = emptySet()) }
         launchOp(R.string.extracting, true, { 0L }, false) { ticker ->
-            Archives.extract(archive, inners, loc.inner, dst, ticker)
+            extractCleaning(dst) { Archives.extract(archive, inners, loc.inner, dst, ticker) }
+        }
+    }
+
+    /** If the password is missing or wrong, the folder that was made for the files must not stay behind empty. */
+    private inline fun extractCleaning(dst: File, block: () -> Unit) {
+        try {
+            block()
+        } catch (e: ArchivePasswordRequired) {
+            if (dst.isDirectory && dst.list()?.isEmpty() == true) dst.delete()
+            throw e
         }
     }
 

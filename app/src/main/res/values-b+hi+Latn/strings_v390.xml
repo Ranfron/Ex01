@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dual_drag_label">%1$d chuni gayi</string>
+    <string name="dual_drop_title">%1$d chuni gayi: ab kya karein?</string>
+    <string name="dual_drop_copy">Yahan copy karein</string>
+    <string name="dual_drop_move">Yahan move karein</string>
+    <string name="dual_archive_remove">Files ZIP se nikaal di jayengi. Ise wapas nahi kiya ja sakta.</string>
+    <string name="subs_toggle">Subtitle on / off</string>
+</resources>

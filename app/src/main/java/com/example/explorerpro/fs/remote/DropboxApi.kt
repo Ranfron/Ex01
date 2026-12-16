@@ -24,8 +24,34 @@ object DropboxApi {
     const val AUTHORIZE = "https://www.dropbox.com/oauth2/authorize"
     const val TOKEN = "https://api.dropboxapi.com/oauth2/token"
 
-    /** Dropbox takes at most this many bytes in one upload; bigger files need upload sessions, which are not used yet. */
+    /** Dropbox takes at most this many bytes in one plain upload; bigger files are sent in pieces, in an upload session. */
     const val SIMPLE_UPLOAD_LIMIT = 150L * 1024 * 1024
+
+    /** The size of one piece of an upload session. Dropbox asks for a multiple of 4 MiB; small enough to keep in memory and repeat. */
+    const val CHUNK_SIZE = 8 * 1024 * 1024
+
+    /** Ask for a session: the first piece goes in the body. */
+    fun sessionStartArg(): String = json(mapOf("close" to false))
+
+    /** A middle piece, which starts [offset] bytes into the file. */
+    fun sessionAppendArg(sessionId: String, offset: Long): String =
+        json(mapOf("cursor" to mapOf("session_id" to sessionId, "offset" to offset), "close" to false))
+
+    /** The last piece (it may be empty) and the place where the finished file is put, replacing any file of that name. */
+    fun sessionFinishArg(sessionId: String, offset: Long, path: String): String =
+        json(
+            mapOf(
+                "cursor" to mapOf("session_id" to sessionId, "offset" to offset),
+                "commit" to mapOf("path" to path, "mode" to "overwrite", "autorename" to false, "mute" to true)
+            )
+        )
+
+    /** The session_id in the answer to a session start, or null when there is none. */
+    fun sessionId(body: String): String? =
+        (runCatching { MiniJson.parse(body) as? Map<*, *> }.getOrNull()?.get("session_id") as? String)?.takeIf { it.isNotEmpty() }
+
+    /** True for answers worth repeating: the service is busy or failed on its side. */
+    fun isRetryable(code: Int): Boolean = code == 429 || code == 408 || code in 500..599
 
     fun authorizeUrl(appKey: String, redirect: String, challenge: String, state: String): String =
         AUTHORIZE + "?client_id=" + enc(appKey) + "&response_type=code&token_access_type=offline" +
@@ -35,17 +61,21 @@ object DropboxApi {
     private fun enc(s: String): String = URLEncoder.encode(s, "UTF-8")
 
     /**
-     * A flat JSON object of strings, numbers, booleans and nulls. Every character above 0x7E is written as a \uXXXX escape,
+     * A JSON object of strings, numbers, booleans, nulls and objects of those. Every character above 0x7E is written as a \uXXXX escape,
      * which Dropbox requires in the Dropbox-API-Arg header and which is valid JSON in a body too.
      */
     fun json(fields: Map<String, Any?>): String =
         fields.entries.joinToString(",", "{", "}") { (k, v) -> quote(k) + ":" + value(v) }
+
+    private fun nested(fields: Map<*, *>): String =
+        fields.entries.joinToString(",", "{", "}") { (k, v) -> quote(k.toString()) + ":" + value(v) }
 
     private fun value(v: Any?): String = when (v) {
         null -> "null"
         is String -> quote(v)
         is Boolean -> v.toString()
         is Number -> v.toString()
+        is Map<*, *> -> nested(v)
         else -> throw IllegalArgumentException("Not a JSON value: $v")
     }
 

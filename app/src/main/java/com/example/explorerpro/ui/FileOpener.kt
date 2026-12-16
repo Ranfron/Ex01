@@ -22,8 +22,32 @@ import java.io.File
 /** Opening and sharing files through other apps (always with a content:// Uri from our FileProvider). */
 object FileOpener {
 
-    private fun uriFor(activity: Activity, file: File): Uri =
-        FileProvider.getUriForFile(activity, "${activity.packageName}.fileprovider", file)
+    /** A file too big to be copied on the spot, when it is outside the folders that file_paths.xml names. */
+    private const val MAX_SHARE_COPY = 64L * 1024 * 1024
+
+    private fun uriFor(activity: Activity, file: File): Uri {
+        val authority = "${activity.packageName}.fileprovider"
+        return try {
+            FileProvider.getUriForFile(activity, authority, file)
+        } catch (e: IllegalArgumentException) {
+            // Outside the folders of file_paths.xml (a file that only root could read, for example): hand over a copy.
+            FileProvider.getUriForFile(activity, authority, copyForSharing(activity, file, e))
+        }
+    }
+
+    private fun copyForSharing(activity: Activity, file: File, cause: IllegalArgumentException): File {
+        if (!file.isFile || file.length() > MAX_SHARE_COPY) throw cause
+        val dir = File(File(activity.cacheDir, "shared"), System.nanoTime().toString())
+        if (!dir.mkdirs()) throw cause
+        val copy = File(dir, file.name)
+        try {
+            file.copyTo(copy)
+        } catch (e: java.io.IOException) {
+            dir.deleteRecursively()
+            throw cause
+        }
+        return copy
+    }
 
     /**
      * Pictures, videos, songs and PDFs open in the built-in viewers (when that is on in Settings),

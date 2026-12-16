@@ -34,4 +34,60 @@
         <item name="colorPrimaryContainer">@color/accent_graphite_container</item>
         <item name="colorOnPrimaryContainer">@color/accent_graphite_on_container</item>
     </style>
+
+    <style name="Theme.ExplorerPro.Ruby" parent="Theme.ExplorerPro">
+        <item name="colorPrimary">@color/accent_ruby_primary</item>
+        <item name="colorOnPrimary">@color/accent_ruby_on_primary</item>
+        <item name="colorPrimaryContainer">@color/accent_ruby_container</item>
+        <item name="colorOnPrimaryContainer">@color/accent_ruby_on_container</item>
+    </style>
+
+    <style name="Theme.ExplorerPro.Ember" parent="Theme.ExplorerPro">
+        <item name="colorPrimary">@color/accent_ember_primary</item>
+        <item name="colorOnPrimary">@color/accent_ember_on_primary</item>
+        <item name="colorPrimaryContainer">@color/accent_ember_container</item>
+        <item name="colorOnPrimaryContainer">@color/accent_ember_on_container</item>
+    </style>
+
+    <style name="Theme.ExplorerPro.Gold" parent="Theme.ExplorerPro">
+        <item name="colorPrimary">@color/accent_gold_primary</item>
+        <item name="colorOnPrimary">@color/accent_gold_on_primary</item>
+        <item name="colorPrimaryContainer">@color/accent_gold_container</item>
+        <item name="colorOnPrimaryContainer">@color/accent_gold_on_container</item>
+    </style>
+
+    <style name="Theme.ExplorerPro.Lime" parent="Theme.ExplorerPro">
+        <item name="colorPrimary">@color/accent_lime_primary</item>
+        <item name="colorOnPrimary">@color/accent_lime_on_primary</item>
+        <item name="colorPrimaryContainer">@color/accent_lime_container</item>
+        <item name="colorOnPrimaryContainer">@color/accent_lime_on_container</item>
+    </style>
+
+    <style name="Theme.ExplorerPro.Ocean" parent="Theme.ExplorerPro">
+        <item name="colorPrimary">@color/accent_ocean_primary</item>
+        <item name="colorOnPrimary">@color/accent_ocean_on_primary</item>
+        <item name="colorPrimaryContainer">@color/accent_ocean_container</item>
+        <item name="colorOnPrimaryContainer">@color/accent_ocean_on_container</item>
+    </style>
+
+    <style name="Theme.ExplorerPro.Indigo" parent="Theme.ExplorerPro">
+        <item name="colorPrimary">@color/accent_indigo_primary</item>
+        <item name="colorOnPrimary">@color/accent_indigo_on_primary</item>
+        <item name="colorPrimaryContainer">@color/accent_indigo_container</item>
+        <item name="colorOnPrimaryContainer">@color/accent_indigo_on_container</item>
+    </style>
+
+    <style name="Theme.ExplorerPro.Orchid" parent="Theme.ExplorerPro">
+        <item name="colorPrimary">@color/accent_orchid_primary</item>
+        <item name="colorOnPrimary">@color/accent_orchid_on_primary</item>
+        <item name="colorPrimaryContainer">@color/accent_orchid_container</item>
+        <item name="colorOnPrimaryContainer">@color/accent_orchid_on_container</item>
+    </style>
+
+    <style name="Theme.ExplorerPro.Cocoa" parent="Theme.ExplorerPro">
+        <item name="colorPrimary">@color/accent_cocoa_primary</item>
+        <item name="colorOnPrimary">@color/accent_cocoa_on_primary</item>
+        <item name="colorPrimaryContainer">@color/accent_cocoa_container</item>
+        <item name="colorOnPrimaryContainer">@color/accent_cocoa_on_container</item>
+    </style>
 </resources>

@@ -33,6 +33,8 @@ import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.explorerpro.R
 import com.example.explorerpro.databinding.ActivityMainBinding
+import com.example.explorerpro.fs.ArchivePasswordRequired
+import com.example.explorerpro.fs.ArchivePasswords
 import com.example.explorerpro.fs.Archives
 import com.example.explorerpro.fs.Category
 import com.example.explorerpro.fs.Entry
@@ -120,6 +122,7 @@ class MainActivity : AppCompatActivity() {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
                 launch { vm.state.collect { render(it) } }
                 launch { vm.events.collect { showMessage(it) } }
+                launch { vm.passwordRequests.collect { askArchivePassword(it) } }
                 launch {
                     vm.undoOffer.collect { offer ->
                         if (offer != null && !offer.shown) {
@@ -488,6 +491,8 @@ class MainActivity : AppCompatActivity() {
             vis(R.id.actRestore, inTrash)
             vis(R.id.actRename, editable && one != null)
             vis(R.id.actCompress, editable)
+            vis(R.id.actCompressPw, editable)
+            vis(R.id.actCompressSplit, editable)
             vis(
                 R.id.actExtract,
                 inArc || (editable && one != null && one.kind == Kind.ARCHIVE && Archives.canExtract(one.name))
@@ -731,9 +736,19 @@ class MainActivity : AppCompatActivity() {
                 FileOpener.open(this@MainActivity, file)
             } catch (ex: CancellationException) {
                 throw ex
+            } catch (ex: ArchivePasswordRequired) {
+                askArchivePassword(MainViewModel.PasswordRequest(ex.archive, ex.wrong) { openArchiveRow(e) })
             } catch (ex: Exception) {
                 Toast.makeText(this@MainActivity, getString(R.string.error_fmt, ex.message ?: ""), Toast.LENGTH_LONG).show()
             }
+        }
+    }
+
+    /** Asks for an archive's password, remembers it until the app closes, and then repeats what was being done. */
+    private fun askArchivePassword(request: MainViewModel.PasswordRequest) {
+        PasswordDialog.archive(this, request.archive.name, request.wrong) { password ->
+            ArchivePasswords.put(request.archive, password)
+            request.retry()
         }
     }
 
@@ -751,7 +766,7 @@ class MainActivity : AppCompatActivity() {
     private val GRANT_BLOCKED = setOf(
         R.id.actCopy, R.id.actCut, R.id.actShare, R.id.actSendFolder, R.id.actMoveFolder,
         R.id.actReadQr, R.id.actVerifySum, R.id.actMakeSum, R.id.actFolderDiff, R.id.actCleanNames,
-        R.id.actRestore, R.id.actCompress, R.id.actExtract, R.id.actOpenWith, R.id.actBookmarkSel,
+        R.id.actRestore, R.id.actCompress, R.id.actCompressPw, R.id.actCompressSplit, R.id.actExtract, R.id.actOpenWith, R.id.actBookmarkSel,
         R.id.actBulkRename, R.id.actCopyPath, R.id.actBrowseArchive, R.id.actCompare, R.id.actPlayBg,
         R.id.actImageTools, R.id.actHex, R.id.actShred, R.id.actEncrypt, R.id.actDecrypt, R.id.actProps
     )
@@ -816,6 +831,25 @@ class MainActivity : AppCompatActivity() {
                 val chosen = vm.selectedEntries()
                 val base = if (chosen.size == 1) chosen[0].name.substringBeforeLast(".") else "archive"
                 Dialogs.input(this, R.string.zip_title, "$base.zip") { vm.zipSelected(it) }
+            }
+            R.id.actCompressPw -> {
+                val chosen = vm.selectedEntries()
+                val base = if (chosen.size == 1) chosen[0].name.substringBeforeLast(".") else "archive"
+                Dialogs.input(this, R.string.zip_title_pw, "$base.zip") { name ->
+                    PasswordDialog.zip(this) { password -> vm.zipSelected(name, password) }
+                }
+            }
+            R.id.actCompressSplit -> {
+                val chosen = vm.selectedEntries()
+                val base = if (chosen.size == 1) chosen[0].name.substringBeforeLast(".") else "archive"
+                Dialogs.input(this, R.string.zip_title, "$base.zip") { name ->
+                    val labels = resources.getStringArray(R.array.split_sizes)
+                    MaterialAlertDialogBuilder(this)
+                        .setTitle(R.string.split_size_title)
+                        .setItems(labels) { _, which -> vm.splitZipSelected(name, SplitSizes.bytes[which]) }
+                        .setNegativeButton(R.string.cancel, null)
+                        .show()
+                }
             }
             R.id.actExtract -> if (s.location is Location.Arc) vm.extractFromArchive(false) else vm.unzipSelected()
             R.id.actOpenWith -> vm.selectedEntries().singleOrNull()?.let { e ->

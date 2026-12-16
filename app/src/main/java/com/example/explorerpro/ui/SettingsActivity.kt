@@ -124,7 +124,15 @@ class SettingsActivity : AppCompatActivity() {
             binding.rbAccSaffron to R.color.accent_saffron_primary,
             binding.rbAccLotus to R.color.accent_lotus_primary,
             binding.rbAccPeepal to R.color.accent_peepal_primary,
-            binding.rbAccGraphite to R.color.accent_graphite_primary
+            binding.rbAccGraphite to R.color.accent_graphite_primary,
+            binding.rbAccRuby to R.color.accent_ruby_primary,
+            binding.rbAccEmber to R.color.accent_ember_primary,
+            binding.rbAccGold to R.color.accent_gold_primary,
+            binding.rbAccLime to R.color.accent_lime_primary,
+            binding.rbAccOcean to R.color.accent_ocean_primary,
+            binding.rbAccIndigo to R.color.accent_indigo_primary,
+            binding.rbAccOrchid to R.color.accent_orchid_primary,
+            binding.rbAccCocoa to R.color.accent_cocoa_primary
         )
         for ((button, colorRes) in swatches) {
             val dot = GradientDrawable().apply {
@@ -145,6 +153,14 @@ class SettingsActivity : AppCompatActivity() {
                 "lotus" -> R.id.rbAccLotus
                 "peepal" -> R.id.rbAccPeepal
                 "graphite" -> R.id.rbAccGraphite
+                "ruby" -> R.id.rbAccRuby
+                "ember" -> R.id.rbAccEmber
+                "gold" -> R.id.rbAccGold
+                "lime" -> R.id.rbAccLime
+                "ocean" -> R.id.rbAccOcean
+                "indigo" -> R.id.rbAccIndigo
+                "orchid" -> R.id.rbAccOrchid
+                "cocoa" -> R.id.rbAccCocoa
                 "dynamic" -> R.id.rbAccDynamic
                 else -> R.id.rbAccSapphire
             }
@@ -182,6 +198,14 @@ class SettingsActivity : AppCompatActivity() {
         R.id.rbAccLotus -> "lotus"
         R.id.rbAccPeepal -> "peepal"
         R.id.rbAccGraphite -> "graphite"
+        R.id.rbAccRuby -> "ruby"
+        R.id.rbAccEmber -> "ember"
+        R.id.rbAccGold -> "gold"
+        R.id.rbAccLime -> "lime"
+        R.id.rbAccOcean -> "ocean"
+        R.id.rbAccIndigo -> "indigo"
+        R.id.rbAccOrchid -> "orchid"
+        R.id.rbAccCocoa -> "cocoa"
         R.id.rbAccDynamic -> "dynamic"
         else -> "sapphire"
     }

@@ -3,6 +3,76 @@
 Versions 1.7.0 to 1.16.0 were written and checked in this project's working files. Since 1.20.1 the code compiles
 on GitHub Actions (the `build-apk` job); 2.0.0 is the first version in which the release build goes all the way through.
 
+## 3.12.0
+**Still written without an Android toolchain: not compiled or run.** This version also had a line-by-line review of the code
+of 3.9 to 3.11 against the APIs it calls (zip4j, junrar, Commons Compress, the Android PiP and drag APIs), which found no
+further errors; a compiler is still the real test.
+- New: **split ZIP** (`EncryptedZip.createSplit`, zip4j): one folder, or only files, in pieces of a chosen size; read through
+  zip4j (`isSplit` reads only the end-of-central-directory record, so ordinary ZIPs are not parsed twice). Selection menu entry
+  "Compress to split ZIP". `needsZip4j` now means "encrypted or in pieces".
+- Tests added: `SplitZipTest`.
+
+## 3.11.0
+**Still written without an Android toolchain: not compiled or run.** The WebDAV server is the exception in one respect: it
+has end-to-end tests (`WebDavServerTest`, real sockets, JVM), which only run once the project is built.
+- New: **WebDAV** on the Wi-Fi server (`WebDav`, `HttpFileServer.handleDav`): OPTIONS, PROPFIND (depth 0 / 1), PUT (written to a
+  scratch file and renamed, so a dropped connection leaves nothing half-written), MKCOL, DELETE, MOVE, COPY (Destination and
+  Overwrite headers), PROPPATCH and LOCK / UNLOCK (accepted, not enforced). Changes need "Allow uploads"; everything stays
+  inside the shared folder (`resolve`), the PIN and the wrong-password block apply as before.
+- Fixed: the server closed the connection abruptly after an answer that was sent without reading the request body; unread
+  data made the system reset the connection and the client could lose the answer. It now ends cleanly (`drain`).
+- New: **Zstandard** (`.tar.zst`, `.tzst`, `.zst`) read and create, `zstd-jni` 1.5.6-4 (AAR). New keep rule for R8.
+- New: keyboard / TV-remote focus outline on file rows (`bg_item`).
+- Tests added: `WebDavTest`, `WebDavServerTest`; Zstandard name rules in `CreateFormatsTest` / `Lz4ArchiveTest` (the stream
+  itself needs the native library and cannot be tested on the JVM).
+- Not done: split ZIP (needs the choice of piece size and a reader that joins the pieces).
+
+## 3.10.0
+More features from the comparison (`docs/COMPARISON.md`). **Still written without an Android toolchain: not compiled or
+run.** Run `build-apk` and `test` in GitHub Actions and try the new gestures on a phone before releasing.
+- New: **drag and drop between the two panes**. Long-press an already selected row to pick up the whole selection; the other
+  pane is the drop target; a dialog asks Copy or Move. `transfer()` now takes the source and target pane.
+- New: **change a ZIP in place** with zip4j (`ZipEdit`): add files / folders (two panes), remove entries (two panes). Plain
+  ZIP only; a password-protected ZIP can only lose entries.
+- New: create **.7z** (Commons Compress, LZMA2), **.tar.xz**, **.tar.bz2**, **.tar.lz4** (`Tar.Packing`, `SevenZip.create`).
+- New: **free-space check before extracting** a ZIP / 7z / RAR (`SpaceCheck`; a 32 MiB margin; tar is not measured).
+- New: **SRT subtitles** drawn by the player itself (`SrtParser`; VideoView's own subtitle API is not public).
+- New: play / pause button in the picture-in-picture window.
+- New: the two-panes screen asks for archive passwords (browse, open, extract) and repeats the action.
+- Tests added: `CreateFormatsTest`, `ZipEditTest`, `SpaceCheckTest`, `SrtParserTest`.
+
+## 3.9.0
+Features from the comparison with nine other open-source file managers (`docs/COMPARISON.md`). Package name, API level and
+signing are unchanged. **Written without an Android toolchain: not compiled or run.** Let the GitHub Actions `build-apk`
+and `test` jobs pass, and try the new screens on a phone, before releasing.
+- New: **password-protected archives**. ZIP (zip4j 2.11.5: ZipCrypto and AES), 7z (Commons Compress) and RAR 4 (junrar).
+  `ArchivePasswordRequired` makes the screen ask for the password and repeat what it was doing; the password is kept in
+  memory only (`ArchivePasswords`). A wrong password is detected (zip4j error, 7z decoder errors, the CRC stored in a RAR).
+- New: **Compress to ZIP with password** (selection menu): AES-256, folders kept, links skipped, can be cancelled.
+- Fixed: Extract on a local `.7z` / `.rar` ran the ZIP reader and unpacked nothing. It now goes through `Archives`.
+- Fixed: `.tbz2`, `.tbz`, `.txz` were not counted as archives, so they had no Extract button.
+- New: **LZ4** (`.tar.lz4`, `.tlz4`, `.lz4`), read with Commons Compress.
+- New: **Dropbox upload sessions** for files over 150 MB (8 MiB pieces, three tries each).
+- New: **picture-in-picture** video; `onPause` no longer stops a video that is in the small window.
+- New: **Android TV** launcher entry and banner (basic; D-pad navigation of every screen has not been checked).
+- New: eight accent colours; `docs/tools/contrast_check.py` passes for all of them.
+- Security: FileProvider paths narrowed from the whole filesystem root to `/storage`, `/mnt` and the app's own folders; a
+  file outside them is shared as a copy in the cache.
+- CI: a non-blocking `minified` job builds the release APK with R8 on (`-Pminify=true`).
+- Tests added: `EncryptedZipTest`, `ArchivePasswordsTest`, `Lz4ArchiveTest`, `PipParamsTest`, more cases in `DropboxApiTest`.
+
+## 3.8.1
+Fixes found while comparing ExplorerPro with nine other open-source file managers (`docs/COMPARISON.md`). No existing
+behaviour was removed; package name and signing are unchanged.
+- Fixed: **`http://` WebDAV connections never opened** on Android 9 and newer. The app saved them (with a warning, and
+  "Find on Wi-Fi" fills in `http://<ip>:<port>/`) but the system refused every cleartext request. A network security
+  config now allows it. Only the system certificate authorities are trusted, so `https://` is checked exactly as before.
+- Faster: **folder listing**. `Entry.of` reads size, type and date with one attribute call instead of three `File` calls;
+  symbolic links are followed as before and unreadable files fall back to the old calls. New test class `EntryOfTest`.
+- Docs: `COMPARISON.md` rewritten for 3.8 (the old one was written for 3.1 and still said S3 was missing).
+- Not compiled or run when this change was made (no Android toolchain was available): let the GitHub Actions
+  `build-apk` and `test` jobs run before releasing.
+
 ## 3.8.0
 Enhancements, each with unit tests. Nothing was removed, and no existing behaviour changed except where it is listed here.
 - New: **search inside documents**. "Search inside files" now also reads Word, Excel, PowerPoint, OpenDocument and EPUB files

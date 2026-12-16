@@ -149,7 +149,7 @@ object Prefs {
         sp(context).edit().putString(key, list.joinToString("\n")).apply()
     }
 
-    /** The accent the user picked: sapphire (default), monsoon, saffron, lotus, peepal, graphite or dynamic. */
+    /** The accent the user picked: sapphire (default), monsoon, saffron, lotus, peepal, graphite, ruby, ember, gold, lime, ocean, indigo, orchid, cocoa or dynamic. */
     fun accent(context: Context): String = sp(context).getString("accent", "sapphire") ?: "sapphire"
 
     fun setAccent(context: Context, id: String) {

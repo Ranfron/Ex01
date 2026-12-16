@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="compress_split">टुकड़ों वाली ZIP में संपीड़ित करें…</string>
+    <string name="split_size_title">हर टुकड़े का आकार चुनें</string>
+    <string name="split_needs">टुकड़ों में बाँटने के लिए एक फ़ोल्डर या सिर्फ़ फ़ाइलें चुनें</string>
+    <string-array name="split_sizes">
+        <item>25 MB (ई-मेल के लिए)</item>
+        <item>100 MB</item>
+        <item>650 MB (एक CD)</item>
+        <item>1 GB</item>
+        <item>4 GB (FAT32 कार्ड की सबसे बड़ी फ़ाइल)</item>
+    </string-array>
+</resources>

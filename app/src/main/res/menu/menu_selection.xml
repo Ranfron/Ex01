@@ -97,6 +97,16 @@
         app:showAsAction="never" />
 
     <item
+        android:id="@+id/actCompressPw"
+        android:title="@string/compress_pw"
+        app:showAsAction="never" />
+
+    <item
+        android:id="@+id/actCompressSplit"
+        android:title="@string/compress_split"
+        app:showAsAction="never" />
+
+    <item
         android:id="@+id/actExtract"
         android:title="@string/extract"
         app:showAsAction="never" />

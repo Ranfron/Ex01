@@ -1,7 +1,26 @@
 <?xml version="1.0" encoding="utf-8"?>
 <paths>
-    <!-- Files from anywhere on the device can be opened or shared with other apps. -->
+    <!--
+      What other apps can be given a link to: the phone's storage and SD cards (/storage, /mnt) and the app's own
+      folders. Before 3.9 the whole filesystem root was named here. A file outside these folders (one that was only
+      readable as root, say) is shared as a copy in the cache, see FileOpener.
+    -->
     <root-path
-        name="root"
+        name="storage"
+        path="storage" />
+    <root-path
+        name="mnt"
+        path="mnt" />
+    <files-path
+        name="files"
+        path="." />
+    <cache-path
+        name="cache"
+        path="." />
+    <external-files-path
+        name="external_files"
+        path="." />
+    <external-cache-path
+        name="external_cache"
         path="." />
 </paths>

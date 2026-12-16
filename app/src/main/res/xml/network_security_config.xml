@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Network security policy.
+
+  Plain http:// is allowed because the user can save a WebDAV connection with an http:// address (a NAS or a
+  router on the home Wi-Fi), and "Find on Wi-Fi" fills in http://<ip>:<port>/ for the servers it finds. Since
+  Android 9 an app that does not say so has every cleartext request refused by the system, so those
+  connections could be saved but never opened. A warning is shown when such a connection is saved.
+
+  Certificates stay as strict as the platform default: only the system's certificate authorities are trusted
+  (no user-installed ones), so https:// connections are checked exactly as before.
+-->
+<network-security-config xmlns:tools="http://schemas.android.com/tools">
+    <base-config
+        cleartextTrafficPermitted="true"
+        tools:ignore="InsecureBaseConfiguration">
+        <trust-anchors>
+            <certificates src="system" />
+        </trust-anchors>
+    </base-config>
+</network-security-config>

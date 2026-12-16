@@ -16,7 +16,7 @@ import java.util.zip.GZIPInputStream
 import java.util.zip.GZIPOutputStream
 
 /**
- * .tar, .tar.gz, .tgz and single .gz files, without any library. Reading understands the usual
+ * .tar, .tar.gz, .tgz and single .gz files, without any library (bzip2, xz and LZ4 use Commons Compress). Reading understands the usual
  * dialects (ustar, GNU long names, PAX headers, base-256 sizes); writing makes standard ustar / PAX
  * archives that every tar program opens. Links, devices and other special entries are skipped on
  * purpose: they are never created when unpacking.
@@ -33,10 +33,11 @@ object Tar {
         val n = name.lowercase()
         return n.endsWith(".tar") || n.endsWith(".tar.gz") || n.endsWith(".tgz") ||
             n.endsWith(".tar.bz2") || n.endsWith(".tbz2") || n.endsWith(".tbz") ||
-            n.endsWith(".tar.xz") || n.endsWith(".txz")
+            n.endsWith(".tar.xz") || n.endsWith(".txz") || n.endsWith(".tar.lz4") || n.endsWith(".tlz4") ||
+            n.endsWith(".tar.zst") || n.endsWith(".tzst")
     }
 
-    /** A lone compressed file (.gz, .bz2 or .xz): one file, not an archive of several. */
+    /** A lone compressed file (.gz, .bz2, .xz, .lz4 or .zst): one file, not an archive of several. */
     fun isGzipOnly(name: String): Boolean = suffixOf(name).isNotEmpty() && !isTar(name)
 
     fun handles(name: String): Boolean = isTar(name) || isGzipOnly(name)
@@ -65,6 +66,12 @@ object Tar {
                 org.apache.commons.compress.compressors.bzip2.BZip2CompressorInputStream(raw)
             at(0, 0xFD) && at(1, '7'.code) && at(2, 'z'.code) && at(3, 'X'.code) && at(4, 'Z'.code) && at(5, 0) ->
                 org.apache.commons.compress.compressors.xz.XZCompressorInputStream(raw)
+            // LZ4 frame: 04 22 4D 18 (the format of the lz4 command line tool)
+            at(0, 0x04) && at(1, 0x22) && at(2, 0x4D) && at(3, 0x18) ->
+                org.apache.commons.compress.compressors.lz4.FramedLZ4CompressorInputStream(raw)
+            // Zstandard frame: 28 B5 2F FD (needs the zstd-jni library, which carries its own native code)
+            at(0, 0x28) && at(1, 0xB5) && at(2, 0x2F) && at(3, 0xFD) ->
+                org.apache.commons.compress.compressors.zstandard.ZstdCompressorInputStream(raw)
             else -> raw
         }
     }
@@ -269,19 +276,21 @@ object Tar {
         return items
     }
 
-    /** The stream of one compressed file (.gz, .bz2 or .xz), decompressed. */
+    /** The stream of one compressed file (.gz, .bz2, .xz or .lz4), decompressed. */
     private fun openSingle(file: File): InputStream {
         val buffered = BufferedInputStream(FileInputStream(file), 64 * 1024)
         return when (suffixOf(file.name)) {
             ".bz2" -> org.apache.commons.compress.compressors.bzip2.BZip2CompressorInputStream(buffered)
             ".xz" -> org.apache.commons.compress.compressors.xz.XZCompressorInputStream(buffered)
+            ".lz4" -> org.apache.commons.compress.compressors.lz4.FramedLZ4CompressorInputStream(buffered)
+            ".zst" -> org.apache.commons.compress.compressors.zstandard.ZstdCompressorInputStream(buffered)
             else -> GZIPInputStream(buffered)
         }
     }
 
     /** The compression suffix of a single file, or "" when there is none. */
     private fun suffixOf(name: String): String =
-        listOf(".bz2", ".xz", ".gz").firstOrNull { name.lowercase().endsWith(it) } ?: ""
+        listOf(".bz2", ".xz", ".gz", ".lz4", ".zst").firstOrNull { name.lowercase().endsWith(it) } ?: ""
 
     private fun gzipInnerName(file: File): String =
         file.name.substring(0, file.name.length - suffixOf(file.name).length).ifEmpty { "file" }
@@ -397,11 +406,38 @@ object Tar {
 
     // ───────────────────────────── writing ─────────────────────────────
 
+    /** How a new .tar is compressed. */
+    enum class Packing { NONE, GZIP, BZIP2, XZ, LZ4, ZSTD }
+
+    /** The packing that a name asks for (".tar.xz" gives XZ), or null when the name is not a tar name. */
+    fun packingFor(name: String): Packing? {
+        val n = name.lowercase()
+        return when {
+            n.endsWith(".tar.gz") || n.endsWith(".tgz") -> Packing.GZIP
+            n.endsWith(".tar.bz2") || n.endsWith(".tbz2") || n.endsWith(".tbz") -> Packing.BZIP2
+            n.endsWith(".tar.xz") || n.endsWith(".txz") -> Packing.XZ
+            n.endsWith(".tar.lz4") || n.endsWith(".tlz4") -> Packing.LZ4
+            n.endsWith(".tar.zst") || n.endsWith(".tzst") -> Packing.ZSTD
+            n.endsWith(".tar") -> Packing.NONE
+            else -> null
+        }
+    }
+
+    fun create(files: List<File>, out: File, gzip: Boolean, t: FileOps.Ticker) =
+        create(files, out, if (gzip) Packing.GZIP else Packing.NONE, t)
+
     /** Packs [files] (folders with everything in them) into [out]. A half-written archive is the caller's to delete. */
-    fun create(files: List<File>, out: File, gzip: Boolean, t: FileOps.Ticker) {
+    fun create(files: List<File>, out: File, packing: Packing, t: FileOps.Ticker) {
         val outPath = out.canonicalPath
         val raw = BufferedOutputStream(FileOutputStream(out), 64 * 1024)
-        val stream: OutputStream = if (gzip) GZIPOutputStream(raw, 64 * 1024) else raw
+        val stream: OutputStream = when (packing) {
+            Packing.NONE -> raw
+            Packing.GZIP -> GZIPOutputStream(raw, 64 * 1024)
+            Packing.BZIP2 -> org.apache.commons.compress.compressors.bzip2.BZip2CompressorOutputStream(raw)
+            Packing.XZ -> org.apache.commons.compress.compressors.xz.XZCompressorOutputStream(raw)
+            Packing.LZ4 -> org.apache.commons.compress.compressors.lz4.FramedLZ4CompressorOutputStream(raw)
+            Packing.ZSTD -> org.apache.commons.compress.compressors.zstandard.ZstdCompressorOutputStream(raw)
+        }
         stream.use { w ->
             val buf = ByteArray(64 * 1024)
 

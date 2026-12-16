@@ -56,4 +56,6 @@
 # annotations, the eddsa security provider lists its classes as text), so R8 must not rename or remove them.
 -keep class net.engio.mbassy.** { *; }
 -keep class net.i2p.crypto.eddsa.** { *; }
+# zstd-jni is called from native code, which looks up its classes and fields by name.
+-keep class com.github.luben.zstd.** { *; }
 -keepattributes *Annotation*,Signature,InnerClasses,EnclosingMethod,Exceptions

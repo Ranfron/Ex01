@@ -43,6 +43,61 @@ object PasswordDialog {
         }
     }
 
+    /** A password for an archive that is being opened. [wrong] = the last one did not work: say so and ask again. */
+    fun archive(activity: Activity, name: String, wrong: Boolean, onOk: (password: String) -> Unit) {
+        val binding = DialogPasswordBinding.inflate(LayoutInflater.from(activity))
+        binding.tilConfirm.showIf(false)
+        binding.cbDeleteOriginal.showIf(false)
+        binding.tvVaultNote.showIf(false)
+        if (wrong) binding.tilPassword.error = activity.getString(R.string.archive_password_wrong)
+        val dialog = MaterialAlertDialogBuilder(activity)
+            .setTitle(activity.getString(R.string.archive_password_title, name))
+            .setView(binding.root)
+            .setPositiveButton(R.string.ok, null) // set below, so an empty field does not close the dialog
+            .setNegativeButton(R.string.cancel, null)
+            .create()
+        dialog.window?.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_VISIBLE)
+        dialog.show()
+        dialog.getButton(DialogInterface.BUTTON_POSITIVE).setOnClickListener {
+            val password = binding.etPassword.text?.toString().orEmpty()
+            if (password.isEmpty()) {
+                binding.tilPassword.error = activity.getString(R.string.vault_too_short)
+            } else {
+                dialog.dismiss()
+                onOk(password)
+            }
+        }
+    }
+
+    /** Making a password-protected ZIP: the password twice. */
+    fun zip(activity: Activity, onOk: (password: String) -> Unit) {
+        val binding = DialogPasswordBinding.inflate(LayoutInflater.from(activity))
+        binding.cbDeleteOriginal.showIf(false)
+        binding.tvVaultNote.showIf(false)
+        val dialog = MaterialAlertDialogBuilder(activity)
+            .setTitle(R.string.zip_password_title)
+            .setView(binding.root)
+            .setPositiveButton(R.string.ok, null)
+            .setNegativeButton(R.string.cancel, null)
+            .create()
+        dialog.window?.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_VISIBLE)
+        dialog.show()
+        dialog.getButton(DialogInterface.BUTTON_POSITIVE).setOnClickListener {
+            val password = binding.etPassword.text?.toString().orEmpty()
+            val confirm = binding.etConfirm.text?.toString().orEmpty()
+            binding.tilPassword.error = null
+            binding.tilConfirm.error = null
+            if (password.length < MIN_LENGTH) {
+                binding.tilPassword.error = activity.getString(R.string.vault_too_short)
+            } else if (password != confirm) {
+                binding.tilConfirm.error = activity.getString(R.string.vault_mismatch)
+            } else {
+                dialog.dismiss()
+                onOk(password)
+            }
+        }
+    }
+
     /** Decrypting: one password. */
     fun decrypt(activity: Activity, name: String, onOk: (password: String) -> Unit) {
         val binding = DialogPasswordBinding.inflate(LayoutInflater.from(activity))

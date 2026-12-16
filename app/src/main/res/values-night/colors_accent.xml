@@ -20,4 +20,37 @@
     <color name="accent_graphite_on_primary">#FF242C3A</color>
     <color name="accent_graphite_container">#FF3B4352</color>
     <color name="accent_graphite_on_container">#FFDCE2EE</color>
+    <!-- More accent presets (3.9, dark) -->
+    <color name="accent_ruby_primary">#FFD76070</color>
+    <color name="accent_ruby_on_primary">#FF39050C</color>
+    <color name="accent_ruby_container">#FF5A161F</color>
+    <color name="accent_ruby_on_container">#FFFBD0D6</color>
+    <color name="accent_ember_primary">#FFD67C5C</color>
+    <color name="accent_ember_on_primary">#FF391205</color>
+    <color name="accent_ember_container">#FF5A2816</color>
+    <color name="accent_ember_on_container">#FFFBDBD0</color>
+    <color name="accent_gold_primary">#FFD6BA5C</color>
+    <color name="accent_gold_on_primary">#FF392C05</color>
+    <color name="accent_gold_container">#FF5A4A16</color>
+    <color name="accent_gold_on_container">#FFFBF1D0</color>
+    <color name="accent_lime_primary">#FFA5D65C</color>
+    <color name="accent_lime_on_primary">#FF243905</color>
+    <color name="accent_lime_container">#FF3F5A16</color>
+    <color name="accent_lime_on_container">#FFEAFBD0</color>
+    <color name="accent_ocean_primary">#FF5C9DD6</color>
+    <color name="accent_ocean_on_primary">#FF052039</color>
+    <color name="accent_ocean_container">#FF163A5A</color>
+    <color name="accent_ocean_on_container">#FFD0E7FB</color>
+    <color name="accent_indigo_primary">#FF787FDD</color>
+    <color name="accent_indigo_on_primary">#FF050839</color>
+    <color name="accent_indigo_container">#FF161B5A</color>
+    <color name="accent_indigo_on_container">#FFD0D3FB</color>
+    <color name="accent_orchid_primary">#FFBE5CD6</color>
+    <color name="accent_orchid_on_primary">#FF2E0539</color>
+    <color name="accent_orchid_container">#FF4C165A</color>
+    <color name="accent_orchid_on_container">#FFF3D0FB</color>
+    <color name="accent_cocoa_primary">#FFBD9275</color>
+    <color name="accent_cocoa_on_primary">#FF391905</color>
+    <color name="accent_cocoa_container">#FF5A3116</color>
+    <color name="accent_cocoa_on_container">#FFFBE1D0</color>
 </resources>

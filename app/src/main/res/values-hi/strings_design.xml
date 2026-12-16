@@ -8,4 +8,13 @@
     <string name="accent_peepal">पीपल हरा</string>
     <string name="accent_graphite">ग्रेफ़ाइट</string>
     <string name="accent_dynamic">वॉलपेपर के रंग (Android 12 और उसके बाद)</string>
+    <!-- More accents (3.9) -->
+    <string name="accent_ruby">माणिक लाल</string>
+    <string name="accent_ember">अंगारा नारंगी</string>
+    <string name="accent_gold">सुनहरा</string>
+    <string name="accent_lime">नीबू हरा</string>
+    <string name="accent_ocean">सागर नीला</string>
+    <string name="accent_indigo">इंडिगो</string>
+    <string name="accent_orchid">ऑर्किड बैंगनी</string>
+    <string name="accent_cocoa">कोको भूरा</string>
 </resources>

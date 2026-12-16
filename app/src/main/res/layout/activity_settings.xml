@@ -180,6 +180,70 @@
                     android:text="@string/accent_graphite"
                     android:textAppearance="?attr/textAppearanceBodyLarge" />
                 <RadioButton
+                    android:id="@+id/rbAccRuby"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:drawablePadding="12dp"
+                    android:minHeight="48dp"
+                    android:text="@string/accent_ruby"
+                    android:textAppearance="?attr/textAppearanceBodyLarge" />
+                <RadioButton
+                    android:id="@+id/rbAccEmber"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:drawablePadding="12dp"
+                    android:minHeight="48dp"
+                    android:text="@string/accent_ember"
+                    android:textAppearance="?attr/textAppearanceBodyLarge" />
+                <RadioButton
+                    android:id="@+id/rbAccGold"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:drawablePadding="12dp"
+                    android:minHeight="48dp"
+                    android:text="@string/accent_gold"
+                    android:textAppearance="?attr/textAppearanceBodyLarge" />
+                <RadioButton
+                    android:id="@+id/rbAccLime"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:drawablePadding="12dp"
+                    android:minHeight="48dp"
+                    android:text="@string/accent_lime"
+                    android:textAppearance="?attr/textAppearanceBodyLarge" />
+                <RadioButton
+                    android:id="@+id/rbAccOcean"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:drawablePadding="12dp"
+                    android:minHeight="48dp"
+                    android:text="@string/accent_ocean"
+                    android:textAppearance="?attr/textAppearanceBodyLarge" />
+                <RadioButton
+                    android:id="@+id/rbAccIndigo"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:drawablePadding="12dp"
+                    android:minHeight="48dp"
+                    android:text="@string/accent_indigo"
+                    android:textAppearance="?attr/textAppearanceBodyLarge" />
+                <RadioButton
+                    android:id="@+id/rbAccOrchid"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:drawablePadding="12dp"
+                    android:minHeight="48dp"
+                    android:text="@string/accent_orchid"
+                    android:textAppearance="?attr/textAppearanceBodyLarge" />
+                <RadioButton
+                    android:id="@+id/rbAccCocoa"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:drawablePadding="12dp"
+                    android:minHeight="48dp"
+                    android:text="@string/accent_cocoa"
+                    android:textAppearance="?attr/textAppearanceBodyLarge" />
+                <RadioButton
                     android:id="@+id/rbAccDynamic"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"

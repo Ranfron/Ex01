@@ -78,4 +78,45 @@ class DropboxApiTest {
         assertTrue(url.contains("token_access_type=offline"))
         assertTrue(url.contains("state=st"))
     }
+
+    @Test
+    fun jsonCanHoldAnObjectInsideAnObject() {
+        assertEquals(
+            "{\"cursor\":{\"session_id\":\"AAA\",\"offset\":8388608},\"close\":false}",
+            DropboxApi.sessionAppendArg("AAA", 8L * 1024 * 1024)
+        )
+    }
+
+    @Test
+    fun theUploadSessionArgumentsAreWhatDropboxExpects() {
+        assertEquals("{\"close\":false}", DropboxApi.sessionStartArg())
+        assertEquals(
+            "{\"cursor\":{\"session_id\":\"S1\",\"offset\":16777216}," +
+                "\"commit\":{\"path\":\"/Fotos/caf\\u00e9.mp4\",\"mode\":\"overwrite\",\"autorename\":false,\"mute\":true}}",
+            DropboxApi.sessionFinishArg("S1", 16L * 1024 * 1024, "/Fotos/café.mp4")
+        )
+    }
+
+    @Test
+    fun theSessionIdIsReadFromTheAnswer() {
+        assertEquals("pid_upload_session:ABC", DropboxApi.sessionId("{\"session_id\": \"pid_upload_session:ABC\"}"))
+        assertNull(DropboxApi.sessionId("{\"session_id\": \"\"}"))
+        assertNull(DropboxApi.sessionId("{}"))
+        assertNull(DropboxApi.sessionId("not json"))
+    }
+
+    @Test
+    fun onlyBusyOrFailingAnswersAreRepeated() {
+        assertTrue(DropboxApi.isRetryable(429))
+        assertTrue(DropboxApi.isRetryable(503))
+        assertTrue(!DropboxApi.isRetryable(400))
+        assertTrue(!DropboxApi.isRetryable(401))
+        assertTrue(!DropboxApi.isRetryable(409))
+    }
+
+    @Test
+    fun aPieceIsAMultipleOfFourMebibytes() {
+        assertEquals(0, DropboxApi.CHUNK_SIZE % (4 * 1024 * 1024))
+        assertTrue(DropboxApi.CHUNK_SIZE.toLong() < DropboxApi.SIMPLE_UPLOAD_LIMIT)
+    }
 }

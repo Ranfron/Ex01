@@ -3,15 +3,25 @@
 
 package com.example.explorerpro.ui
 
+import android.app.PendingIntent
+import android.app.PictureInPictureParams
+import android.app.RemoteAction
+import android.content.BroadcastReceiver
 import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
+import android.content.pm.PackageManager
 import android.content.res.ColorStateList
 import android.graphics.Color
+import android.graphics.drawable.Icon
 import android.media.MediaPlayer
 import android.media.PlaybackParams
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.util.Rational
 import android.view.MenuItem
+import androidx.core.content.ContextCompat
 import android.view.View
 import android.view.WindowManager
 import android.widget.SeekBar
@@ -22,6 +32,7 @@ import androidx.lifecycle.lifecycleScope
 import com.example.explorerpro.R
 import com.example.explorerpro.databinding.ActivityMediaPlayerBinding
 import com.example.explorerpro.fs.FileKinds
+import com.example.explorerpro.fs.SrtParser
 import com.example.explorerpro.fs.Kind
 import com.example.explorerpro.fs.MediaInfo
 import com.example.explorerpro.media.MusicHub
@@ -44,6 +55,9 @@ class MediaPlayerActivity : AppCompatActivity() {
     companion object {
         /** A saved place closer to the start than this is not worth carrying on from. */
         private const val RESUME_MIN_MS = 5_000
+
+        /** Sent by the play / pause button of the picture-in-picture window. */
+        private const val ACTION_PIP_TOGGLE = "com.example.explorerpro.PIP_TOGGLE"
 
         /** The controls fade this long after the last touch, while the video plays. */
         private const val CONTROLS_HIDE_MS = 3_500L
@@ -68,10 +82,32 @@ class MediaPlayerActivity : AppCompatActivity() {
     private var controlsShown = true
     private var userSeeking = false
 
+    /** True while the video is in the small picture-in-picture window; the controls are hidden there. */
+    private var inPip = false
+    private var pipReceiverOn = false
+
+    /** The subtitles of the video that is playing (from an .srt next to it), and whether they are shown. */
+    private var cues: List<SrtParser.Cue> = emptyList()
+    private var subtitlesOn = true
+
+    /** The play / pause button of the small window sends this. */
+    private val pipReceiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context?, intent: Intent?) {
+            if (intent?.action != ACTION_PIP_TOGGLE || !::binding.isInitialized) return
+            if (binding.video.isPlaying) binding.video.pause() else binding.video.start()
+            updatePlayButton()
+            updatePipActions()
+        }
+    }
+
     /** Keeps the seek bar and the time in step with the video, a few times a second. */
     private val tick = object : Runnable {
         override fun run() {
-            if (::binding.isInitialized) updateProgress()
+            if (::binding.isInitialized) {
+                syncPip()
+                updateProgress()
+                updateSubtitle()
+            }
             main.postDelayed(this, PROGRESS_TICK_MS)
         }
     }
@@ -156,6 +192,7 @@ class MediaPlayerActivity : AppCompatActivity() {
         binding.ivAudio.showIf(isAudio)
         if (isAudio) showCover(file)
         binding.toolbar.menu.findItem(R.id.actPlayBg)?.isVisible = isAudio
+        binding.toolbar.menu.findItem(R.id.actPip)?.isVisible = !isAudio && pipSupported()
         binding.btnPrev.isEnabled = target > 0
         binding.btnNext.isEnabled = target + 1 < paths.size
         if (MusicHub.state.value.active) MusicService.stop(this) // never two players at once
@@ -163,6 +200,33 @@ class MediaPlayerActivity : AppCompatActivity() {
         binding.video.start()
         setControls(true)
         scheduleHide()
+        loadSubtitles(file, isAudio)
+    }
+
+    /** Looks for movie.srt next to movie.mp4 and, when there is one, shows its lines at the right time. */
+    private fun loadSubtitles(file: File, isAudio: Boolean) {
+        cues = emptyList()
+        binding.tvSubtitle.showIf(false)
+        binding.toolbar.menu.findItem(R.id.actSubs)?.isVisible = false
+        if (isAudio) return
+        lifecycleScope.launch {
+            val loaded = withContext(Dispatchers.IO) {
+                SrtParser.findFor(file)?.let { runCatching { SrtParser.parse(SrtParser.read(it)) }.getOrNull() } ?: emptyList()
+            }
+            if (paths.getOrNull(index) != file.path) return@launch // another video was chosen meanwhile
+            cues = loaded
+            binding.toolbar.menu.findItem(R.id.actSubs)?.isVisible = loaded.isNotEmpty()
+        }
+    }
+
+    private fun updateSubtitle() {
+        val cue = if (subtitlesOn && cues.isNotEmpty()) SrtParser.cueAt(cues, binding.video.currentPosition.toLong()) else null
+        if (cue == null) {
+            binding.tvSubtitle.showIf(false)
+        } else {
+            if (binding.tvSubtitle.text.toString() != cue.text) binding.tvSubtitle.text = cue.text
+            binding.tvSubtitle.showIf(true)
+        }
     }
 
     /** The album picture a song carries. Without one, the plain note icon is shown. */
@@ -242,6 +306,11 @@ class MediaPlayerActivity : AppCompatActivity() {
     private fun onMenuItem(item: MenuItem): Boolean {
         when (item.itemId) {
             R.id.actPlayBg -> playInBackground()
+            R.id.actPip -> enterPip(requirePlaying = false)
+            R.id.actSubs -> {
+                subtitlesOn = !subtitlesOn
+                updateSubtitle()
+            }
             R.id.actSpeed -> chooseSpeed()
             R.id.actSleep -> chooseSleep()
             R.id.actInfo -> InfoDialogs.media(this, File(paths[index]))
@@ -249,6 +318,76 @@ class MediaPlayerActivity : AppCompatActivity() {
             else -> return false
         }
         return true
+    }
+
+    private fun pipSupported(): Boolean = packageManager.hasSystemFeature(PackageManager.FEATURE_PICTURE_IN_PICTURE)
+
+    /** A video that is playing carries on in a small window when the person leaves the app (Home, or a swipe up). */
+    override fun onUserLeaveHint() {
+        super.onUserLeaveHint()
+        enterPip(requirePlaying = true)
+    }
+
+    /** Moves the video into the small window. Songs have no picture, so they never go there. */
+    private fun enterPip(requirePlaying: Boolean) {
+        if (!::binding.isInitialized || isInPictureInPictureMode || !pipSupported()) return
+        if (binding.ivAudio.visibility == View.VISIBLE) return
+        if (requirePlaying && !binding.video.isPlaying) return
+        val (w, h) = PipParams.ratio(player?.videoWidth ?: 0, player?.videoHeight ?: 0)
+        try {
+            enterPictureInPictureMode(
+                PictureInPictureParams.Builder().setAspectRatio(Rational(w, h)).setActions(pipActions()).build()
+            )
+        } catch (e: IllegalStateException) {
+            // this screen may not go into the small window right now: nothing to do
+        }
+    }
+
+    /** Shows or hides the controls when the video goes into, or comes back from, the small window. */
+    private fun syncPip() {
+        val now = isInPictureInPictureMode
+        if (now == inPip) return
+        inPip = now
+        if (now) {
+            main.removeCallbacks(hideControls)
+            setControls(false)
+            if (!pipReceiverOn) {
+                ContextCompat.registerReceiver(this, pipReceiver, IntentFilter(ACTION_PIP_TOGGLE), ContextCompat.RECEIVER_NOT_EXPORTED)
+                pipReceiverOn = true
+            }
+            updatePipActions()
+        } else {
+            stopPipReceiver()
+            setControls(true)
+            scheduleHide()
+        }
+    }
+
+    private fun stopPipReceiver() {
+        if (!pipReceiverOn) return
+        pipReceiverOn = false
+        try {
+            unregisterReceiver(pipReceiver)
+        } catch (e: IllegalArgumentException) {
+            // already gone
+        }
+    }
+
+    /** One button in the small window: play or pause, whichever the video is waiting for. */
+    private fun pipActions(): List<RemoteAction> {
+        val playing = binding.video.isPlaying
+        val title = getString(if (playing) R.string.music_pause else R.string.music_play)
+        val intent = PendingIntent.getBroadcast(
+            this, 0, Intent(ACTION_PIP_TOGGLE).setPackage(packageName),
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
+        )
+        val icon = Icon.createWithResource(this, if (playing) R.drawable.ic_media_pause else R.drawable.ic_media_play)
+        return listOf(RemoteAction(icon, title, title, intent))
+    }
+
+    private fun updatePipActions() {
+        if (!::binding.isInitialized || !isInPictureInPictureMode) return
+        setPictureInPictureParams(PictureInPictureParams.Builder().setActions(pipActions()).build())
     }
 
     /** Hands the songs over to the background service and closes this screen. */
@@ -335,8 +474,11 @@ class MediaPlayerActivity : AppCompatActivity() {
             wasPlaying = binding.video.isPlaying
             resumeAt = binding.video.currentPosition
             if (paths.isNotEmpty() && resumeAt > 0) PlaybackSettings.saveResume(this, paths[index], resumeAt)
-            binding.video.pause()
-            main.removeCallbacks(tick)
+            // In the small window the video keeps playing; the progress tick keeps running to notice the way back.
+            if (!isInPictureInPictureMode) {
+                binding.video.pause()
+                main.removeCallbacks(tick)
+            }
             main.removeCallbacks(hideControls)
         }
         super.onPause()
@@ -347,7 +489,7 @@ class MediaPlayerActivity : AppCompatActivity() {
         if (::binding.isInitialized) {
             main.removeCallbacks(tick)
             main.post(tick)
-            if (wasPlaying && resumeAt > 0) {
+            if (wasPlaying && resumeAt > 0 && !binding.video.isPlaying) {
                 binding.video.seekTo(resumeAt)
                 binding.video.start()
             }
@@ -355,6 +497,7 @@ class MediaPlayerActivity : AppCompatActivity() {
     }
 
     override fun onDestroy() {
+        stopPipReceiver()
         main.removeCallbacksAndMessages(null)
         if (::binding.isInitialized) binding.video.stopPlayback()
         super.onDestroy()

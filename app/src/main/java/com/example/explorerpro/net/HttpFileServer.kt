@@ -26,6 +26,7 @@ import java.text.SimpleDateFormat
 import java.util.Base64
 import java.util.Collections
 import java.util.Locale
+import java.util.UUID
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.Executors
 import java.util.concurrent.atomic.AtomicInteger
@@ -35,7 +36,9 @@ import java.util.zip.ZipOutputStream
 
 /**
  * A small HTTP server: a browser on the same Wi-Fi can browse the folder, download files (also whole
- * folders as ZIP) and upload files. Every request needs the PIN as the password (HTTP Basic).
+ * folders as ZIP) and upload files. The same address also speaks WebDAV (see [WebDav]), so a PC or Mac can mount the phone
+ * as a network drive; changing anything there needs [allowUpload], like the upload form. Every request needs the PIN as
+ * the password (HTTP Basic).
  * After 5 wrong passwords an address is blocked for a minute. Nothing outside [root] is reachable.
  */
 class HttpFileServer(
@@ -52,6 +55,7 @@ class HttpFileServer(
     )
 
     private val rootPath: String = root.canonicalPath
+    private val XML = "application/xml; charset=utf-8"
     private val pool = Executors.newCachedThreadPool()
     private val openSockets: MutableSet<Socket> = Collections.newSetFromMap(ConcurrentHashMap<Socket, Boolean>())
     private val failures = ConcurrentHashMap<String, LongArray>() // address -> [wrong passwords, window start]
@@ -165,6 +169,7 @@ class HttpFileServer(
                 route(request, socket, input, output)
             }
             output.flush()
+            drain(socket, input)
         } catch (_: IOException) {
             // the browser went away: nothing to report
         } catch (_: Exception) {
@@ -175,6 +180,27 @@ class HttpFileServer(
             } catch (_: Exception) {
                 // nothing to do
             }
+        }
+    }
+
+    /**
+     * An answer that was sent without reading the whole request (a refused upload, a wrong password) must not be followed
+     * by an abrupt close: unread data makes the system reset the connection, and the client can lose the answer. The
+     * sending side is closed first and a little of what is still coming is read, so the client sees a clean end.
+     */
+    private fun drain(socket: Socket, input: InputStream) {
+        try {
+            socket.shutdownOutput()
+            socket.soTimeout = 500
+            val buf = ByteArray(8192)
+            var total = 0
+            while (total < 256 * 1024) {
+                val n = input.read(buf)
+                if (n < 0) break
+                total += n
+            }
+        } catch (_: Exception) {
+            // the client is gone or silent: closing is all that is left
         }
     }
 
@@ -284,6 +310,10 @@ class HttpFileServer(
         }
         failures.remove(ip)
 
+        if (WebDav.isDavMethod(request.method)) {
+            handleDav(request, input, out)
+            return
+        }
         if (request.method != "GET" && request.method != "HEAD" && request.method != "POST") {
             send(out, 405, "Method Not Allowed", "Method not allowed")
             return
@@ -495,6 +525,202 @@ class HttpFileServer(
                 }
             }
             zip.closeEntry()
+        }
+    }
+
+    // ───────────────────────────── WebDAV ─────────────────────────────
+
+    private fun isRoot(f: File): Boolean = f.path == rootPath
+
+    private fun davHref(f: File): String {
+        val path = encodePath(relative(f))
+        return if (f.isDirectory && !path.endsWith("/")) "$path/" else path
+    }
+
+    private fun handleDav(request: Request, input: InputStream, out: OutputStream) {
+        val method = request.method
+        if (method in WebDav.writeMethods && !allowUpload) {
+            send(out, 403, "Forbidden", "Read only: uploads are switched off")
+            return
+        }
+        if (method == "OPTIONS") {
+            val headers = mapOf(
+                "DAV" to (if (allowUpload) "1, 2" else "1"),
+                "Allow" to (if (allowUpload) WebDav.ALLOW_WRITE else WebDav.ALLOW_READ),
+                "MS-Author-Via" to "DAV"
+            )
+            sendBytes(out, 200, "OK", "text/plain; charset=utf-8", ByteArray(0), false, headers)
+            return
+        }
+        val target = resolve(request.path)
+        if (target == null) {
+            send(out, 403, "Forbidden", "Forbidden")
+            return
+        }
+        when (method) {
+            "PROPFIND" -> davPropfind(request, target, out)
+            "PROPPATCH" -> sendBytes(out, 207, "Multi-Status", XML, WebDav.propPatchAnswer(davHref(target)).toByteArray(Charsets.UTF_8))
+            "PUT" -> davPut(request, target, input, out)
+            "MKCOL" -> davMkcol(target, out)
+            "DELETE" -> davDelete(target, out)
+            "MOVE", "COPY" -> davMoveCopy(request, target, method == "MOVE", out)
+            "LOCK" -> {
+                val token = "opaquelocktoken:" + UUID.randomUUID()
+                sendBytes(out, 200, "OK", XML, WebDav.lockAnswer(token).toByteArray(Charsets.UTF_8), false, mapOf("Lock-Token" to "<$token>"))
+            }
+            "UNLOCK" -> sendBytes(out, 204, "No Content", "text/plain", ByteArray(0))
+        }
+    }
+
+    private fun davPropfind(request: Request, target: File, out: OutputStream) {
+        if (!target.exists()) {
+            send(out, 404, "Not Found", "Not found")
+            return
+        }
+        val files = ArrayList<File>()
+        files.add(target)
+        if (WebDav.depth(request.headers["depth"]) >= 1 && target.isDirectory) {
+            target.listFiles()?.filter { !it.name.startsWith(".") }?.sortedBy { it.name }?.let { files.addAll(it) }
+        }
+        val items = files.map { f ->
+            var mime = FileKinds.mime(f.name)
+            if (mime == "*/*") mime = "application/octet-stream"
+            WebDav.Resource(
+                href = davHref(f),
+                name = if (isRoot(f)) root.name.ifEmpty { "Storage" } else f.name,
+                dir = f.isDirectory,
+                size = if (f.isDirectory) 0L else f.length(),
+                modified = f.lastModified(),
+                mime = mime
+            )
+        }
+        sendBytes(out, 207, "Multi-Status", XML, WebDav.multistatus(items).toByteArray(Charsets.UTF_8))
+    }
+
+    private fun davPut(request: Request, target: File, input: InputStream, out: OutputStream) {
+        if (target.isDirectory || isRoot(target)) {
+            send(out, 405, "Method Not Allowed", "That is a folder")
+            return
+        }
+        val parent = target.parentFile
+        if (parent == null || !parent.isDirectory) {
+            send(out, 409, "Conflict", "The folder does not exist")
+            return
+        }
+        if (request.headers["transfer-encoding"]?.contains("chunked", ignoreCase = true) == true) {
+            send(out, 411, "Length Required", "Send a Content-Length")
+            return
+        }
+        val length = request.headers["content-length"]?.toLongOrNull() ?: 0L
+        if (length > parent.usableSpace) {
+            send(out, 507, "Insufficient Storage", "Not enough free space on this phone")
+            return
+        }
+        if (request.headers["expect"]?.contains("100-continue", ignoreCase = true) == true) {
+            out.write("HTTP/1.1 100 Continue\r\n\r\n".toByteArray(Charsets.ISO_8859_1))
+            out.flush()
+        }
+        val existed = target.exists()
+        // Written beside the target and renamed when complete, so a dropped connection never leaves a half file under the real name.
+        val partial = File(parent, ".${target.name}.${System.nanoTime()}.part")
+        val body = LimitedInputStream(input, length)
+        var copied = 0L
+        try {
+            partial.outputStream().buffered().use { sink ->
+                val buf = ByteArray(64 * 1024)
+                while (running) {
+                    val n = body.read(buf)
+                    if (n < 0) break
+                    sink.write(buf, 0, n)
+                    copied += n
+                }
+            }
+            if (copied != length) {
+                partial.delete() // cut off
+                return
+            }
+            if (existed && !target.delete()) {
+                partial.delete()
+                send(out, 500, "Internal Server Error", "Cannot replace the file")
+                return
+            }
+            if (!partial.renameTo(target)) {
+                partial.delete()
+                send(out, 500, "Internal Server Error", "Cannot save the file")
+                return
+            }
+        } catch (e: IOException) {
+            partial.delete()
+            throw e
+        }
+        received.addAndGet(length)
+        report(true)
+        if (existed) sendBytes(out, 204, "No Content", "text/plain", ByteArray(0)) else sendBytes(out, 201, "Created", "text/plain", ByteArray(0))
+    }
+
+    private fun davMkcol(target: File, out: OutputStream) {
+        val parent = target.parentFile
+        when {
+            target.exists() -> send(out, 405, "Method Not Allowed", "Already exists")
+            parent == null || !parent.isDirectory -> send(out, 409, "Conflict", "The folder above does not exist")
+            !target.mkdir() -> send(out, 500, "Internal Server Error", "Cannot create the folder")
+            else -> sendBytes(out, 201, "Created", "text/plain", ByteArray(0))
+        }
+    }
+
+    private fun davDelete(target: File, out: OutputStream) {
+        when {
+            !target.exists() -> send(out, 404, "Not Found", "Not found")
+            isRoot(target) -> send(out, 403, "Forbidden", "The shared folder itself cannot be deleted")
+            !FileOps.delete(target, FileOps.NoTicker) -> send(out, 500, "Internal Server Error", "Could not delete everything")
+            else -> sendBytes(out, 204, "No Content", "text/plain", ByteArray(0))
+        }
+    }
+
+    private fun davMoveCopy(request: Request, source: File, move: Boolean, out: OutputStream) {
+        val destPath = WebDav.destinationPath(request.headers["destination"])
+        val dest = destPath?.let { resolve(it) }
+        when {
+            destPath == null -> send(out, 400, "Bad Request", "Destination is missing")
+            dest == null -> send(out, 403, "Forbidden", "That destination is outside the shared folder")
+            !source.exists() -> send(out, 404, "Not Found", "Not found")
+            isRoot(source) || isRoot(dest) -> send(out, 403, "Forbidden", "The shared folder itself cannot be moved or replaced")
+            source.path == dest.path -> send(out, 403, "Forbidden", "Source and destination are the same")
+            dest.path.startsWith(source.path + File.separator) -> send(out, 403, "Forbidden", "A folder cannot go into itself")
+            dest.parentFile?.isDirectory != true -> send(out, 409, "Conflict", "The destination folder does not exist")
+            else -> {
+                val existed = dest.exists()
+                val overwrite = request.headers["overwrite"]?.trim()?.uppercase() != "F"
+                if (existed && !overwrite) {
+                    send(out, 412, "Precondition Failed", "The destination exists")
+                    return
+                }
+                if (existed && !FileOps.delete(dest, FileOps.NoTicker)) {
+                    send(out, 500, "Internal Server Error", "Cannot replace the destination")
+                    return
+                }
+                if (move) {
+                    if (!source.renameTo(dest)) {
+                        copyAs(source, dest)
+                        FileOps.delete(source, FileOps.NoTicker)
+                    }
+                } else {
+                    copyAs(source, dest)
+                }
+                if (existed) sendBytes(out, 204, "No Content", "text/plain", ByteArray(0)) else sendBytes(out, 201, "Created", "text/plain", ByteArray(0))
+            }
+        }
+    }
+
+    /** Copies [src] to exactly [dest] ([FileOps.copy] keeps the source's name, so it is copied to a scratch folder first). */
+    private fun copyAs(src: File, dest: File) {
+        val scratch = File(dest.parentFile, ".dav-${System.nanoTime()}")
+        if (!scratch.mkdir()) throw IOException("Cannot create a scratch folder")
+        try {
+            FileOps.copy(src, scratch, FileOps.NoTicker)
+            if (!File(scratch, src.name).renameTo(dest)) throw IOException("Cannot place ${dest.name}")
+        } finally {
+            FileOps.delete(scratch, FileOps.NoTicker)
         }
     }
 

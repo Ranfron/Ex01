@@ -7,6 +7,8 @@
         android:title="@string/play_background"
         android:visible="false"
         app:showAsAction="never" />
+    <item android:id="@+id/actSubs" android:title="@string/subs_toggle" android:visible="false" app:showAsAction="never" />
+    <item android:id="@+id/actPip" android:title="@string/pip_menu" android:visible="false" app:showAsAction="never" />
     <item android:id="@+id/actSpeed" android:title="@string/speed_menu" app:showAsAction="never" />
     <item android:id="@+id/actSleep" android:title="@string/sleep_menu" app:showAsAction="never" />
     <item android:id="@+id/actInfo" android:title="@string/info_menu" app:showAsAction="never" />

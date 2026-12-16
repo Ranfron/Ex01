@@ -4,13 +4,20 @@
 package com.example.explorerpro.fs
 
 import com.github.junrar.Archive
+import com.github.junrar.exception.RarException
+import com.github.junrar.rarfile.FileHeader
 import java.io.File
 import java.io.IOException
 import java.io.OutputStream
+import java.util.zip.CRC32
+import java.util.zip.CheckedOutputStream
 
 /**
  * RAR archives (.rar), read with junrar. Listed, browsed and extracted like the other formats. RAR 4 and most RAR 5
- * archives work. A password-protected or damaged RAR is reported with a plain message, not a crash.
+ * archives work. A damaged RAR is reported with a plain message, not a crash. A password-protected RAR 4 raises
+ * [ArchivePasswordRequired] (RAR 5 encryption is not supported by junrar and is reported as unreadable). junrar does
+ * not say whether a password is right until a file is unpacked, so each encrypted file is checked against the CRC
+ * that the archive stores.
  *
  * RAR has no index at a known position, so one file inside it is read by walking the archive up to that file.
  * That is slower than ZIP for a single file, and is the reason RAR previews are cached like the 7z ones.
@@ -48,7 +55,7 @@ object Rar {
                     target.mkdirs()
                 } else {
                     target.parentFile?.mkdirs()
-                    target.outputStream().use { out -> a.extractFile(h, TickingStream(out, t)) }
+                    target.outputStream().use { out -> extractOne(a, h, out, t, archive) }
                     val time = modified(h.mTime?.time)
                     if (time > 0) target.setLastModified(time)
                 }
@@ -61,15 +68,41 @@ object Rar {
         open(file).use { a ->
             val h = a.fileHeaders.firstOrNull { !it.isDirectory && normalized(it.fileName, false) == inner }
                 ?: throw IOException("Not found: $inner")
-            out.outputStream().use { o -> a.extractFile(h, o) }
+            out.outputStream().use { o -> extractOne(a, h, o, null, file) }
         }
     }
 
-    /** junrar reports every problem as its own exception type; they all become one IOException with a clear message. */
-    private fun open(file: File): Archive = try {
-        Archive(file)
-    } catch (e: Exception) {
-        throw IOException("This RAR archive cannot be read (it may be password-protected, damaged or a version not supported yet)", e)
+    /** Unpacks one file. An encrypted file needs the password first, and is checked afterwards, because junrar does not. */
+    private fun extractOne(a: Archive, h: FileHeader, out: OutputStream, t: FileOps.Ticker?, archive: File) {
+        val encrypted = h.isEncrypted
+        if (encrypted && ArchivePasswords.get(archive) == null) throw ArchivePasswordRequired(archive, false)
+        val sink = CheckedOutputStream(if (t != null) TickingStream(out, t) else out, CRC32())
+        try {
+            a.extractFile(h, sink)
+        } catch (e: RarException) {
+            if (encrypted) throw ArchivePasswords.wrong(archive, e)
+            throw e
+        }
+        if (encrypted && (h.fileCRC.toLong() and 0xffffffffL) != sink.checksum.value) throw ArchivePasswords.wrong(archive)
+    }
+
+    /**
+     * junrar reports every problem as its own exception type; they all become one IOException with a clear message.
+     * The exceptions: a header that is encrypted (the names are hidden too) asks for the password, and a failure with
+     * a password already given means the password is wrong.
+     */
+    private fun open(file: File): Archive {
+        val password = ArchivePasswords.get(file)
+        try {
+            return if (password == null) Archive(file) else Archive(file, password)
+        } catch (e: Exception) {
+            val kind = e.javaClass.simpleName
+            if (password != null && !kind.startsWith("Unsupported")) throw ArchivePasswords.wrong(file, e)
+            if (password == null && (kind.contains("Encrypt", ignoreCase = true) || kind.contains("Password", ignoreCase = true))) {
+                throw ArchivePasswordRequired(file, false, e)
+            }
+            throw IOException("This RAR archive cannot be read (it may be damaged, or a version not supported yet)", e)
+        }
     }
 
     private fun normalized(rawName: String, dir: Boolean): String {

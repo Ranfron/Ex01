@@ -8,4 +8,13 @@
     <string name="accent_peepal">Peepal hara</string>
     <string name="accent_graphite">Graphite (slate)</string>
     <string name="accent_dynamic">Wallpaper ke rang (Android 12 aur uske baad)</string>
+    <!-- More accents (3.9) -->
+    <string name="accent_ruby">Ruby laal</string>
+    <string name="accent_ember">Angaara narangi</string>
+    <string name="accent_gold">Sunehra</string>
+    <string name="accent_lime">Nimbu hara</string>
+    <string name="accent_ocean">Sagar neela</string>
+    <string name="accent_indigo">Indigo</string>
+    <string name="accent_orchid">Orchid baingani</string>
+    <string name="accent_cocoa">Cocoa bhura</string>
 </resources>

@@ -3,6 +3,11 @@
 Versions 1.7.0 to 1.16.0 were written and checked in this project's working files. Since 1.20.1 the code compiles
 on GitHub Actions (the `build-apk` job); 2.0.0 is the first version in which the release build goes all the way through.
 
+## 3.15.1
+- Fixed the release build: `onFling` in `EditorEditText` and `ZoomImageView` declared both motion events as nullable; the Android
+  SDK has the first nullable and the second not, so it did not override anything. (The debug build had not been run for 3.13 to 3.15;
+  the compiler found this first.)
+
 ## 3.15.0
 **Not run on a phone yet.** Search needs Android 15; the sharp tiles and the pinches need a device test.
 - New: **sharp tiles for zoomed PDF pages** (`PdfPageView.setTile`, `PdfViewerActivity.updateTiles / renderRegion`): after a pause the

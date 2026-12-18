@@ -49,7 +49,7 @@ class EditorEditText @JvmOverloads constructor(
             return false
         }
 
-        override fun onFling(e1: MotionEvent?, e2: MotionEvent?, velocityX: Float, velocityY: Float): Boolean {
+        override fun onFling(e1: MotionEvent?, e2: MotionEvent, velocityX: Float, velocityY: Float): Boolean {
             if (layout == null) return false
             flinger.fling(scrollX, scrollY, (-velocityX).toInt(), (-velocityY).toInt(), 0, maxScrollX(), 0, maxScrollY())
             postInvalidateOnAnimation()

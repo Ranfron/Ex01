@@ -99,7 +99,7 @@ class ZoomImageView @JvmOverloads constructor(
             return true
         }
 
-        override fun onFling(e1: MotionEvent?, e2: MotionEvent?, velocityX: Float, velocityY: Float): Boolean {
+        override fun onFling(e1: MotionEvent?, e2: MotionEvent, velocityX: Float, velocityY: Float): Boolean {
             if (!isZoomed() || scaler.isInProgress || multiTouch) return false
             val d = drawable ?: return false
             val r = RectF(0f, 0f, d.intrinsicWidth.toFloat(), d.intrinsicHeight.toFloat())

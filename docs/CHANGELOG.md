@@ -3,6 +3,58 @@
 Versions 1.7.0 to 1.16.0 were written and checked in this project's working files. Since 1.20.1 the code compiles
 on GitHub Actions (the `build-apk` job); 2.0.0 is the first version in which the release build goes all the way through.
 
+## 3.15.0
+**Not run on a phone yet.** Search needs Android 15; the sharp tiles and the pinches need a device test.
+- New: **sharp tiles for zoomed PDF pages** (`PdfPageView.setTile`, `PdfViewerActivity.updateTiles / renderRegion`): after a pause the
+  visible part of each page (plus 10%) is drawn with `PdfRenderer.Page.render(bitmap, null, matrix, ...)` at one pixel per screen
+  pixel and laid over the page; the page picture itself is now at most twice the screen width. Pure parts in `ZoomMath`
+  (`visiblePart`, `withMargin`, `covers`, `tileSize`).
+- New: **PDF text search** with highlight and next / previous. The platform's `PdfRenderer.Page.searchText` (Android 15, API 35) is called
+  by name (reflection), so the build does not depend on that SDK and older phones get a message.
+- New: pinch zoom in the **SQLite viewer** (cells restyled, size saved) and the **font viewer** (the size slider follows).
+- Fixed: a pinch dropped the selected text (`PinchLayout.selectionTarget`, `EditorEditText`): the selection is put back.
+- Tests added: more cases in `ZoomMathTest`.
+- Still open: copying text out of a PDF, links inside a PDF, search on Android 14 and older (that needs a PDF text library).
+
+## 3.14.0
+**Touch behaviour not yet tried on a phone** (unit tests cover the arithmetic: `ZoomMathTest`, `ReadingMemoryTest`).
+- New: **scroll handle** (`FastScroller`): fades in while scrolling, drag to jump, label while dragging. PDF: the length is
+  worked out from the page shapes (`ZoomMath.totalHeight / scrollOffset / locate`), so a jump over thousands of pages does not
+  bind every page in between. Editor: `EditorEditText.fastScrollSource` names the line (`lineAt`).
+- New: **reading places** (`ReadingMemory`, `Prefs.readingPlace`): PDF (page, zoom, how far into the page), editor (cursor and
+  scroll), Markdown (scroll); the newest 200 files.
+- New: PDF **night mode** (colour matrix), **keep screen on**, and **keyboard / remote keys**.
+- New: **sharp zoom for pictures** (`ZoomImageView.SharpSource`, `BitmapRegionDecoder`): after a pause the part on screen is read
+  at full detail and drawn over the picture; EXIF turns are handled (`ZoomMath.unturnedRect`). Fixed a shared field in the image
+  viewer that could give a picture another picture's source when swiping fast.
+- New: **pinch in the file grid** changes the columns (`ZoomMath.nextSpan`, `Prefs.gridSpan`).
+- Tests added: `ReadingMemoryTest`; more cases in `ZoomMathTest`.
+
+## 3.13.0
+**Not run on a phone yet** (the build and the 500 unit tests ran on GitHub Actions for 3.12.0; the touch handling cannot be
+tested there, so try it on a device).
+- New: **PDF zoom** (`PdfZoomLayout`): pinch / double-tap / menu, 1x to 5x. The list is made wider than the screen and moved
+  sideways with one finger; during the pinch it is only stretched on screen, when the fingers lift the pages are drawn again at
+  the new width and the page under the fingers stays there. Pages are never drawn above 12 million pixels or 4096 wide.
+- Fixed: PDF pages had a guessed height until drawn, so the list jumped while scrolling. The true shape of every page is read
+  in the background and each page has its height from the start (`ZoomMath.pageHeight`).
+- New: PDF menu: Go to page, Zoom in / out / Fit to width; the toolbar shows page and zoom; the screen no longer restarts when
+  the phone is turned.
+- New: **editor** keeps scrolling after a flick (`EditorEditText`: OverScroller) and scrolls sideways for unwrapped text, with a
+  horizontal scroll bar; pinch zoom of the text size (`PinchTextZoom`) and the size is saved (`Prefs.textSize`).
+- New: pinch zoom of text in the **Markdown** and **Hex** viewers (`PinchLayout` wraps the scrolling view), size saved.
+- New: **EPUB** page pinch zoom (WebView built-in zoom, on-screen buttons hidden).
+- New: **ZoomImageView** fling and animated double-tap.
+- Tests added: `ZoomMathTest`.
+
+## 3.12.1
+Found by the first real test run on GitHub Actions (APK and R8 builds were green; 497 of 500 tests passed).
+- Fixed: a **password-protected ZIP could not even be listed**. `java.util.zip.ZipFile` refuses a ZIP with encrypted entries
+  (the JDK and Android both throw), so `Archives.items` now falls back to zip4j for it. Before this fix, 3.9 to 3.12 could
+  extract an encrypted ZIP only if it was not browsed first.
+- Fixed: `FileKinds.mime` crashed when the system's type table was not available (`MimeTypeMap.getSingleton()` can be null);
+  in the WebDAV server that closed the connection without an answer. It now falls back to the built-in text types.
+
 ## 3.12.0
 **Still written without an Android toolchain: not compiled or run.** This version also had a line-by-line review of the code
 of 3.9 to 3.11 against the APIs it calls (zip4j, junrar, Commons Compress, the Android PiP and drag APIs), which found no

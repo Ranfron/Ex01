@@ -60,6 +60,7 @@ class EditorActivity : AppCompatActivity() {
     private var loaded = false
     private var dirty = false
     private var textSizeSp = 13f
+    private lateinit var pinch: PinchTextZoom
 
     private val history = EditHistory()
     private var restoring = false // true while undo / redo write into the text, so they are not recorded again
@@ -92,6 +93,9 @@ class EditorActivity : AppCompatActivity() {
         file = File(path)
         binding = ActivityEditorBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        setupPinchZoom()
+        binding.fastScroller.source = binding.etEditor.fastScrollSource()
+        binding.etEditor.onScrolled = { binding.fastScroller.onSourceScrolled() }
         binding.root.applySystemBarAndKeyboardPadding()
         setupFind()
 
@@ -166,12 +170,34 @@ class EditorActivity : AppCompatActivity() {
             }
             binding.etEditor.setText(text)
             loaded = true
+            restorePlace()
             dirty = false
             history.clear()
             updateUndoRedo()
             scheduleHighlight(0L)
             scheduleStatus()
         }
+    }
+
+    /** Back to the cursor and the scroll place where the editor was left with this file. */
+    private fun restorePlace() {
+        val place = ReadingMemory.numbers(Prefs.readingPlace(this, file.path))
+        if (place.size < 2) return
+        binding.etEditor.post {
+            val length = binding.etEditor.text?.length ?: 0
+            binding.etEditor.setSelection(place[0].toInt().coerceIn(0, length))
+            binding.etEditor.post { binding.etEditor.restoreScroll(place[1].toInt()) } // after the cursor moved the view
+        }
+    }
+
+    override fun onPause() {
+        if (loaded) {
+            Prefs.setReadingPlace(
+                this, file.path,
+                ReadingMemory.encode(binding.etEditor.selectionStart.coerceAtLeast(0).toFloat(), binding.etEditor.scrollY.toFloat())
+            )
+        }
+        super.onPause()
     }
 
     override fun onDestroy() {
@@ -452,8 +478,26 @@ class EditorActivity : AppCompatActivity() {
         return n
     }
 
+    /** Used by the menu buttons; a pinch sets the size through [pinch] and saves it itself. */
     private fun setTextSize(sp: Float) {
         textSizeSp = sp.coerceIn(8f, 32f)
         binding.etEditor.setTextSize(TypedValue.COMPLEX_UNIT_SP, textSizeSp)
+        if (::pinch.isInitialized) pinch.set(textSizeSp)
+        Prefs.setTextSize(this, "editor", textSizeSp)
+    }
+
+    /** Sets up pinch-to-zoom and brings back the size the editor was left at. */
+    private fun setupPinchZoom() {
+        textSizeSp = Prefs.textSize(this, "editor", 13f).coerceIn(8f, 32f)
+        binding.etEditor.setTextSize(TypedValue.COMPLEX_UNIT_SP, textSizeSp)
+        pinch = PinchTextZoom(
+            this, 8f, 32f, textSizeSp,
+            apply = { size ->
+                textSizeSp = size
+                binding.etEditor.setTextSize(TypedValue.COMPLEX_UNIT_SP, size)
+            },
+            onEnd = { size -> Prefs.setTextSize(this, "editor", size) }
+        )
+        binding.etEditor.pinch = pinch
     }
 }

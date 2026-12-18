@@ -3,22 +3,35 @@
 
 package com.example.explorerpro.ui
 
+import android.animation.ValueAnimator
 import android.content.Context
 import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import android.graphics.BitmapRegionDecoder
+import android.graphics.Canvas
+import android.graphics.Paint
+import android.graphics.Rect
 import android.graphics.Matrix
 import android.graphics.RectF
 import android.util.AttributeSet
+import android.view.GestureDetector
 import android.view.MotionEvent
 import android.view.ScaleGestureDetector
 import android.view.ViewConfiguration
+import android.view.animation.DecelerateInterpolator
 import android.widget.ImageView
+import android.widget.OverScroller
 import androidx.appcompat.widget.AppCompatImageView
 import kotlin.math.abs
 
 /**
- * A picture you can pinch to zoom, double-tap to zoom, drag around and (when it is not zoomed)
- * swipe left or right to go to the next or previous picture.
+ * A picture you can pinch to zoom, double-tap to zoom (animated), drag around and flick (it keeps gliding after the finger
+ * lifts) and, when it is not zoomed, swipe left or right to go to the next or previous picture.
  */
+private val sharpExecutor = java.util.concurrent.Executors.newSingleThreadExecutor { r ->
+    Thread(r, "sharp-zoom").apply { isDaemon = true }
+}
+
 class ZoomImageView @JvmOverloads constructor(
     context: Context,
     attrs: AttributeSet? = null
@@ -27,6 +40,29 @@ class ZoomImageView @JvmOverloads constructor(
     /** -1 = previous picture, +1 = next picture. */
     var onSwipe: ((Int) -> Unit)? = null
     var onTap: (() -> Unit)? = null
+
+    /** The picture file behind the bitmap, for reading a sharper part of it when zoomed in. */
+    class SharpSource(val path: String, val sample: Int, val degrees: Int, val width: Int, val height: Int)
+
+    /**
+     * Set when the bitmap is a smaller copy of [SharpSource.path] (smaller by [SharpSource.sample], turned by [SharpSource.degrees]
+     * as its EXIF data asks; [SharpSource.width] and [SharpSource.height] are the size of the file): zoomed in, the part on screen
+     * is read from the file at full detail.
+     */
+    var sharpSource: SharpSource? = null
+        set(value) {
+            field = value
+            clearSharp()
+        }
+
+    private var sharpBitmap: Bitmap? = null
+    private val sharpRect = RectF() // the part that the sharp bitmap shows, in coordinates of the shown bitmap
+    private var sharpGeneration = 0
+    private val sharpPaint = Paint(Paint.FILTER_BITMAP_FLAG)
+    private val sharpTask = Runnable { startSharp() }
+    private var watchedScale = 0f
+    private var watchedX = 0f
+    private var watchedY = 0f
 
     private val matrixNow = Matrix()
     private val values = FloatArray(9)
@@ -52,11 +88,41 @@ class ZoomImageView @JvmOverloads constructor(
 
     private val singleTap = Runnable { onTap?.invoke() }
 
+    private val flinger = OverScroller(context)
+    private var flingX = 0
+    private var flingY = 0
+    private var zoomAnimator: ValueAnimator? = null
+
+    private val flingDetector = GestureDetector(context, object : GestureDetector.SimpleOnGestureListener() {
+        override fun onDown(e: MotionEvent): Boolean {
+            flinger.forceFinished(true) // a touch stops a glide that is still going
+            return true
+        }
+
+        override fun onFling(e1: MotionEvent?, e2: MotionEvent?, velocityX: Float, velocityY: Float): Boolean {
+            if (!isZoomed() || scaler.isInProgress || multiTouch) return false
+            val d = drawable ?: return false
+            val r = RectF(0f, 0f, d.intrinsicWidth.toFloat(), d.intrinsicHeight.toFloat())
+            matrixNow.mapRect(r)
+            // along an edge the picture is bigger than the view it may glide inside the view; along the other it stays where it is
+            val minX = if (r.width() > width) (width - r.width()).toInt() else r.left.toInt()
+            val maxX = if (r.width() > width) 0 else r.left.toInt()
+            val minY = if (r.height() > height) (height - r.height()).toInt() else r.top.toInt()
+            val maxY = if (r.height() > height) 0 else r.top.toInt()
+            flingX = r.left.toInt()
+            flingY = r.top.toInt()
+            flinger.fling(flingX, flingY, velocityX.toInt(), velocityY.toInt(), minX, maxX, minY, maxY)
+            postInvalidateOnAnimation()
+            return true
+        }
+    })
+
     init {
         scaleType = ImageView.ScaleType.MATRIX
     }
 
     override fun setImageBitmap(bm: Bitmap?) {
+        clearSharp()
         super.setImageBitmap(bm)
         fit()
     }
@@ -84,6 +150,121 @@ class ZoomImageView @JvmOverloads constructor(
         matrixNow.postScale(fitScale, fitScale)
         matrixNow.postTranslate((width - dw * fitScale) / 2f, (height - dh * fitScale) / 2f)
         imageMatrix = matrixNow
+    }
+
+    private fun clearSharp() {
+        sharpGeneration++
+        removeCallbacks(sharpTask)
+        sharpBitmap = null
+        invalidate()
+    }
+
+    /** Draws the sharp part over the picture, and notices when the picture was moved or zoomed so a new sharp part can be read. */
+    override fun onDraw(canvas: Canvas) {
+        super.onDraw(canvas)
+        if (sharpSource == null || drawable == null) return
+        val sharp = sharpBitmap
+        if (sharp != null && !sharp.isRecycled && scaleNow() >= fitScale * 1.5f) {
+            val dest = RectF(sharpRect)
+            matrixNow.mapRect(dest) // follows the picture while it is moved, so it stays in place
+            canvas.drawBitmap(sharp, null, dest, sharpPaint)
+        }
+        matrixNow.getValues(values)
+        val changed = values[Matrix.MSCALE_X] != watchedScale || values[Matrix.MTRANS_X] != watchedX || values[Matrix.MTRANS_Y] != watchedY
+        if (changed) {
+            watchedScale = values[Matrix.MSCALE_X]
+            watchedX = values[Matrix.MTRANS_X]
+            watchedY = values[Matrix.MTRANS_Y]
+            removeCallbacks(sharpTask)
+            postDelayed(sharpTask, 250L) // a moment after the fingers stopped
+        }
+    }
+
+    /** Reads the part of the picture that is on screen at full detail (about one picture pixel per screen pixel). */
+    private fun startSharp() {
+        val source = sharpSource ?: return
+        val d = drawable ?: return
+        if (scaleNow() < fitScale * 1.5f || width == 0) {
+            sharpBitmap = null
+            invalidate()
+            return
+        }
+        val inverse = Matrix()
+        if (!matrixNow.invert(inverse)) return
+        val visible = RectF(0f, 0f, width.toFloat(), height.toFloat())
+        inverse.mapRect(visible)
+        val whole = RectF(0f, 0f, d.intrinsicWidth.toFloat(), d.intrinsicHeight.toFloat())
+        if (!visible.intersect(whole)) return
+        // a margin round the screen, so that a small move does not leave the sharp part
+        visible.inset(-visible.width() * 0.15f, -visible.height() * 0.15f)
+        if (!visible.intersect(whole)) return
+        // the part on screen, in pixels of the full-size picture as it is shown (turned), then as it lies in the file
+        val k = source.sample.toFloat()
+        val u = ZoomMath.unturnedRect(
+            visible.left * k, visible.top * k, visible.right * k, visible.bottom * k, source.degrees, source.width, source.height
+        )
+        val region = Rect(u[0].toInt(), u[1].toInt(), u[2].toInt(), u[3].toInt())
+        if (region.width() < 2 || region.height() < 2) return
+        val outSample = ZoomMath.regionSample((visible.width() * k).toInt(), (width * 1.3f).toInt())
+        val generation = ++sharpGeneration
+        val shown = RectF(visible)
+        sharpExecutor.execute {
+            var decoded: Bitmap? = null
+            try {
+                @Suppress("DEPRECATION")
+                val decoder = BitmapRegionDecoder.newInstance(source.path, false)
+                if (decoder != null) {
+                    val ok = Rect(region)
+                    ok.intersect(0, 0, decoder.width, decoder.height)
+                    val part = decoder.decodeRegion(ok, BitmapFactory.Options().apply { inSampleSize = outSample })
+                    decoder.recycle()
+                    decoded = if (part != null && source.degrees != 0) {
+                        val turn = Matrix()
+                        turn.postRotate(source.degrees.toFloat())
+                        Bitmap.createBitmap(part, 0, 0, part.width, part.height, turn, true)
+                    } else {
+                        part
+                    }
+                }
+            } catch (_: Exception) {
+                // not a picture the region reader can open (some formats): the normal picture stays
+            } catch (_: OutOfMemoryError) {
+                // too big for this phone: the same
+            }
+            post {
+                if (generation == sharpGeneration && decoded != null) {
+                    sharpBitmap = decoded
+                    sharpRect.set(shown)
+                    invalidate()
+                }
+            }
+        }
+    }
+
+    override fun computeScroll() {
+        super.computeScroll()
+        if (flinger.computeScrollOffset()) {
+            matrixNow.postTranslate((flinger.currX - flingX).toFloat(), (flinger.currY - flingY).toFloat())
+            flingX = flinger.currX
+            flingY = flinger.currY
+            keepInside()
+            imageMatrix = matrixNow
+            postInvalidateOnAnimation()
+        }
+    }
+
+    /** Zooms to [target] around ([px], [py]) in a fifth of a second instead of at once. */
+    private fun animateZoom(target: Float, px: Float, py: Float) {
+        zoomAnimator?.cancel()
+        val animator = ValueAnimator.ofFloat(scaleNow(), target)
+        animator.duration = 200L
+        animator.interpolator = DecelerateInterpolator()
+        animator.addUpdateListener {
+            val now = scaleNow()
+            if (now > 0f) zoomBy((it.animatedValue as Float) / now, px, py)
+        }
+        zoomAnimator = animator
+        animator.start()
     }
 
     private fun zoomBy(factor: Float, px: Float, py: Float) {
@@ -122,8 +303,10 @@ class ZoomImageView @JvmOverloads constructor(
 
     override fun onTouchEvent(event: MotionEvent): Boolean {
         scaler.onTouchEvent(event)
+        flingDetector.onTouchEvent(event)
         when (event.actionMasked) {
             MotionEvent.ACTION_DOWN -> {
+                zoomAnimator?.cancel()
                 downX = event.x
                 downY = event.y
                 lastX = event.x
@@ -174,7 +357,7 @@ class ZoomImageView @JvmOverloads constructor(
                 removeCallbacks(singleTap)
                 lastTapTime = 0L
                 val target = if (isZoomed()) fitScale else fitScale * 2.5f
-                zoomBy(target / scaleNow(), event.x, event.y)
+                animateZoom(target, event.x, event.y)
             } else {
                 lastTapTime = now
                 postDelayed(singleTap, 300L)

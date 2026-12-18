@@ -8,8 +8,10 @@ import android.content.Intent
 import android.database.Cursor
 import android.database.sqlite.SQLiteDatabase
 import android.os.Bundle
+import android.util.TypedValue
 import android.text.TextUtils
 import android.view.View
+import android.view.ViewGroup
 import android.widget.AdapterView
 import android.widget.ArrayAdapter
 import android.widget.TableRow
@@ -19,6 +21,7 @@ import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
 import com.example.explorerpro.R
+import com.example.explorerpro.util.Prefs
 import com.example.explorerpro.databinding.ActivitySqliteViewerBinding
 import com.example.explorerpro.fs.SqliteQuery
 import com.google.android.material.color.MaterialColors
@@ -55,6 +58,7 @@ class SqliteViewerActivity : AppCompatActivity() {
     private var offset = 0
     private var tableRows = 0L
     private var job: Job? = null
+    private var cellSp = 14f // changed by pinching
 
     override fun onCreate(savedInstanceState: Bundle?) {
         AccentTheme.apply(this)
@@ -64,6 +68,17 @@ class SqliteViewerActivity : AppCompatActivity() {
         setContentView(b.root)
         b.root.applySystemBarPadding()
         b.toolbar.setNavigationOnClickListener { finish() }
+
+        // two fingers: the table gets bigger or smaller text, and the size is remembered
+        cellSp = Prefs.textSize(this, "sqlite", 14f).coerceIn(8f, 28f)
+        b.pinchLayout.pinch = PinchTextZoom(
+            this, 8f, 28f, cellSp,
+            apply = {
+                cellSp = it
+                restyleCells()
+            },
+            onEnd = { Prefs.setTextSize(this, "sqlite", it) }
+        )
 
         val file = intent.getStringExtra(EXTRA_PATH)?.let { File(it) }
         if (file == null || !file.isFile) {
@@ -245,14 +260,28 @@ class SqliteViewerActivity : AppCompatActivity() {
         if (grid.rows.isEmpty()) b.tvInfo.text = getString(R.string.sqlite_empty)
     }
 
+    /** The size of every cell of the table that is shown, after a pinch. */
+    private fun restyleCells() {
+        val density = resources.displayMetrics.density
+        for (r in 0 until b.tableRows.childCount) {
+            val row = b.tableRows.getChildAt(r) as? ViewGroup ?: continue
+            for (c in 0 until row.childCount) {
+                val cell = row.getChildAt(c) as? TextView ?: continue
+                cell.setTextSize(TypedValue.COMPLEX_UNIT_SP, cellSp)
+                cell.maxWidth = (220 * density * cellSp / 14f).toInt()
+            }
+        }
+    }
+
     private fun cell(value: String, bold: Boolean, color: Int): TextView {
         val density = resources.displayMetrics.density
         return TextView(this).apply {
             val pad = (6 * density).toInt()
             setPadding(pad, pad, pad, pad)
             text = value
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, cellSp)
             setTextColor(color)
-            maxWidth = (220 * density).toInt()
+            maxWidth = (220 * density * cellSp / 14f).toInt()
             setSingleLine(true)
             ellipsize = TextUtils.TruncateAt.END
             if (bold) setTypeface(typeface, android.graphics.Typeface.BOLD)

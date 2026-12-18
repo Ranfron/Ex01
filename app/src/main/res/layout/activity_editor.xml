@@ -103,20 +103,32 @@
             android:textColor="?attr/colorOnSurfaceVariant" />
     </LinearLayout>
 
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+
     <com.example.explorerpro.ui.EditorEditText
         android:id="@+id/etEditor"
         android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1"
+        android:layout_height="match_parent"
         android:background="@null"
         android:gravity="top|start"
         android:importantForAutofill="no"
         android:inputType="textMultiLine|textNoSuggestions"
         android:padding="12dp"
-        android:scrollbars="vertical"
+        android:scrollbarSize="6dp"
+        android:scrollbars="vertical|horizontal"
         android:textColor="?attr/colorOnSurface"
         android:textSize="13sp"
         android:typeface="monospace" />
+
+
+        <com.example.explorerpro.ui.FastScroller
+            android:id="@+id/fastScroller"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent" />
+    </FrameLayout>
 
     <TextView
         android:id="@+id/tvStatus"

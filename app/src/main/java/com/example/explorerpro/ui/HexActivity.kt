@@ -17,6 +17,7 @@ import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import com.example.explorerpro.R
+import com.example.explorerpro.util.Prefs
 import com.example.explorerpro.databinding.ActivityHexBinding
 import com.example.explorerpro.text.HexDump
 import java.io.File
@@ -41,6 +42,7 @@ class HexActivity : AppCompatActivity() {
     private var raf: RandomAccessFile? = null
     private var length = 0L
     private var width = HexDump.WIDTH // bytes per row: 8 on a narrow screen
+    private var textSp = 12f // changed by pinching
     private val pages = LruCache<Int, ByteArray>(48)
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -75,7 +77,17 @@ class HexActivity : AppCompatActivity() {
         }
         raf = RandomAccessFile(file, "r")
         width = if (resources.configuration.screenWidthDp < 480) 8 else HexDump.WIDTH
-        binding.list.adapter = RowAdapter()
+        val rows = RowAdapter()
+        binding.list.adapter = rows
+        textSp = Prefs.textSize(this, "hex", 12f).coerceIn(7f, 24f)
+        binding.pinchLayout.pinch = PinchTextZoom(
+            this, 7f, 24f, textSp,
+            apply = {
+                textSp = it
+                rows.notifyDataSetChanged()
+            },
+            onEnd = { Prefs.setTextSize(this, "hex", it) }
+        )
     }
 
     private fun goTo(text: String) {
@@ -117,10 +129,10 @@ class HexActivity : AppCompatActivity() {
         override fun getView(position: Int, convertView: View?, parent: ViewGroup): View {
             val view = (convertView as? TextView) ?: TextView(this@HexActivity).apply {
                 typeface = Typeface.MONOSPACE
-                setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f)
                 setSingleLine()
                 setPadding(padding, 2, padding, 2)
             }
+            view.setTextSize(TypedValue.COMPLEX_UNIT_SP, textSp)
             val offset = position.toLong() * width
             val data = page((offset / PAGE).toInt())
             val inPage = (offset % PAGE).toInt()

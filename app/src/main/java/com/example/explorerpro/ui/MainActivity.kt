@@ -14,6 +14,8 @@ import android.text.TextWatcher
 import android.view.KeyEvent
 import android.view.MenuItem
 import android.view.View
+import android.view.ScaleGestureDetector
+import android.view.MotionEvent
 import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputMethodManager
 import android.widget.EditText
@@ -31,6 +33,7 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.RecyclerView
 import com.example.explorerpro.R
 import com.example.explorerpro.databinding.ActivityMainBinding
 import com.example.explorerpro.fs.ArchivePasswordRequired
@@ -109,6 +112,7 @@ class MainActivity : AppCompatActivity() {
             onLong = { vm.startSelection(it.path) }
         )
         binding.rvFiles.layoutManager = LinearLayoutManager(this)
+        setupGridPinch()
         binding.rvFiles.adapter = adapter
         binding.rvFiles.itemAnimator = null // rows only change their check mark or thumbnail: no flicker wanted
 
@@ -1057,9 +1061,45 @@ class MainActivity : AppCompatActivity() {
         const val EXTRA_OPEN_GRANT = "openGrant"
     }
 
+    /** The columns of the grid: the number set by pinching, or as many as fit the screen. */
     private fun gridSpan(): Int {
+        val saved = Prefs.gridSpan(this)
+        if (saved > 0) return saved
         val dm = resources.displayMetrics
         return maxOf(3, (dm.widthPixels / dm.density / 112f).toInt())
+    }
+
+    /** In the grid, two fingers moving apart make the pictures bigger (fewer columns), together smaller (more). */
+    private fun setupGridPinch() {
+        var factor = 1f
+        val detector = ScaleGestureDetector(this, object : ScaleGestureDetector.SimpleOnScaleGestureListener() {
+            override fun onScaleBegin(detector: ScaleGestureDetector): Boolean {
+                factor = 1f
+                return true
+            }
+
+            override fun onScale(detector: ScaleGestureDetector): Boolean {
+                val manager = binding.rvFiles.layoutManager as? GridLayoutManager ?: return false
+                factor *= detector.scaleFactor
+                val next = ZoomMath.nextSpan(manager.spanCount, factor, 2, 8)
+                if (next != manager.spanCount) {
+                    manager.spanCount = next
+                    Prefs.setGridSpan(this@MainActivity, next)
+                    factor = 1f // the next step needs a new pinch of the same size
+                }
+                return true
+            }
+        })
+        binding.rvFiles.addOnItemTouchListener(object : RecyclerView.SimpleOnItemTouchListener() {
+            override fun onInterceptTouchEvent(rv: RecyclerView, e: MotionEvent): Boolean {
+                detector.onTouchEvent(e)
+                return detector.isInProgress && rv.layoutManager is GridLayoutManager
+            }
+
+            override fun onTouchEvent(rv: RecyclerView, e: MotionEvent) {
+                detector.onTouchEvent(e)
+            }
+        })
     }
 
     private fun hideKeyboard(view: View) {

@@ -13,11 +13,18 @@
         app:navigationIcon="@drawable/ic_arrow_back"
         app:titleTextAppearance="@style/TextAppearance.App.TitleLarge" />
 
-    <ScrollView
+    <com.example.explorerpro.ui.PinchLayout
+        android:id="@+id/pinchLayout"
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_weight="1"
-        android:padding="20dp">
+        android:layout_weight="1">
+
+    <ScrollView
+        android:id="@+id/scroll"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:padding="20dp"
+        android:scrollbars="vertical">
 
         <TextView
             android:id="@+id/tvDoc"
@@ -28,4 +35,5 @@
             android:textIsSelectable="true"
             android:textSize="16sp" />
     </ScrollView>
+    </com.example.explorerpro.ui.PinchLayout>
 </LinearLayout>

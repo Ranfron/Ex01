@@ -69,6 +69,11 @@ class FontViewerActivity : AppCompatActivity() {
 
             override fun onStopTrackingTouch(seekBar: SeekBar?) {}
         })
+        // two fingers: the sample text grows or shrinks, and the slider follows (12 to 72 sp)
+        b.pinchLayout.pinch = PinchTextZoom(
+            this, 12f, 72f, 12f + b.seekSize.progress,
+            apply = { b.seekSize.progress = (it - 12f).toInt().coerceIn(0, b.seekSize.max) }
+        )
         lifecycleScope.launch {
             val face = withContext(Dispatchers.IO) { runCatching { Typeface.createFromFile(file) }.getOrNull() }
             val meta = withContext(Dispatchers.IO) { runCatching { FontMetadataReader.read(file) }.getOrNull() }

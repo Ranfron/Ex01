@@ -15,8 +15,8 @@ android {
         applicationId = "com.example.explorerpro"
         minSdk = 26
         targetSdk = 36
-        versionCode = 57
-        versionName = "3.12.0"
+        versionCode = 61
+        versionName = "3.15.0"
         vectorDrawables {
             useSupportLibrary = true
         }

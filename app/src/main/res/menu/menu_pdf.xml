@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+    <item
+        android:id="@+id/actPdfGoto"
+        android:title="@string/pdf_goto"
+        app:showAsAction="never" />
+    <item
+        android:id="@+id/actPdfSearch"
+        android:title="@string/pdf_search"
+        app:showAsAction="never" />
+    <item
+        android:id="@+id/actPdfNext"
+        android:title="@string/pdf_search_next"
+        android:visible="false"
+        app:showAsAction="never" />
+    <item
+        android:id="@+id/actPdfPrev"
+        android:title="@string/pdf_search_prev"
+        android:visible="false"
+        app:showAsAction="never" />
+    <item
+        android:id="@+id/actPdfZoomIn"
+        android:title="@string/pdf_zoom_in"
+        app:showAsAction="never" />
+    <item
+        android:id="@+id/actPdfZoomOut"
+        android:title="@string/pdf_zoom_out"
+        app:showAsAction="never" />
+    <item
+        android:id="@+id/actPdfNight"
+        android:checkable="true"
+        android:title="@string/reader_night"
+        app:showAsAction="never" />
+    <item
+        android:id="@+id/actPdfAwake"
+        android:checkable="true"
+        android:title="@string/reader_awake"
+        app:showAsAction="never" />
+    <item
+        android:id="@+id/actPdfFit"
+        android:title="@string/pdf_zoom_fit"
+        app:showAsAction="never" />
+</menu>

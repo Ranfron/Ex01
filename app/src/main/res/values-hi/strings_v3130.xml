@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pdf_goto">पृष्ठ पर जाएँ…</string>
+    <string name="pdf_zoom_in">ज़ूम इन</string>
+    <string name="pdf_zoom_out">ज़ूम आउट</string>
+    <string name="pdf_zoom_fit">चौड़ाई के अनुसार</string>
+</resources>

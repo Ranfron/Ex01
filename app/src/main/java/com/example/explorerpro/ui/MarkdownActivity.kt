@@ -6,6 +6,7 @@ package com.example.explorerpro.ui
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
+import android.util.TypedValue
 import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
@@ -13,6 +14,7 @@ import androidx.lifecycle.lifecycleScope
 import com.example.explorerpro.R
 import com.example.explorerpro.databinding.ActivityMarkdownBinding
 import com.example.explorerpro.text.MarkdownParser
+import com.example.explorerpro.util.Prefs
 import com.google.android.material.color.MaterialColors
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -32,6 +34,8 @@ class MarkdownActivity : AppCompatActivity() {
     }
 
     private lateinit var b: ActivityMarkdownBinding
+    private var filePath: String? = null
+    private var rendered = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         AccentTheme.apply(this)
@@ -42,6 +46,16 @@ class MarkdownActivity : AppCompatActivity() {
         b.root.applySystemBarPadding()
         b.toolbar.setNavigationOnClickListener { finish() }
 
+        // two fingers: bigger or smaller text, and the size is remembered
+        val size = Prefs.textSize(this, "markdown", 16f).coerceIn(10f, 40f)
+        b.tvDoc.setTextSize(TypedValue.COMPLEX_UNIT_SP, size)
+        b.pinchLayout.selectionTarget = b.tvDoc
+        b.pinchLayout.pinch = PinchTextZoom(
+            this, 10f, 40f, size,
+            apply = { b.tvDoc.setTextSize(TypedValue.COMPLEX_UNIT_SP, it) },
+            onEnd = { Prefs.setTextSize(this, "markdown", it) }
+        )
+
         val file = intent.getStringExtra(EXTRA_PATH)?.let { File(it) }
         if (file == null || !file.isFile) {
             Toast.makeText(this, R.string.md_unreadable, Toast.LENGTH_LONG).show()
@@ -49,6 +63,7 @@ class MarkdownActivity : AppCompatActivity() {
             return
         }
         b.toolbar.title = file.name
+        filePath = file.path
         if (file.length() > MAX_BYTES) {
             b.tvDoc.text = getString(R.string.md_too_big)
             return
@@ -64,6 +79,16 @@ class MarkdownActivity : AppCompatActivity() {
             b.tvDoc.text = withContext(Dispatchers.Default) {
                 MarkdownRenderer.render(MarkdownParser.parse(source), linkColor)
             }
+            rendered = true
+            // back to the place where the reading stopped
+            val place = ReadingMemory.numbers(Prefs.readingPlace(this@MarkdownActivity, file.path))
+            if (place.isNotEmpty()) b.scroll.post { b.scroll.scrollTo(0, place[0].toInt()) }
         }
+    }
+
+    override fun onPause() {
+        val path = filePath
+        if (rendered && path != null) Prefs.setReadingPlace(this, path, ReadingMemory.encode(b.scroll.scrollY.toFloat()))
+        super.onPause()
     }
 }

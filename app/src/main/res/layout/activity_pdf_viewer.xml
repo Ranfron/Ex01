@@ -16,11 +16,30 @@
         app:navigationIcon="@drawable/ic_arrow_back"
         app:titleTextAppearance="@style/TextAppearance.App.TitleMedium" />
 
-    <androidx.recyclerview.widget.RecyclerView
-        android:id="@+id/rvPages"
+    <FrameLayout
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_weight="1"
-        android:clipToPadding="false"
-        android:paddingBottom="8dp" />
+        android:layout_weight="1">
+
+    <!-- Pinch / double-tap zoom. The list inside is made wider than the screen when zoomed. -->
+    <com.example.explorerpro.ui.PdfZoomLayout
+        android:id="@+id/zoom"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent">
+
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/rvPages"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:clipToPadding="false"
+            android:paddingBottom="8dp"
+            android:scrollbars="vertical" />
+    </com.example.explorerpro.ui.PdfZoomLayout>
+
+    <!-- The handle on the right edge: drag it to jump to any page. -->
+    <com.example.explorerpro.ui.FastScroller
+        android:id="@+id/fastScroller"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent" />
+    </FrameLayout>
 </LinearLayout>

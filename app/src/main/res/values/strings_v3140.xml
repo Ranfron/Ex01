@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="reader_night">Night mode (swap light and dark)</string>
+    <string name="reader_awake">Keep the screen on while reading</string>
+    <string name="editor_line_label">Line %1$d</string>
+    <string name="pdf_search">Search in PDF…</string>
+    <string name="pdf_search_next">Next match</string>
+    <string name="pdf_search_prev">Previous match</string>
+    <string name="pdf_search_none">Not found</string>
+    <string name="pdf_search_old">Searching inside a PDF needs Android 15 or newer</string>
+    <string name="pdf_searching">Searching…</string>
+    <string name="pdf_match_of">Match %1$d / %2$d</string>
+</resources>

@@ -53,7 +53,16 @@ object Archives {
         if (SevenZip.handles(archive.name)) return SevenZip.index(archive).map { Item(it.name, it.dir, it.size, it.time) }
         if (Rar.handles(archive.name)) return Rar.index(archive).map { Item(it.name, it.dir, it.size, it.time) }
         if (Tar.handles(archive.name)) return Tar.index(archive).map { Item(it.name, it.dir, it.size, it.time) }
-        if (EncryptedZip.isSplit(archive)) return EncryptedZip.list(archive).map { Item(it.name, it.dir, it.size, 0L) }
+        if (EncryptedZip.isSplit(archive)) return zip4jItems(archive)
+        return try {
+            zipItems(archive)
+        } catch (e: java.util.zip.ZipException) {
+            // java.util.zip refuses a ZIP that has encrypted entries (Android and the JDK both do), even just to list it
+            if (EncryptedZip.isEncrypted(archive)) zip4jItems(archive) else throw e
+        }
+    }
+
+    private fun zipItems(archive: File): List<Item> {
         val out = ArrayList<Item>()
         ZipFile(archive).use { zip ->
             val all = zip.entries()
@@ -64,6 +73,9 @@ object Archives {
         }
         return out
     }
+
+    private fun zip4jItems(archive: File): List<Item> =
+        EncryptedZip.list(archive).map { Item(it.name, it.dir, it.size, 0L) }
 
     /** The files and folders directly inside [inner]. */
     fun list(archive: File, inner: String): List<Entry> {

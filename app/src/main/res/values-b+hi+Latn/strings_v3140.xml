@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="reader_night">Night mode (light aur dark ulta karein)</string>
+    <string name="reader_awake">Padhte waqt screen on rakhein</string>
+    <string name="editor_line_label">Line %1$d</string>
+    <string name="pdf_search">PDF mein khojein…</string>
+    <string name="pdf_search_next">Agla result</string>
+    <string name="pdf_search_prev">Pichhla result</string>
+    <string name="pdf_search_none">Nahi mila</string>
+    <string name="pdf_search_old">PDF ke andar khojne ke liye Android 15 ya naya chahiye</string>
+    <string name="pdf_searching">Khoj rahe hain…</string>
+    <string name="pdf_match_of">Result %1$d / %2$d</string>
+</resources>

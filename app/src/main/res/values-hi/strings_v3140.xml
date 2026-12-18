@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="reader_night">रात का मोड (उजाला और अँधेरा उलटें)</string>
+    <string name="reader_awake">पढ़ते समय स्क्रीन चालू रखें</string>
+    <string name="editor_line_label">पंक्ति %1$d</string>
+    <string name="pdf_search">PDF में खोजें…</string>
+    <string name="pdf_search_next">अगला परिणाम</string>
+    <string name="pdf_search_prev">पिछला परिणाम</string>
+    <string name="pdf_search_none">नहीं मिला</string>
+    <string name="pdf_search_old">PDF के अंदर खोजने के लिए Android 15 या नया चाहिए</string>
+    <string name="pdf_searching">खोज रहे हैं…</string>
+    <string name="pdf_match_of">परिणाम %1$d / %2$d</string>
+</resources>

@@ -132,6 +132,7 @@ class ImageViewerActivity : AppCompatActivity() {
                 Toast.makeText(this@ImageViewerActivity, R.string.cannot_open, Toast.LENGTH_SHORT).show()
             } else {
                 binding.zoom.setImageBitmap(bitmap)
+                binding.zoom.sharpSource = sharpSources[file.path]
                 if (ValueAnimator.areAnimatorsEnabled()) {
                     binding.zoom.alpha = 0f
                     binding.zoom.animate().alpha(1f).setDuration(180L).start()
@@ -154,7 +155,11 @@ class ImageViewerActivity : AppCompatActivity() {
     }
 
     /** Reads the picture at about twice the screen size and turns it upright using its EXIF data. */
+    /** What [decode] found out about each file it read at a smaller size: zoomed in, the file is read again in parts. */
+    private val sharpSources = java.util.concurrent.ConcurrentHashMap<String, ZoomImageView.SharpSource>()
+
     private fun decode(path: String): Bitmap? {
+        sharpSources.remove(path)
         val dm = resources.displayMetrics
         val limit = minOf(3072, maxOf(dm.widthPixels, dm.heightPixels) * 2)
         val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
@@ -178,6 +183,7 @@ class ImageViewerActivity : AppCompatActivity() {
         } catch (_: Exception) {
             0f
         }
+        if (sample > 1) sharpSources[path] = ZoomImageView.SharpSource(path, sample, degrees.toInt(), bounds.outWidth, bounds.outHeight)
         if (degrees == 0f) return bitmap
         val m = Matrix()
         m.postRotate(degrees)

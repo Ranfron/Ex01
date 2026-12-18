@@ -112,6 +112,10 @@ class EpubReaderActivity : AppCompatActivity() {
         web.settings.allowFileAccess = false
         web.settings.allowContentAccess = false
         web.settings.textZoom = zoom
+        // two fingers zoom the page (the text-size buttons keep working); the on-screen + / - buttons stay hidden
+        web.settings.setSupportZoom(true)
+        web.settings.builtInZoomControls = true
+        web.settings.displayZoomControls = false
         web.setBackgroundColor(MaterialColors.getColor(b.root, com.google.android.material.R.attr.colorSurface))
         web.webViewClient = object : WebViewClient() {
             override fun shouldInterceptRequest(view: WebView?, request: WebResourceRequest?): WebResourceResponse? =

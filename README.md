@@ -167,6 +167,36 @@ First start: tap **Allow** on the banner and switch on **All files access** for 
 - Equalizer for songs and videos: presets, one slider per band, kept between launches (menu on the video screen)
 - Terminal from the drawer: type a command, see its output, "cd" to move, arrows for earlier commands. Runs as ExplorerPro, never as root
 
+**Sharp PDF zoom, search, more zoom** (v3.15)
+- **PDF zoom stays sharp**: zoomed in, the part of every page that is on screen is drawn again at one pixel per screen pixel and laid
+  over the page, so text stays crisp at 5x without needing the memory of a huge picture
+- **Search in a PDF**: menu "Search in PDF"; every match is highlighted, "Next match" / "Previous match" walk through them, the
+  toolbar shows "Match 3 / 17". Needs **Android 15 or newer** (older versions of Android cannot read the text of a PDF)
+- **SQLite viewer** and **font viewer**: pinch to change the text size (the SQLite size is remembered; in the font viewer the
+  slider follows your fingers)
+- A pinch no longer loses the text you had selected (editor and Markdown viewer)
+
+**Advanced scrolling and zoom** (v3.14)
+- **Scroll handle** (PDF and the text editor): scroll a long document and a handle appears on the right edge; grab it and drag to
+  jump anywhere, with a label beside it ("Page 12 / 80", "Line 4,210")
+- **Continue where you stopped**: a PDF reopens on the same page at the same zoom; the editor and the Markdown viewer return to
+  the same place (the last 200 files are remembered)
+- **PDF**: night mode (light and dark swapped), keep the screen on while reading, and keys: Page Up / Down, Space (Shift = back),
+  arrows, Home / End, + / - to zoom, 0 to fit (keyboard, remote or Bluetooth)
+- **Pictures**: zoomed in, the part on screen is read again from the file at full detail, so a big photo stays sharp (also for
+  photos that are turned by their EXIF data)
+- **File grid**: pinch to change the number of columns (2 to 8); the choice is remembered
+
+**Scrolling and zoom in the viewers** (v3.13)
+- **PDF**: pinch or double-tap to zoom (up to 5x), one finger moves the zoomed page sideways, the pages are drawn again sharp at
+  the new size. Every page has its true height from the start, so the list no longer jumps while you scroll. Menu: Go to page,
+  Zoom in, Zoom out, Fit to width. The toolbar shows the page and the zoom. Turning the phone keeps your place
+- **Text editor**: the text keeps gliding after a flick (an EditText stops at once), also sideways when "wrap" is off; a
+  horizontal scroll bar; pinch to change the text size, and the size is remembered
+- **Markdown** and **Hex viewer**: pinch to change the text size (remembered)
+- **EPUB**: pinch zooms the page (the text-size buttons still work)
+- **Pictures**: a flick keeps the zoomed picture gliding, and double-tap zooms with a short animation
+
 **Split ZIP** (v3.12)
 - **Compress to split ZIP** (selection menu): one folder, or only files, cut into pieces of 25 MB, 100 MB, 650 MB, 1 GB or just
   under 4 GB (`name.z01`, `name.z02` ... and `name.zip` last). Keep all the pieces in one folder

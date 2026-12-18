@@ -3,6 +3,7 @@
 
 package com.example.explorerpro.util
 
+import com.example.explorerpro.ui.ReadingMemory
 import android.content.Context
 import androidx.appcompat.app.AppCompatDelegate
 import com.example.explorerpro.fs.SortBy
@@ -40,6 +41,44 @@ object Prefs {
 
     fun setSortBy(context: Context, by: SortBy) {
         sp(context).edit().putInt("sort", by.ordinal).apply()
+    }
+
+    /** The text size (sp) a viewer was last left at, set by pinching. [key] names the viewer ("editor", "markdown", "hex"). */
+    fun textSize(context: Context, key: String, default: Float): Float =
+        sp(context).getFloat("text_size_$key", default)
+
+    fun setTextSize(context: Context, key: String, size: Float) {
+        sp(context).edit().putFloat("text_size_$key", size).apply()
+    }
+
+    /** Where the reader stopped in a file (see ReadingMemory); null when it was never opened. */
+    fun readingPlace(context: Context, path: String): String? =
+        ReadingMemory.parse(sp(context).getString("reading_places", "") ?: "")[path]
+
+    fun setReadingPlace(context: Context, path: String, value: String) {
+        val map = ReadingMemory.parse(sp(context).getString("reading_places", "") ?: "")
+        ReadingMemory.put(map, path, value)
+        sp(context).edit().putString("reading_places", ReadingMemory.serialize(map)).apply()
+    }
+
+    /** Columns of the file grid set by pinching; 0 = as many as fit. */
+    fun gridSpan(context: Context): Int = sp(context).getInt("grid_span", 0)
+
+    fun setGridSpan(context: Context, span: Int) {
+        sp(context).edit().putInt("grid_span", span).apply()
+    }
+
+    /** Reader settings that stay: PDF with light and dark swapped, and the screen kept on while reading. */
+    fun readerNight(context: Context): Boolean = sp(context).getBoolean("reader_night", false)
+
+    fun setReaderNight(context: Context, value: Boolean) {
+        sp(context).edit().putBoolean("reader_night", value).apply()
+    }
+
+    fun readerAwake(context: Context): Boolean = sp(context).getBoolean("reader_awake", false)
+
+    fun setReaderAwake(context: Context, value: Boolean) {
+        sp(context).edit().putBoolean("reader_awake", value).apply()
     }
 
     fun sortDesc(context: Context): Boolean = sp(context).getBoolean("sort_desc", false)

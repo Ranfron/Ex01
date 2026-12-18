@@ -49,7 +49,12 @@ object FileKinds {
     fun mime(name: String): String {
         val e = ext(name)
         if (e.isEmpty()) return "*/*"
-        return MimeTypeMap.getSingleton()?.getMimeTypeFromExtension(e)
-            ?: if (e in textExt) "text/plain" else "*/*"
+        // The system's table of types may be missing (null, or an error when the code runs outside Android, in a unit test).
+        val known = try {
+            MimeTypeMap.getSingleton()?.getMimeTypeFromExtension(e)
+        } catch (_: RuntimeException) {
+            null
+        }
+        return known ?: if (e in textExt) "text/plain" else "*/*"
     }
 }

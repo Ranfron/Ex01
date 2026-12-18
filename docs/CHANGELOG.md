@@ -3,6 +3,18 @@
 Versions 1.7.0 to 1.16.0 were written and checked in this project's working files. Since 1.20.1 the code compiles
 on GitHub Actions (the `build-apk` job); 2.0.0 is the first version in which the release build goes all the way through.
 
+## 3.16.0
+**Not run on a phone yet.** PDFBox is a new dependency (`com.tom-roush:pdfbox-android:2.0.27.0`): if the build cannot find it, say so.
+- New: **select, copy and share text in a PDF** (`PdfPageView` long press and drag, `PdfViewerActivity.beginSelection`, selection bar).
+  The text and the place of every letter come from PDFBox (`PdfBoxText`), kept as `PageText` (`PdfTextModel.kt`, pure Kotlin:
+  `indexAt`, `wordRange`, `textOf`, `boxesFor`, `find`; tested in `PdfTextModelTest`).
+- Changed: **search in a PDF** uses the same text, so it works on every Android version (the Android 15 call by name is gone).
+- Fixed (tests): `FileKinds.mime` caught only a missing table, not the "not mocked" error of the unit-test stubs, which closed the
+  WebDAV test server's connection without an answer (the two `WebDavServerTest` failures). `StorageScan` gave a different list when
+  two files had the same size, depending on the order the system listed them (`StorageScanTest` failed once in a while); ties are
+  now broken by path.
+- APK size: about 6 MB more (PDFBox and its font data).
+
 ## 3.15.1
 - Fixed the release build: `onFling` in `EditorEditText` and `ZoomImageView` declared both motion events as nullable; the Android
   SDK has the first nullable and the second not, so it did not override anything. (The debug build had not been run for 3.13 to 3.15;

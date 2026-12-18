@@ -27,7 +27,9 @@ object StorageScan {
     fun scan(root: File, topN: Int, progress: (Int, Long) -> Unit): Result {
         val bytesByKind = LongArray(Kind.entries.size)
         val countByKind = IntArray(Kind.entries.size)
-        val heap = PriorityQueue<Entry>(topN + 1, compareBy<Entry> { it.size }) // smallest on top
+        // The worst of the kept files on top: the smallest, and of two of the same size the one whose path comes later. So the
+        // result does not depend on the order in which the system lists a folder.
+        val heap = PriorityQueue<Entry>(topN + 1, compareBy<Entry> { it.size }.thenByDescending { it.file.path })
         val levelOne = ArrayList<Pair<File, Long>>()
         var files = 0
         var bytes = 0L
@@ -41,7 +43,7 @@ object StorageScan {
             bytes += size
             if (files % 300 == 0) progress(files, bytes)
             val smallest = heap.peek() // null while the list is still empty
-            if (heap.size < topN || smallest == null || size > smallest.size) {
+            if (heap.size < topN || smallest == null || size >= smallest.size) {
                 heap.add(Entry(f, false, size, f.lastModified(), kind))
                 if (heap.size > topN) heap.poll()
             }
@@ -76,7 +78,7 @@ object StorageScan {
             bytesByKind = bytesByKind,
             countByKind = countByKind,
             biggestFolders = levelOne.filter { it.second > 0L }.sortedByDescending { it.second }.take(topN),
-            biggestFiles = heap.sortedByDescending { it.size },
+            biggestFiles = heap.sortedWith(compareByDescending<Entry> { it.size }.thenBy { it.file.path }),
             files = files,
             bytes = bytes
         )

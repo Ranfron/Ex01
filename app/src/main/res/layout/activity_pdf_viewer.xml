@@ -41,5 +41,47 @@
         android:id="@+id/fastScroller"
         android:layout_width="match_parent"
         android:layout_height="match_parent" />
+
+    <!-- Shown while text is selected -->
+    <LinearLayout
+        android:id="@+id/selectionBar"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom|center_horizontal"
+        android:layout_marginBottom="20dp"
+        android:background="?attr/colorSurfaceContainerHighest"
+        android:elevation="8dp"
+        android:orientation="horizontal"
+        android:padding="4dp"
+        android:visibility="gone">
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnSelCopy"
+            style="@style/Widget.Material3.Button.TextButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/sel_copy" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnSelShare"
+            style="@style/Widget.Material3.Button.TextButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/sel_share" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnSelAll"
+            style="@style/Widget.Material3.Button.TextButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/sel_all" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnSelDone"
+            style="@style/Widget.Material3.Button.TextButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/sel_done" />
+    </LinearLayout>
     </FrameLayout>
 </LinearLayout>

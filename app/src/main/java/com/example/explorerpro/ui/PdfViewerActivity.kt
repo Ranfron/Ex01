@@ -4,6 +4,8 @@
 package com.example.explorerpro.ui
 
 import android.content.Context
+import android.content.ClipboardManager
+import android.content.ClipData
 import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.Color
@@ -17,19 +19,25 @@ import android.os.Bundle
 import android.os.ParcelFileDescriptor
 import android.util.LruCache
 import android.view.KeyEvent
+import android.view.HapticFeedbackConstants
 import android.view.ViewGroup
+import android.view.View
 import android.view.WindowManager
 import android.widget.ImageView
 import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.example.explorerpro.R
 import com.example.explorerpro.databinding.ActivityPdfViewerBinding
+import com.example.explorerpro.text.PdfBoxText
+import com.example.explorerpro.text.PageText
 import com.example.explorerpro.util.Prefs
 import kotlinx.coroutines.Dispatchers
+import com.tom_roush.pdfbox.pdmodel.PDDocument
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.asCoroutineDispatcher
 import kotlinx.coroutines.isActive
@@ -170,6 +178,20 @@ class PdfViewerActivity : AppCompatActivity() {
             }
         })
         binding.fastScroller.source = pageScrollSource()
+        binding.btnSelCopy.setOnClickListener { copySelection() }
+        binding.btnSelShare.setOnClickListener { shareSelection() }
+        binding.btnSelAll.setOnClickListener { selectWholePage() }
+        binding.btnSelDone.setOnClickListener { clearSelection() }
+        onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() {
+                if (selPage >= 0) {
+                    clearSelection() // the first Back only ends the selection
+                } else {
+                    isEnabled = false
+                    onBackPressedDispatcher.onBackPressed()
+                }
+            }
+        })
 
         binding.zoom.itemHeight = { position, width -> ZoomMath.pageHeight(width, ratios[position]) }
         binding.zoom.onZoomCommitted = {
@@ -456,12 +478,163 @@ class PdfViewerActivity : AppCompatActivity() {
         }
     }
 
+    // ── text: select, copy, search ──────────────────────────────────────────────────────────────────────────
+
+    private val textExecutor = Executors.newSingleThreadExecutor() // PDFBox has its own thread, apart from the one that draws
+    private val textThread = textExecutor.asCoroutineDispatcher()
+    private var textDoc: PDDocument? = null
+    private val pageTexts = LruCache<Int, PageText>(24)
+
+    private var selPage = -1
+    private var selStart = -1
+    private var selEnd = -1
+    private var anchorStart = -1
+    private var anchorEnd = -1
+    private var selText: PageText? = null
+    private var selBoxes: List<RectF> = emptyList()
+    private var pendingDrag: FloatArray? = null
+    private var dragging = false
+    private var selectionJob: Job? = null
+
+    /** The text of a page with the place of every letter; null when it cannot be read. The first call opens the PDF for PDFBox. */
+    private suspend fun pageText(page: Int): PageText? = withContext(textThread) {
+        val cached = pageTexts.get(page)
+        if (cached != null) {
+            cached
+        } else {
+            try {
+                var doc = textDoc
+                if (doc == null) {
+                    PdfBoxText.init(applicationContext)
+                    doc = PdfBoxText.open(File(filePath))
+                    textDoc = doc
+                }
+                val text = PdfBoxText.extract(doc, page)
+                pageTexts.put(page, text)
+                text
+            } catch (_: Throwable) {
+                null // a PDF that cannot be read for text (damaged, protected): no selection, no search
+            }
+        }
+    }
+
+    /** A long press on a page: the word under the finger is selected; dragging makes the selection longer (within the page). */
+    private fun beginSelection(page: Int, fx: Float, fy: Float) {
+        selectionJob?.cancel()
+        selPage = page
+        selStart = -1
+        selEnd = -1
+        selText = null
+        pendingDrag = null
+        dragging = true
+        selBoxes = emptyList()
+        paintSelection()
+        binding.selectionBar.visibility = View.GONE
+        selectionJob = lifecycleScope.launch {
+            val text = pageText(page)
+            if (text == null || text.isEmpty) {
+                Toast.makeText(this@PdfViewerActivity, R.string.sel_no_text, Toast.LENGTH_SHORT).show()
+                selPage = -1
+                return@launch
+            }
+            val i = text.indexAt(fx * text.width, fy * text.height)
+            if (i < 0) {
+                selPage = -1 // the finger was on empty paper
+                return@launch
+            }
+            val word = text.wordRange(i)
+            selText = text
+            anchorStart = word.first
+            anchorEnd = word.last
+            selStart = word.first
+            selEnd = word.last
+            binding.rvPages.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
+            val drag = pendingDrag
+            if (drag != null) extendSelection(page, drag[0], drag[1]) else showSelection()
+            if (!dragging) binding.selectionBar.visibility = View.VISIBLE // the finger had already lifted
+        }
+    }
+
+    /** The finger moves on: the selection reaches the letter nearest to it. */
+    private fun extendSelection(page: Int, fx: Float, fy: Float) {
+        if (page != selPage) return
+        val text = selText
+        if (text == null) {
+            pendingDrag = floatArrayOf(fx, fy) // the text of the page is still being read
+            return
+        }
+        val i = text.nearest(fx * text.width, fy * text.height)
+        if (i < 0) return
+        selStart = minOf(anchorStart, i)
+        selEnd = maxOf(anchorEnd, i)
+        showSelection()
+    }
+
+    private fun endDrag() {
+        dragging = false
+        if (selStart >= 0) binding.selectionBar.visibility = View.VISIBLE
+    }
+
+    private fun showSelection() {
+        val text = selText ?: return
+        if (selStart < 0 || selEnd < selStart) return
+        selBoxes = text.boxesFor(selStart..selEnd).map { RectF(it.left, it.top, it.right, it.bottom) }
+        paintSelection()
+    }
+
+    /** Gives the page that has the selection its colour, and takes it from the others. */
+    private fun paintSelection() {
+        val list = binding.rvPages
+        for (i in 0 until list.childCount) {
+            val holder = list.getChildViewHolder(list.getChildAt(i)) as? PageHolder ?: continue
+            holder.image.selection = if (holder.page == selPage) selBoxes else emptyList()
+        }
+    }
+
+    private fun clearSelection() {
+        selectionJob?.cancel()
+        selPage = -1
+        selStart = -1
+        selEnd = -1
+        selText = null
+        selBoxes = emptyList()
+        pendingDrag = null
+        dragging = false
+        binding.selectionBar.visibility = View.GONE
+        paintSelection()
+    }
+
+    private fun selectedText(): String? {
+        val text = selText ?: return null
+        if (selStart < 0 || selEnd < selStart) return null
+        return text.textOf(selStart..selEnd)
+    }
+
+    private fun copySelection() {
+        val text = selectedText() ?: return
+        val clipboard = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+        clipboard.setPrimaryClip(ClipData.newPlainText(File(filePath).name, text))
+        Toast.makeText(this, R.string.sel_copied, Toast.LENGTH_SHORT).show()
+    }
+
+    private fun shareSelection() {
+        val text = selectedText() ?: return
+        startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text), null))
+    }
+
+    private fun selectWholePage() {
+        val text = selText ?: return
+        val all = text.allRange() ?: return
+        anchorStart = all.first
+        anchorEnd = all.last
+        selStart = all.first
+        selEnd = all.last
+        showSelection()
+    }
+
     // ── search ──────────────────────────────────────────────────────────────────────────────────────────────
 
-    /**
-     * Finds [text] in every page. The platform can only do this from Android 15 (its PDF renderer got text search), so it is
-     * called by name: on an older phone, or a phone without that part, the answer is a message and nothing breaks.
-     */
+    /** Finds [text] on every page, reading the text of the pages one after the other (it is kept, so the next search is quick). */
     private fun search(text: String) {
         searchJob?.cancel()
         val words = text.trim()
@@ -470,30 +643,14 @@ class PdfViewerActivity : AppCompatActivity() {
             clearSearch()
             return
         }
-        if (Build.VERSION.SDK_INT < 35) {
-            Toast.makeText(this, R.string.pdf_search_old, Toast.LENGTH_LONG).show()
-            return
-        }
-        binding.toolbar.subtitle = getString(R.string.pdf_searching)
         searchJob = lifecycleScope.launch {
             val found = ArrayList<Match>()
-            var supported = true
-            withContext(renderThread) {
-                for (i in 0 until pageCount) {
-                    if (!isActive) return@withContext
-                    val perMatch = searchPage(i, words)
-                    if (perMatch == null) {
-                        supported = false
-                        return@withContext
-                    }
-                    for (rects in perMatch) found.add(Match(i, rects))
-                    if (i % 10 == 0) yield() // the pages that are waiting to be drawn come first
+            for (i in 0 until pageCount) {
+                if (i % 5 == 0) binding.toolbar.subtitle = getString(R.string.pdf_searching_progress, i + 1, pageCount)
+                val page = pageText(i) ?: continue
+                for (range in page.find(words)) {
+                    found.add(Match(i, page.boxesFor(range).map { RectF(it.left, it.top, it.right, it.bottom) }))
                 }
-            }
-            if (!supported) {
-                Toast.makeText(this@PdfViewerActivity, R.string.pdf_search_old, Toast.LENGTH_LONG).show()
-                updatePosition()
-                return@launch
             }
             matches = found
             matchIndex = -1
@@ -538,44 +695,17 @@ class PdfViewerActivity : AppCompatActivity() {
         updatePosition()
     }
 
-    /** The places of every match of [words] on a page, as fractions of the page; null when the phone has no text search. Render thread. */
-    private fun searchPage(index: Int, words: String): List<List<RectF>>? = synchronized(lock) {
-        val r = renderer
-        if (closed || r == null) {
-            emptyList()
-        } else {
-            val page = r.openPage(index)
-            try {
-                val result = page.javaClass.getMethod("searchText", String::class.java).invoke(page, words) as? List<*>
-                val out = ArrayList<List<RectF>>()
-                val pw = page.width.toFloat()
-                val ph = page.height.toFloat()
-                for (match in result.orEmpty()) {
-                    if (match == null) continue
-                    val bounds = match.javaClass.getMethod("getBounds").invoke(match) as? List<*> ?: continue
-                    val rects = ArrayList<RectF>()
-                    for (b in bounds) {
-                        val box = b as? RectF ?: continue
-                        val n = ZoomMath.normalizeRect(box.left, box.top, box.right, box.bottom, pw, ph) ?: continue
-                        rects.add(RectF(n[0], n[1], n[2], n[3]))
-                    }
-                    if (rects.isNotEmpty()) out.add(rects)
-                }
-                out
-            } catch (_: NoSuchMethodException) {
-                null
-            } catch (_: java.lang.reflect.InvocationTargetException) {
-                emptyList() // this page has no readable text
-            } catch (_: ReflectiveOperationException) {
-                null
-            } finally {
-                page.close()
-            }
-        }
-    }
-
     override fun onDestroy() {
         searchJob?.cancel()
+        selectionJob?.cancel()
+        textExecutor.execute {
+            try {
+                textDoc?.close()
+            } catch (_: Exception) {
+                // already closed
+            }
+        }
+        textExecutor.shutdown()
         synchronized(lock) {
             closed = true
             try {
@@ -614,6 +744,14 @@ class PdfViewerActivity : AppCompatActivity() {
             holder.image.tileFilter = if (night) nightFilter else null
             holder.image.highlights = highlightMap[position] ?: emptyList()
             holder.image.focus = matches.getOrNull(matchIndex)?.takeIf { it.page == position }?.rects ?: emptyList()
+            holder.image.selection = if (position == selPage) selBoxes else emptyList()
+            holder.image.onLongPress = { fx, fy ->
+                beginSelection(holder.page, fx, fy)
+                true
+            }
+            holder.image.onDrag = { fx, fy -> extendSelection(holder.page, fx, fy) }
+            holder.image.onDragEnd = { endDrag() }
+            holder.image.onTap = { if (selPage >= 0) clearSelection() }
             holder.image.setBackgroundColor(if (night) Color.BLACK else Color.WHITE)
             if (night) holder.image.colorFilter = nightFilter else holder.image.clearColorFilter()
             val listWidth = binding.zoom.contentWidth

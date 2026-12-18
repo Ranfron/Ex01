@@ -56,6 +56,12 @@
 # annotations, the eddsa security provider lists its classes as text), so R8 must not rename or remove them.
 -keep class net.engio.mbassy.** { *; }
 -keep class net.i2p.crypto.eddsa.** { *; }
+# PDFBox reads fonts and images with parts that Android does not have (java.awt) or that this app does not include (JPEG 2000).
+-dontwarn com.gemalto.jp2.**
+-dontwarn com.tom_roush.pdfbox.**
+-dontwarn org.apache.pdfbox.**
+-dontwarn java.awt.**
+-dontwarn javax.imageio.**
 # zstd-jni is called from native code, which looks up its classes and fields by name.
 -keep class com.github.luben.zstd.** { *; }
 -keepattributes *Annotation*,Signature,InnerClasses,EnclosingMethod,Exceptions

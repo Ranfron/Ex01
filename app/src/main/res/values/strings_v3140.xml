@@ -10,4 +10,11 @@
     <string name="pdf_search_old">Searching inside a PDF needs Android 15 or newer</string>
     <string name="pdf_searching">Searching…</string>
     <string name="pdf_match_of">Match %1$d / %2$d</string>
+    <string name="sel_copy">Copy</string>
+    <string name="sel_share">Share</string>
+    <string name="sel_all">Select page</string>
+    <string name="sel_done">Done</string>
+    <string name="sel_copied">Copied</string>
+    <string name="sel_no_text">No text to select here (a scanned page is only a picture)</string>
+    <string name="pdf_searching_progress">Searching… %1$d / %2$d</string>
 </resources>

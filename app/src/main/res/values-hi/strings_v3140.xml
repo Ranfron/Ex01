@@ -10,4 +10,11 @@
     <string name="pdf_search_old">PDF के अंदर खोजने के लिए Android 15 या नया चाहिए</string>
     <string name="pdf_searching">खोज रहे हैं…</string>
     <string name="pdf_match_of">परिणाम %1$d / %2$d</string>
+    <string name="sel_copy">कॉपी करें</string>
+    <string name="sel_share">साझा करें</string>
+    <string name="sel_all">पूरा पृष्ठ चुनें</string>
+    <string name="sel_done">हो गया</string>
+    <string name="sel_copied">कॉपी हो गया</string>
+    <string name="sel_no_text">यहाँ चुनने लायक टेक्स्ट नहीं है (स्कैन किया पृष्ठ सिर्फ़ तस्वीर होता है)</string>
+    <string name="pdf_searching_progress">खोज रहे हैं… %1$d / %2$d</string>
 </resources>

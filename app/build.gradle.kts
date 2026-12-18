@@ -15,8 +15,8 @@ android {
         applicationId = "com.example.explorerpro"
         minSdk = 26
         targetSdk = 36
-        versionCode = 62
-        versionName = "3.15.1"
+        versionCode = 63
+        versionName = "3.16.0"
         vectorDrawables {
             useSupportLibrary = true
         }
@@ -118,6 +118,9 @@ dependencies {
     // Zstandard (.zst, .tar.zst): the native library Commons Compress needs for it. Android needs the AAR, which carries the
     // .so files for every ABI (about 1 MB more in the APK). BSD licence; the version Commons Compress 1.27.1 is built with.
     implementation("com.github.luben:zstd-jni:1.5.6-4@aar")
+    // Reads the text of a PDF with the place of every letter: selecting, copying and searching text. Android's PDF renderer only
+    // draws pages. Apache 2.0; adds about 6 MB to the APK.
+    implementation("com.tom-roush:pdfbox-android:2.0.27.0")
     // Password-protected ZIP (read ZipCrypto and AES, write AES-256). Apache 2.0, the version FreeFile builds with.
     implementation("net.lingala.zip4j:zip4j:2.11.5")
     // RAR reading (junrar, the library Amaze and Ghost Files use). Check its licence before a store release.

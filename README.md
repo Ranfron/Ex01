@@ -167,11 +167,18 @@ First start: tap **Allow** on the banner and switch on **All files access** for 
 - Equalizer for songs and videos: presets, one slider per band, kept between launches (menu on the video screen)
 - Terminal from the drawer: type a command, see its output, "cd" to move, arrows for earlier commands. Runs as ExplorerPro, never as root
 
+**Copy text from a PDF** (v3.16)
+- **Select and copy PDF text**: long-press a word (it is selected), keep the finger down and drag to make the selection longer
+  (within the page); then **Copy**, **Share** or **Select page**. Back, or a tap, ends the selection. A scanned PDF (only pictures)
+  has no text to select
+- **Search in a PDF now works on every version of Android** (it used to need Android 15). The text of the pages is read with
+  PDFBox for Android; this adds about 6 MB to the APK and the first search of a big PDF takes a while (the pages are kept after that)
+
 **Sharp PDF zoom, search, more zoom** (v3.15)
 - **PDF zoom stays sharp**: zoomed in, the part of every page that is on screen is drawn again at one pixel per screen pixel and laid
   over the page, so text stays crisp at 5x without needing the memory of a huge picture
 - **Search in a PDF**: menu "Search in PDF"; every match is highlighted, "Next match" / "Previous match" walk through them, the
-  toolbar shows "Match 3 / 17". Needs **Android 15 or newer** (older versions of Android cannot read the text of a PDF)
+  toolbar shows "Match 3 / 17". (from v3.16 on every version of Android)
 - **SQLite viewer** and **font viewer**: pinch to change the text size (the SQLite size is remembered; in the font viewer the
   slider follows your fingers)
 - A pinch no longer loses the text you had selected (editor and Markdown viewer)

@@ -10,4 +10,11 @@
     <string name="pdf_search_old">PDF ke andar khojne ke liye Android 15 ya naya chahiye</string>
     <string name="pdf_searching">Khoj rahe hain…</string>
     <string name="pdf_match_of">Result %1$d / %2$d</string>
+    <string name="sel_copy">Copy karein</string>
+    <string name="sel_share">Share karein</string>
+    <string name="sel_all">Poora page chunein</string>
+    <string name="sel_done">Ho gaya</string>
+    <string name="sel_copied">Copy ho gaya</string>
+    <string name="sel_no_text">Yahan chunne layak text nahi hai (scan kiya page sirf tasveer hota hai)</string>
+    <string name="pdf_searching_progress">Khoj rahe hain… %1$d / %2$d</string>
 </resources>

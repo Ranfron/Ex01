@@ -28,6 +28,9 @@ object RemoteSources {
         Protocol.ROOT -> RootFileSource(writable = !profile.readOnly)
         Protocol.SHIZUKU -> RootFileSource(writable = !profile.readOnly, launcher = ShizukuLauncher)
         Protocol.DROPBOX -> DropboxFileSource(profile)
+        Protocol.ONEDRIVE -> OneDriveFileSource(profile) { token ->
+            ProfileStore.updateSecret(context.applicationContext, profile.id, token)
+        }
     }
 }
 

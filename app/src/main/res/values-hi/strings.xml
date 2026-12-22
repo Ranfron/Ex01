@@ -112,6 +112,7 @@
     <string name="perm_banner">फ़ाइलें देखने और संभालने के लिए एक्सेस की अनुमति दें।</string>
     <string name="play_failed">यह फ़ाइल चलाई नहीं जा सकती</string>
     <string name="pref_confirm_delete">हटाने से पहले पूछें</string>
+    <string name="pref_folders_first">फ़ोल्डर पहले दिखाएँ</string>
     <string name="pref_grid">ग्रिड व्यू</string>
     <string name="pref_hidden">छिपी हुई फ़ाइलें दिखाएँ</string>
     <string name="pref_thumbs">थंबनेल दिखाएँ</string>
@@ -194,6 +195,9 @@
     <string name="sort">क्रमबद्ध करें</string>
     <string name="sort_date">तारीख़</string>
     <string name="sort_desc">घटते क्रम में</string>
+    <string name="sort_folder_only">सिर्फ़ इस फ़ोल्डर के लिए</string>
+    <string name="pin_home">होम स्क्रीन पर जोड़ें</string>
+    <string name="pin_home_unsupported">यह लॉन्चर पिन किए गए शॉर्टकट की अनुमति नहीं देता</string>
     <string name="sort_name">नाम</string>
     <string name="sort_size">आकार</string>
     <string name="sort_type">प्रकार</string>

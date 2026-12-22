@@ -112,6 +112,7 @@
     <string name="perm_banner">Files dekhne aur sambhalne ke liye access ki ijazat dein.</string>
     <string name="play_failed">Ye file chal nahi sakti</string>
     <string name="pref_confirm_delete">Delete se pehle poochein</string>
+    <string name="pref_folders_first">Folders pehle dikhayein</string>
     <string name="pref_grid">Grid view</string>
     <string name="pref_hidden">Chhupi hui files dikhayein</string>
     <string name="pref_thumbs">Thumbnails dikhayein</string>
@@ -194,6 +195,9 @@
     <string name="sort">Sort karein</string>
     <string name="sort_date">Tareekh</string>
     <string name="sort_desc">Ghatte kram mein</string>
+    <string name="sort_folder_only">Sirf is folder ke liye</string>
+    <string name="pin_home">Home screen par jodein</string>
+    <string name="pin_home_unsupported">Ye launcher pinned shortcut allow nahi karta</string>
     <string name="sort_name">Naam</string>
     <string name="sort_size">Size</string>
     <string name="sort_type">Type</string>

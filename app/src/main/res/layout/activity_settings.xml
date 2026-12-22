@@ -309,6 +309,13 @@
                 android:text="@string/pref_confirm_delete"
                 android:textAppearance="?attr/textAppearanceBodyLarge" />
             <com.google.android.material.materialswitch.MaterialSwitch
+                android:id="@+id/swFoldersFirst"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:minHeight="48dp"
+                android:text="@string/pref_folders_first"
+                android:textAppearance="?attr/textAppearanceBodyLarge" />
+            <com.google.android.material.materialswitch.MaterialSwitch
                 android:id="@+id/swGrid"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"

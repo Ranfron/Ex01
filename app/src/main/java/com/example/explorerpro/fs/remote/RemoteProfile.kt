@@ -14,7 +14,8 @@ enum class Protocol(val label: String, val defaultPort: Int) {
     S3("S3 · Amazon, Cloudflare R2, MinIO, Wasabi", 443),
     ROOT("This phone, with root access", 0),
     SHIZUKU("This phone, with Shizuku (no root)", 0),
-    DROPBOX("Dropbox · your account (sign in)", 443)
+    DROPBOX("Dropbox · your account (sign in)", 443),
+    ONEDRIVE("OneDrive · your Microsoft account (sign in)", 443)
 }
 
 /** A saved connection. [password] is stored encrypted on disk (see [ProfileStore]). */

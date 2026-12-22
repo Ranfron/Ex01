@@ -148,4 +148,40 @@ class VaultTest {
         assertEquals("a.txt", Vault.plainName("a.txt.epro"))
         assertEquals("x.decrypted", Vault.plainName("x"))
     }
+
+    /** The PBKDF2 round count sits in the header, after the magic (4), salt (16), nonce prefix (4) and piece size (4). */
+    private fun roundsIn(f: File): Int = RandomAccessFile(f, "r").use { raf ->
+        raf.seek(28)
+        raf.readInt()
+    }
+
+    @Test
+    fun aTypedPasswordGetsTheCurrentRoundCountAndAKeyGetsTheLowerOne() {
+        val src = plain("r.bin", 100)
+        val typed = encrypt(src)
+        assertEquals(Vault.ROUNDS, roundsIn(typed))
+        assertTrue(Vault.ROUNDS >= 600_000)
+        val keyed = File(folder.root, "r.key.epro").also { Vault.encrypt(src, it, password.copyOf(), quiet, Vault.KEY_ROUNDS) }
+        assertEquals(Vault.KEY_ROUNDS, roundsIn(keyed))
+    }
+
+    @Test
+    fun filesMadeWithAnyEarlierRoundCountStillOpen() {
+        val src = plain("old.bin", 5000)
+        for (rounds in listOf(1_000, Vault.KEY_ROUNDS)) { // 150,000 is what every file before 3.17 used
+            val enc = File(folder.root, "old$rounds.epro").also { Vault.encrypt(src, it, password.copyOf(), quiet, rounds) }
+            val back = File(folder.root, "old$rounds.out")
+            Vault.decrypt(enc, back, password.copyOf(), quiet)
+            assertArrayEquals(src.readBytes(), back.readBytes())
+        }
+    }
+
+    @Test
+    fun aRoundCountOutOfRangeIsRefusedBeforeAnythingIsWritten() {
+        val src = plain("bad.bin", 10)
+        val dst = File(folder.root, "bad.epro")
+        fails<IllegalArgumentException> { Vault.encrypt(src, dst, password.copyOf(), quiet, 0) }
+        fails<IllegalArgumentException> { Vault.encrypt(src, dst, password.copyOf(), quiet, 50_000_000) }
+        assertFalse(dst.exists())
+    }
 }

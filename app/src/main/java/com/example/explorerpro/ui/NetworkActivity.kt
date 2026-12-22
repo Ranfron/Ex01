@@ -128,6 +128,7 @@ class NetworkActivity : AppCompatActivity() {
                 R.id.actRoot -> openRoot()
                 R.id.actShizuku -> openShizuku()
                 R.id.actDropbox -> DropboxSignInActivity.start(this)
+                R.id.actOneDrive -> OneDriveSignInActivity.start(this)
             }
             true
         }
@@ -244,6 +245,7 @@ class NetworkActivity : AppCompatActivity() {
             Protocol.ROOT -> R.color.kind_pdf
             Protocol.SHIZUKU -> R.color.kind_pdf
             Protocol.DROPBOX -> R.color.kind_doc
+            Protocol.ONEDRIVE -> R.color.kind_doc
         }
     )
 
@@ -397,11 +399,15 @@ class NetworkActivity : AppCompatActivity() {
     }
 
     private fun connectionMenu(p: RemoteProfile) {
-        val items = arrayOf(getString(R.string.net_edit), getString(R.string.net_delete))
+        // A signed-in cloud account has nothing to type in: the form does not offer its kind, so it is only deleted here
+        // (and added again with a new sign-in).
+        val signedIn = p.protocol == Protocol.DROPBOX || p.protocol == Protocol.ONEDRIVE
+        val items = if (signedIn) arrayOf(getString(R.string.net_delete))
+        else arrayOf(getString(R.string.net_edit), getString(R.string.net_delete))
         MaterialAlertDialogBuilder(this)
             .setTitle(p.name)
             .setItems(items) { _, which ->
-                if (which == 0) openProfileDialog(p) else confirmDeleteConnection(p)
+                if (!signedIn && which == 0) openProfileDialog(p) else confirmDeleteConnection(p)
             }
             .show()
     }

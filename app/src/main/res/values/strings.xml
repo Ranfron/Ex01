@@ -117,6 +117,7 @@
     <string name="perm_banner">Allow access to your files to browse and manage them.</string>
     <string name="play_failed">This file cannot be played</string>
     <string name="pref_confirm_delete">Ask before deleting</string>
+    <string name="pref_folders_first">Show folders first</string>
     <string name="pref_grid">Grid view</string>
     <string name="pref_hidden">Show hidden files</string>
     <string name="pref_thumbs">Show thumbnails</string>
@@ -199,6 +200,9 @@
     <string name="sort">Sort</string>
     <string name="sort_date">Date</string>
     <string name="sort_desc">Descending</string>
+    <string name="sort_folder_only">This folder only</string>
+    <string name="pin_home">Add to home screen</string>
+    <string name="pin_home_unsupported">This launcher does not allow pinned shortcuts</string>
     <string name="sort_name">Name</string>
     <string name="sort_size">Size</string>
     <string name="sort_type">Type</string>

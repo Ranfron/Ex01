@@ -1,6 +1,6 @@
 # ExplorerPro against nine open-source file managers
 
-Updated for **3.12.0**. Competitor features come from their README files, manifests, build files and folder layout, **not**
+Updated for **3.17.0** (the matrix below was last re-read against the sources in 3.17; rows marked 3.17 are new). Competitor features come from their README files, manifests, build files and folder layout, **not**
 from running their apps; "best implementation" below means "the most complete or best-structured one we could see in the
 source", not a benchmark. Compared: Amaze, Material Files, Fossify, Voyager, Root Files, Ghost Files (TwinPane), FreeFile,
 WizeFiles, Ordo.
@@ -25,11 +25,15 @@ WizeFiles, Ordo.
 | Feature | ExplorerPro | Seen in |
 |---|---|---|
 | Tabs, breadcrumbs, bookmarks, list / grid | Yes | most |
+| Folder shortcut on the home screen | **Yes (3.17)**, selection menu | Amaze, Fossify, Material Files, Ordo, Voyager, Root Files, Wize |
+| Folders-first switch | **Yes (3.17)**, Settings | Material Files, Amaze, Fossify |
+| Sort / list-grid remembered per folder | **Yes (3.17)**, "This folder only" in the sort menu | Amaze, Ordo, Wize, Material Files, Fossify, Root Files, Ghost |
 | Dual pane (folders, archives, network) | Yes | Ghost, FreeFile, Wize |
 | Drag and drop between panes | **Yes (3.10)** | Wize |
 | SMB, SFTP, WebDAV, FTP, FTPS | Yes | most |
 | S3-compatible storage | Yes (3.6) | Wize, FreeFile |
 | Dropbox | Yes, files over 150 MB in pieces (3.9) | Wize, Amaze (paid plug-in) |
+| OneDrive | **Yes (3.17)**, needs your own client ID; not yet run against the service | Wize, Amaze (paid plug-in) |
 | Google Drive, OneDrive, Box | **No** | Wize, Amaze (plug-in), Ordo (backup to Drive) |
 | Plain `http://` WebDAV | Fixed in 3.8.1 (was refused by Android 9+) | Voyager, Material Files |
 | Phone as server | FTP, HTTP, **WebDAV (3.11)** | Ghost (also SFTP, SMB) |
@@ -56,7 +60,7 @@ WizeFiles, Ordo.
 | Scripting | **No** | FreeFile (Lua) |
 | Themes | 14 accents (8 added in 3.9) + wallpaper colours + true black | Root Files (26 + custom), Voyager (20 + custom) |
 | Folder colours | Colour labels on files only | Ordo |
-| Android TV | Launcher entry only (3.9); D-pad use not checked | Voyager, Wize |
+| Android TV | Launcher entry and banner (3.9); the file list draws a focus outline (`bg_item`); the other screens' D-pad use is not checked | Voyager, Wize |
 | On-device AI commands | **No** | Ordo |
 | ADB, scrcpy, flashing, SMS / contacts backup | **No** (out of scope) | Ghost |
 | Languages | English, Hindi, Hinglish | several |
@@ -77,12 +81,22 @@ checksum-file verify; QR-code reading from pictures; crash screen with a copyabl
 | 4 | Release build is not shrunk | R8 off unless `-Pminify=true`; the README says a minified build "had never been run" | Partly: CI job `minified` added in 3.9; still to run on a device before it becomes the default |
 | 5 | Two very large classes | `MainViewModel.kt` 1,226 lines, `MainActivity.kt` 1,034 lines | Open: split by feature (selection, search, clipboard, tabs) |
 | 6 | Little UI test coverage | 80 test files, all logic; none for screens. Wize has 453, Amaze 212, Voyager 178 | Open |
+| 8 | Name order could contradict itself (Latin digit vs Hindi digit), which can make the JVM sort throw | `naturalCompare` stripped only ASCII `0` but treated every Unicode digit as a digit; found by a differential test | **Fixed 3.17** |
+| 9 | Thumbnails ignored the EXIF turn; transparent PNGs went black | `Thumbs.decodeImage` read no orientation and used RGB_565 for everything | **Fixed 3.17** |
+| 10 | Sorting allocated on every comparison | `naturalCompare` made substrings; `Entry.name` rebuilt the name each call | **Fixed 3.17** |
+| 11 | Password files used 150,000 PBKDF2 rounds | `Vault.ROUNDS`; OWASP now says 600,000 | **Fixed 3.17** for typed passwords (old files still open); the vault key stays at 150,000 by design |
+| 12 | Cleartext HTTP allowed for every host | `network_security_config.xml` base-config; needed for `http://` NAS / WebDAV on any LAN address, which a domain list cannot express | Open: kept on purpose; Dropbox and S3 use `https://` in code |
+| 13 | Video thumbnails decode a full-size frame, then shrink it | `Thumbs.decodeVideo` uses `getFrameAtTime(0)`; a 4K video is about 33 MB per thread | **Fixed 3.17** for upright videos (turn 0 / 180); rotated videos still take the old path until it is checked on a phone |
+| 14 | `Location.Saf` listing blocks a thread and cannot be cancelled | `runBlocking` inside `loadEntries` | **Fixed 3.17** (`suspend`) |
+| 15 | "Edit" on a Dropbox connection selected position -1 in the kind list | `NetworkProfileDialog` leaves Dropbox out of the list | **Fixed 3.17**: signed-in accounts offer only Delete |
 | 7 | Password-protected archives cannot be opened | `SevenZip.kt`, `Rar.kt` only report it | **Fixed 3.9** (ZIP, 7z, RAR 4) |
 
 ## Roadmap
 
 Everything below 3.8.1 was **written without a compiler**; nothing could be built or run. First make `build-apk` and
 `test` pass in GitHub Actions and try the new screens on a phone.
+
+Done in 3.17: per-folder sort and view, consistent name order, upright thumbnails, 600,000 PBKDF2 rounds for typed passwords.
 
 Done in 3.9: password-protected archives, LZ4, Dropbox upload sessions, picture-in-picture, Android TV launcher entry,
 eight accents, narrower FileProvider, one-read directory listing, CI job for the minified build.

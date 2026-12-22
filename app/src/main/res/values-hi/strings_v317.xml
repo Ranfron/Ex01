@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="net_onedrive_menu">OneDrive खाता (साइन इन)</string>
+    <string name="onedrive_intro">ब्राउज़र में अपने Microsoft खाते से साइन इन करें। ऐप आपकी फ़ाइलों और खाते के नाम तक पहुँच माँगता है, और आपके पासवर्ड की जगह एक रिफ़्रेश टोकन इस फ़ोन पर एन्क्रिप्ट करके रखता है।</string>
+    <string name="onedrive_not_configured">इस बिल्ड में OneDrive अभी सेट अप नहीं है। ऐप के मालिक को Microsoft में एक ऐप रजिस्टर करके उसकी क्लाइंट ID OneDriveApi.kt में जोड़नी होगी।</string>
+    <string name="onedrive_sign_in">Microsoft से साइन इन करें</string>
+    <string name="onedrive_connected">OneDrive खाता जुड़ गया। इसे नेटवर्क से खोलें।</string>
+</resources>

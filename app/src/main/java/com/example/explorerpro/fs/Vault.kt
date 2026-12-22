@@ -44,7 +44,14 @@ object Vault {
     private const val HEADER_LEN = 4 + SALT_LEN + PREFIX_LEN + 4 + 4
     private const val PIECE = 64 * 1024
     private const val TAG_BYTES = 16
-    private const val ROUNDS = 150_000
+    /**
+     * PBKDF2 rounds for a password a person types (600,000 is the current OWASP advice for PBKDF2-HMAC-SHA256; it was 150,000
+     * before 3.17). The count is written in the file header, so older files still open with the count they were made with.
+     */
+    const val ROUNDS = 600_000
+
+    /** Rounds for a key that is already 256 random bits (the vault's key in the Keystore): slowing it down would add no safety. */
+    const val KEY_ROUNDS = 150_000
     private const val MAX_ROUNDS = 5_000_000 // a header asking for more is not from us (and would freeze the phone)
 
     fun isEncrypted(name: String): Boolean = name.lowercase().endsWith(".$EXT") && name.length > EXT.length + 1
@@ -84,7 +91,8 @@ object Vault {
     }
 
     /** Writes the encrypted copy of [src] to [dst]. A failed or cancelled run leaves no [dst] behind. */
-    fun encrypt(src: File, dst: File, password: CharArray, t: FileOps.Ticker) {
+    fun encrypt(src: File, dst: File, password: CharArray, t: FileOps.Ticker, rounds: Int = ROUNDS) {
+        require(rounds in 1..MAX_ROUNDS) { "rounds out of range" }
         val random = SecureRandom()
         val salt = ByteArray(SALT_LEN).also { random.nextBytes(it) }
         val prefix = ByteArray(PREFIX_LEN).also { random.nextBytes(it) }
@@ -93,9 +101,9 @@ object Vault {
         System.arraycopy(salt, 0, header, 4, SALT_LEN)
         System.arraycopy(prefix, 0, header, 4 + SALT_LEN, PREFIX_LEN)
         putInt(header, 4 + SALT_LEN + PREFIX_LEN, PIECE)
-        putInt(header, 4 + SALT_LEN + PREFIX_LEN + 4, ROUNDS)
+        putInt(header, 4 + SALT_LEN + PREFIX_LEN + 4, rounds)
 
-        val key = deriveKey(password, salt, ROUNDS)
+        val key = deriveKey(password, salt, rounds)
         val tmp = File(dst.parentFile, dst.name + ".part")
         try {
             BufferedInputStream(FileInputStream(src), PIECE).use { input ->

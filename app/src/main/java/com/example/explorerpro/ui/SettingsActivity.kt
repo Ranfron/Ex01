@@ -47,6 +47,7 @@ class SettingsActivity : AppCompatActivity() {
         binding.swHidden.isChecked = Prefs.showHidden(this)
         binding.swThumbs.isChecked = Prefs.thumbs(this)
         binding.swConfirmDelete.isChecked = Prefs.confirmDelete(this)
+        binding.swFoldersFirst.isChecked = Prefs.foldersFirst(this)
         binding.swGrid.isChecked = Prefs.grid(this)
         binding.swViewers.isChecked = Prefs.viewers(this)
         binding.swTrash.isChecked = Prefs.useTrash(this)
@@ -85,6 +86,7 @@ class SettingsActivity : AppCompatActivity() {
         binding.swHidden.setOnCheckedChangeListener { _, checked -> Prefs.setShowHidden(this, checked) }
         binding.swThumbs.setOnCheckedChangeListener { _, checked -> Prefs.setThumbs(this, checked) }
         binding.swConfirmDelete.setOnCheckedChangeListener { _, checked -> Prefs.setConfirmDelete(this, checked) }
+        binding.swFoldersFirst.setOnCheckedChangeListener { _, checked -> Prefs.setFoldersFirst(this, checked) }
         binding.swGrid.setOnCheckedChangeListener { _, checked -> Prefs.setGrid(this, checked) }
         binding.swViewers.setOnCheckedChangeListener { _, checked -> Prefs.setViewers(this, checked) }
         binding.swTrash.setOnCheckedChangeListener { _, checked -> Prefs.setUseTrash(this, checked) }

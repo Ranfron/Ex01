@@ -37,6 +37,7 @@ import com.example.explorerpro.fs.TypeGroup
 import com.example.explorerpro.fs.Volumes
 import com.example.explorerpro.fs.encode
 import com.example.explorerpro.fs.sortEntries
+import com.example.explorerpro.fs.FolderView
 import com.example.explorerpro.util.AllFiles
 import com.example.explorerpro.util.Prefs
 import kotlinx.coroutines.CancellationException
@@ -89,8 +90,11 @@ class MainViewModel(private val app: Application) : AndroidViewModel(app) {
         val hidden: Boolean = false,
         val thumbs: Boolean = true,
         val confirmDelete: Boolean = true,
+        val foldersFirst: Boolean = true,
         val bookmarks: List<String> = emptyList(),
-        val allFiles: Boolean = false
+        val allFiles: Boolean = false,
+        /** The open folder has its own sort and view ("This folder only"); [sortBy], [desc] and [grid] are then its own. */
+        val folderOwn: Boolean = false
     ) {
         val location: Location get() = tabs[active]
     }
@@ -138,6 +142,7 @@ class MainViewModel(private val app: Application) : AndroidViewModel(app) {
             hidden = Prefs.showHidden(app),
             thumbs = Prefs.thumbs(app),
             confirmDelete = Prefs.confirmDelete(app),
+            foldersFirst = Prefs.foldersFirst(app),
             bookmarks = Prefs.bookmarks(app),
             allFiles = AllFiles.granted(app)
         )
@@ -175,6 +180,7 @@ class MainViewModel(private val app: Application) : AndroidViewModel(app) {
     private fun loadPlain(silent: Boolean = false) {
         loadJob?.cancel()
         searchJob?.cancel()
+        syncFolderView()
         val s = _state.value
         val loc = s.location
         watch(loc)
@@ -221,7 +227,7 @@ class MainViewModel(private val app: Application) : AndroidViewModel(app) {
         }
     }
 
-    private fun CoroutineScope.loadEntries(loc: Location, s: State): List<Entry>? = when (loc) {
+    private suspend fun CoroutineScope.loadEntries(loc: Location, s: State): List<Entry>? = when (loc) {
         is Location.Dir -> {
             val files = File(loc.path).listFiles()
             if (files == null) {
@@ -232,7 +238,7 @@ class MainViewModel(private val app: Application) : AndroidViewModel(app) {
                     if (!s.hidden && f.name.startsWith(".")) continue
                     list.add(Entry.of(f))
                 }
-                sortEntries(list, s.sortBy, s.desc)
+                sortEntries(list, s.sortBy, s.desc, s.foldersFirst)
             }
         }
 
@@ -241,16 +247,16 @@ class MainViewModel(private val app: Application) : AndroidViewModel(app) {
             when (loc.category) {
                 Category.RECENT -> list // already newest first
                 Category.LARGE -> list.sortedByDescending { it.size }
-                else -> sortEntries(list, s.sortBy, s.desc)
+                else -> sortEntries(list, s.sortBy, s.desc, s.foldersFirst)
             }
         }
 
         is Location.Saf -> {
-            val rows = kotlinx.coroutines.runBlocking { safVfs.list(loc.source) }
-            sortEntries(rows.filter { s.hidden || !it.name.startsWith(".") }, s.sortBy, s.desc)
+            val rows = safVfs.list(loc.source) // suspends, so leaving the folder cancels it
+            sortEntries(rows.filter { s.hidden || !it.name.startsWith(".") }, s.sortBy, s.desc, s.foldersFirst)
         }
 
-        is Location.Arc -> sortEntries(Archives.list(File(loc.archive), loc.inner), s.sortBy, s.desc)
+        is Location.Arc -> sortEntries(Archives.list(File(loc.archive), loc.inner), s.sortBy, s.desc, s.foldersFirst)
 
         is Location.Trash -> TrashBin.list(Volumes.list(app)).sortedByDescending { it.modified }
 
@@ -401,21 +407,63 @@ class MainViewModel(private val app: Application) : AndroidViewModel(app) {
     // ───────────────────────────── settings that change the list ─────────────────────────────
 
     fun setSort(by: SortBy) {
-        Prefs.setSortBy(app, by)
+        val s = _state.value
+        if (s.folderOwn) saveFolderView(s.location, FolderView(by, s.desc, s.grid)) else Prefs.setSortBy(app, by)
         _state.update { it.copy(sortBy = by) }
         reload()
     }
 
     fun toggleDesc() {
-        val value = !_state.value.desc
-        Prefs.setSortDesc(app, value)
+        val s = _state.value
+        val value = !s.desc
+        if (s.folderOwn) saveFolderView(s.location, FolderView(s.sortBy, value, s.grid)) else Prefs.setSortDesc(app, value)
         _state.update { it.copy(desc = value) }
         reload()
     }
 
     fun setGrid(value: Boolean) {
-        Prefs.setGrid(app, value)
+        val s = _state.value
+        if (s.folderOwn) saveFolderView(s.location, FolderView(s.sortBy, s.desc, value)) else Prefs.setGrid(app, value)
         _state.update { it.copy(grid = value) }
+    }
+
+    /**
+     * "This folder only" in the sort menu. On: the sort and view now on screen are kept for this folder alone, and later
+     * changes in it stay in it. Off: the folder forgets them and the app-wide choice applies again.
+     */
+    fun setFolderOwn(on: Boolean) {
+        val s = _state.value
+        val dir = s.location as? Location.Dir ?: return
+        if (on) {
+            Prefs.setFolderView(app, dir.path, FolderView(s.sortBy, s.desc, s.grid))
+            _state.update { it.copy(folderOwn = true) }
+        } else {
+            Prefs.clearFolderView(app, dir.path)
+            syncFolderView()
+            reload()
+        }
+    }
+
+    private fun saveFolderView(loc: Location, view: FolderView) {
+        val dir = loc as? Location.Dir ?: return
+        Prefs.setFolderView(app, dir.path, view)
+    }
+
+    /**
+     * Puts the sort and view that belong to the open place into the state: the folder's own when it has one, otherwise the
+     * app-wide choice (which is also what every other place, such as a category or an archive, uses). Called before every
+     * load, so each way of getting to a folder (opening, going up, a tab, a refresh) shows it the way it was left.
+     */
+    private fun syncFolderView() {
+        val s = _state.value
+        val own = (s.location as? Location.Dir)?.let { Prefs.folderView(app, it.path) }
+        val by = own?.sortBy ?: Prefs.sortBy(app)
+        val desc = own?.desc ?: Prefs.sortDesc(app)
+        val grid = own?.grid ?: Prefs.grid(app)
+        val has = own != null
+        if (s.sortBy != by || s.desc != desc || s.grid != grid || s.folderOwn != has) {
+            _state.update { it.copy(sortBy = by, desc = desc, grid = grid, folderOwn = has) }
+        }
     }
 
     fun setHidden(value: Boolean) {
@@ -428,16 +476,18 @@ class MainViewModel(private val app: Application) : AndroidViewModel(app) {
     fun syncPrefs() {
         val before = _state.value
         val hidden = Prefs.showHidden(app)
+        val foldersFirst = Prefs.foldersFirst(app)
         _state.update {
             it.copy(
-                grid = Prefs.grid(app),
+                grid = if (it.folderOwn) it.grid else Prefs.grid(app), // a folder with its own view keeps it
                 thumbs = Prefs.thumbs(app),
                 confirmDelete = Prefs.confirmDelete(app),
+                foldersFirst = foldersFirst,
                 hidden = hidden,
                 bookmarks = Prefs.bookmarks(app)
             )
         }
-        if (hidden != before.hidden) reload()
+        if (hidden != before.hidden || foldersFirst != before.foldersFirst) reload()
     }
 
     fun setAllFiles(granted: Boolean) {
@@ -727,7 +777,7 @@ class MainViewModel(private val app: Application) : AndroidViewModel(app) {
                 // these lists are not searchable (the menu hides the search button)
             }
         }
-        return sortEntries(out, s.sortBy, s.desc)
+        return sortEntries(out, s.sortBy, s.desc, s.foldersFirst)
     }
 
     // ───────────────────────────── file operations ─────────────────────────────
@@ -1222,7 +1272,7 @@ class MainViewModel(private val app: Application) : AndroidViewModel(app) {
                 val size = FileOps.size(d, ticker)
                 _state.update { cur ->
                     val updated = cur.entries.map { if (it.path == d.path) it.copy(size = size) else it }
-                    cur.copy(entries = if (cur.sortBy == SortBy.SIZE) sortEntries(updated, cur.sortBy, cur.desc) else updated)
+                    cur.copy(entries = if (cur.sortBy == SortBy.SIZE) sortEntries(updated, cur.sortBy, cur.desc, cur.foldersFirst) else updated)
                 }
             }
         }

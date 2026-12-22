@@ -3,6 +3,63 @@
 Versions 1.7.0 to 1.16.0 were written and checked in this project's working files. Since 1.20.1 the code compiles
 on GitHub Actions (the `build-apk` job); 2.0.0 is the first version in which the release build goes all the way through.
 
+## 3.17.0
+**Written without a compiler** (no Kotlin or Android SDK was available): push it and look at the `build-apk` and `test` jobs
+first. Nothing here changes the package name, the API level or the signing key. No code was copied from the nine reference projects.
+- New: **sort and view for one folder only** (sort menu -> "This folder only"). With the box ticked, the sort order, the
+  descending switch and the list / grid choice of the open folder are kept for that folder alone; a folder without its own choice
+  uses the app-wide one exactly as before, and un-ticking forgets it. The last 300 folders are remembered (`FolderViews`, pure
+  Kotlin, tested in `FolderViewsTest`; `Prefs.folderView`; `MainViewModel.syncFolderView` runs before every load, so opening,
+  going up, a tab switch and a refresh all show the folder the way it was left). Seen in Amaze, Ordo, WizeFiles, Material Files.
+- Fixed: **the name order could contradict itself** when Latin and Hindi / Arabic digits met (`"1" == "१"` as numbers, but they
+  sorted differently against `"z"`). A comparator that contradicts itself can make the JVM sort throw "Comparison method violates
+  its general contract", and the folder then fails to load. Digits now count by value in every script and sort among the digits.
+  **Behaviour change:** a name that starts with a Devanagari or Arabic-Indic digit now sorts with the other digits (before letters);
+  before it sorted after every Latin letter.
+- Faster: `naturalCompare` no longer allocates (no substrings per comparison), and `sortEntries` reads each name once instead of on
+  every comparison (`File.getName()` makes a new string each time). The order is the same for every name made of one script.
+- Tests: the list order had no tests at all; `SortingTest` covers natural numbers, leading zeros, case, folders first, size /
+  date / type, stable ties, and a mixed-script consistency check.
+- Fixed: **thumbnails ignored the EXIF turn** of a photo, so a portrait picture lay on its side in the list and the grid (the
+  viewer was right). `ImageTools.orientationOf` / `orientationMatrix` are now shared with `Thumbs`.
+- Fixed: a transparent PNG, WebP or GIF got a black background in its thumbnail (RGB_565 has no alpha); those formats are decoded
+  as ARGB_8888 now, everything else stays 565.
+- Security: **password-protected `.epro` files use 600,000 PBKDF2 rounds** (was 150,000; current OWASP advice for
+  PBKDF2-HMAC-SHA256). The count is in the file header, so every file made before still opens (`VaultTest` makes and opens files
+  with 1,000 and 150,000 rounds). The **protected vault** keeps 150,000 (`Vault.KEY_ROUNDS`): its password is 256 random bits kept
+  in the Keystore, so more rounds would only make every vault file open four times slower. A round count outside 1..5,000,000 is
+  refused before anything is written.
+- New: **Settings -> "Show folders first"** (on by default, so nothing changes until it is switched off). `sortEntries` takes
+  `foldersFirst`; the main list, search results, archives and both panes of the dual-pane screen follow it. Seen in Material Files,
+  Amaze, Fossify.
+- Fixed: **equal sizes and dates now go by name** (ascending, in both directions). A folder has no size until it is measured, so
+  "sort by size" used to list all folders in the order the disk gave them, which can change between two refreshes.
+- Fixed: **a folder on an SD card or other SAF place can be left while it is still loading.** The listing used `runBlocking`, which
+  nothing could cancel; `loadEntries` is a suspend function now.
+- Faster: **video thumbnails** ask the decoder for the small frame (`getScaledFrameAtTime`, Android 8.1+) instead of decoding a full
+  frame and shrinking it. Only for videos stored upright (turn 0 or 180); every other video takes the old path. The picture size is
+  the same as before.
+- New: **Add to home screen** for a folder (select one folder -> menu). Pins a launcher shortcut that opens the folder here
+  (`ShortcutManagerCompat.requestPinShortcut`; the "openPath" extra that `handleIntent` already understood, so no new way into the
+  app). A launcher that cannot pin shortcuts gets a message. Seen in Amaze, Fossify, Material Files, Ordo, Voyager, Root Files, Wize.
+- Left out on purpose: **symbolic links**. Material Files can make them, but on a phone that is not rooted the shared storage
+  refuses them, so the button would fail for almost everybody.
+- Checked, nothing to do: Android TV / keyboard focus is already drawn (`bg_item` has a focus outline) and `FLAG_SECURE` is already
+  set for the vault and the app lock. An earlier note called the D-pad "open"; that was wrong.
+- New: **OneDrive** as a connection (Network -> menu -> "OneDrive account"). Sign-in in the browser with PKCE, no secret in the
+  app; the refresh token is stored encrypted and the new one Microsoft sends with each refresh is saved
+  (`ProfileStore.updateSecret`). List, download with resume (HTTP Range), upload (one request up to 4 MiB, else an upload session
+  in 10 MiB pieces with retries), new folder, delete (to the OneDrive recycle bin), rename and move. Code: `OneDriveApi` (pure,
+  `OneDriveApiTest`), `OneDriveFileSource`, `OneDriveSignInActivity`; no new library. **It is off until you register an app with
+  Microsoft and put its client ID in `OneDriveApi.CLIENT_ID`**, and it has never talked to the real service. The manifest gains
+  one activity (the `explorerpro-onedrive://auth` redirect). Seen in WizeFiles, Amaze.
+- Fixed: **"Edit" on a Dropbox connection was broken.** The form does not list Dropbox as a kind, so it selected position -1.
+  Signed-in cloud accounts (Dropbox, OneDrive) now offer only "Delete"; sign in again to change them.
+- Not done, still open: R8 as the default (needs a run on a phone), splitting `MainViewModel` / `MainActivity`, Google Drive
+  (Google turns custom-scheme sign-in off by default for new Android apps and recommends its own SDK), Chromecast (needs Google
+  Play services), SFTP / SMB servers, a real PTY terminal and scripting (each needs a library or native code that cannot be
+  checked without a build). See `docs/COMPARISON.md`.
+
 ## 3.16.0
 **Not run on a phone yet.** PDFBox is a new dependency (`com.tom-roush:pdfbox-android:2.0.27.0`): if the build cannot find it, say so.
 - New: **select, copy and share text in a PDF** (`PdfPageView` long press and drag, `PdfViewerActivity.beginSelection`, selection bar).

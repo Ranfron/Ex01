@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="net_onedrive_menu">OneDrive account (sign in)</string>
+    <string name="onedrive_intro">Browser mein apne Microsoft account se sign in karein. App aapki files aur account name tak access maangta hai, aur password ki jagah ek refresh token is phone par encrypt karke rakhta hai.</string>
+    <string name="onedrive_not_configured">Is build mein OneDrive abhi set up nahi hai. App ke owner ko Microsoft mein ek app register karke uski client ID OneDriveApi.kt mein jodni hogi.</string>
+    <string name="onedrive_sign_in">Microsoft se sign in karein</string>
+    <string name="onedrive_connected">OneDrive account jud gaya. Ise Network se kholein.</string>
+</resources>

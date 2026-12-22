@@ -26,6 +26,9 @@ import androidx.activity.OnBackPressedCallback
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.pm.ShortcutInfoCompat
+import androidx.core.content.pm.ShortcutManagerCompat
+import androidx.core.graphics.drawable.IconCompat
 import androidx.core.view.GravityCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.ViewModelProvider
@@ -505,6 +508,7 @@ class MainActivity : AppCompatActivity() {
             vis(R.id.actBookmarkSel, normal && one != null && one.dir)
             vis(R.id.actBulkRename, editable && chosen.size > 1)
             vis(R.id.actCopyPath, normal)
+            vis(R.id.actPinHome, normal && one != null && one.dir && one.isLocal)
             vis(R.id.actNewTab, normal && one != null && one.dir)
             vis(R.id.actBrowseArchive, editable && one != null && !one.dir && Archives.canBrowse(one.name))
             vis(R.id.actCompare, editable && chosen.size == 2 && chosen.all { !it.dir && it.size <= DiffActivity.MAX_BYTES && FileKinds.ext(it.name) in FileKinds.textExt })
@@ -533,6 +537,10 @@ class MainActivity : AppCompatActivity() {
             }
             menu.findItem(sortItem).isChecked = true
             menu.findItem(R.id.sortDesc).isChecked = s.desc
+            menu.findItem(R.id.sortFolderOnly).apply {
+                isVisible = inFolder
+                isChecked = s.folderOwn
+            }
             menu.findItem(R.id.actHidden).isChecked = s.hidden
             menu.findItem(R.id.actNewFolder).isVisible = inFolder
             menu.findItem(R.id.actNewFile).isVisible = inFolder
@@ -772,7 +780,8 @@ class MainActivity : AppCompatActivity() {
         R.id.actReadQr, R.id.actVerifySum, R.id.actMakeSum, R.id.actFolderDiff, R.id.actCleanNames,
         R.id.actRestore, R.id.actCompress, R.id.actCompressPw, R.id.actCompressSplit, R.id.actExtract, R.id.actOpenWith, R.id.actBookmarkSel,
         R.id.actBulkRename, R.id.actCopyPath, R.id.actBrowseArchive, R.id.actCompare, R.id.actPlayBg,
-        R.id.actImageTools, R.id.actHex, R.id.actShred, R.id.actEncrypt, R.id.actDecrypt, R.id.actProps
+        R.id.actImageTools, R.id.actHex, R.id.actShred, R.id.actEncrypt, R.id.actDecrypt, R.id.actProps,
+        R.id.actPinHome
     )
 
     private fun onMenuItem(item: MenuItem): Boolean = runAction(item.itemId)
@@ -793,6 +802,7 @@ class MainActivity : AppCompatActivity() {
             R.id.sortDate -> vm.setSort(SortBy.DATE)
             R.id.sortType -> vm.setSort(SortBy.TYPE)
             R.id.sortDesc -> vm.toggleDesc()
+            R.id.sortFolderOnly -> vm.setFolderOwn(!s.folderOwn)
             R.id.actHidden -> vm.setHidden(!s.hidden)
             R.id.actBookmark -> (s.location as? Location.Dir)?.let { vm.toggleBookmark(it.path) }
             R.id.actNewFolder -> Dialogs.input(this, R.string.new_folder_title, "") { vm.create(it, true) }
@@ -899,6 +909,7 @@ class MainActivity : AppCompatActivity() {
                 Dialogs.bulkRename(this, files) { plans -> vm.bulkRename(plans) }
             }
             R.id.actCopyPath -> copyPaths()
+            R.id.actPinHome -> pinToHome()
             R.id.actNewTab -> vm.selectedEntries().singleOrNull()?.let { if (it.dir) vm.openInNewTab(it.path) }
             R.id.actBrowseArchive -> vm.selectedEntries().singleOrNull()?.let { vm.openLocation(Location.Arc(it.path, "")) }
 
@@ -1000,6 +1011,30 @@ class MainActivity : AppCompatActivity() {
             .setPositiveButton(R.string.trash_empty_action) { _, _ -> vm.emptyTrash() }
             .setNegativeButton(R.string.cancel, null)
             .show()
+    }
+
+    /**
+     * Puts the selected folder on the home screen. The shortcut opens it here through the "openPath" extra, the way the storage
+     * analyzer does; `handleIntent` opens it only if it is still a folder.
+     */
+    private fun pinToHome() {
+        val folder = vm.selectedEntries().singleOrNull()?.takeIf { it.dir }?.localFileOrNull ?: return
+        if (!ShortcutManagerCompat.isRequestPinShortcutSupported(this)) {
+            Toast.makeText(this, R.string.pin_home_unsupported, Toast.LENGTH_LONG).show()
+            return
+        }
+        val open = Intent(this, MainActivity::class.java)
+            .setAction(Intent.ACTION_VIEW)
+            .putExtra(EXTRA_OPEN_PATH, folder.path)
+        val label = folder.name.ifEmpty { folder.path }
+        val info = ShortcutInfoCompat.Builder(this, "dir:" + folder.path)
+            .setShortLabel(label)
+            .setLongLabel(label)
+            .setIcon(IconCompat.createWithResource(this, R.mipmap.ic_launcher))
+            .setIntent(open)
+            .build()
+        ShortcutManagerCompat.requestPinShortcut(this, info, null)
+        vm.clearSelection()
     }
 
     private fun copyPaths() {

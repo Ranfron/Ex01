@@ -36,7 +36,7 @@ class VaultBox(private val dir: File, private val keys: VaultKeys) {
         val info = File(dir, id + INFO)
         var added = false
         try {
-            Vault.encrypt(src, content, keys.password(), t)
+            Vault.encrypt(src, content, keys.password(), t, Vault.KEY_ROUNDS)
             val item = VaultItem(id, src.name, src.length(), now, src.parent.orEmpty())
             info.writeBytes(keys.seal(describe(item)))
             added = true

@@ -309,7 +309,7 @@ class DualPaneActivity : AppCompatActivity() {
     /** Reads a place. Runs off the main thread. */
     private fun read(place: Place): Listing = when (place) {
         is Place.Folder -> Listing(readDir(place.dir) ?: throw IOException(getString(R.string.dual_cannot_open)), emptyList())
-        is Place.Archive -> Listing(sortEntries(Archives.list(place.file, place.inner), SortBy.NAME, false), emptyList())
+        is Place.Archive -> Listing(sortEntries(Archives.list(place.file, place.inner), SortBy.NAME, false, Prefs.foldersFirst(this)), emptyList())
         is Place.Remote -> Listing(
             emptyList(),
             place.source.list(place.path).sortedWith(compareBy<FileItem>({ !it.isDir }, { it.name.lowercase() }))
@@ -320,7 +320,7 @@ class DualPaneActivity : AppCompatActivity() {
         val files = dir.listFiles() ?: return null
         val hidden = Prefs.showHidden(this)
         val list = files.filter { hidden || !it.name.startsWith(".") }.map { Entry.of(it) }
-        return sortEntries(list, SortBy.NAME, false)
+        return sortEntries(list, SortBy.NAME, false, Prefs.foldersFirst(this))
     }
 
     private fun rowOf(pane: Pane, item: FileItem): Row {

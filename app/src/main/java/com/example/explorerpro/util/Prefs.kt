@@ -6,6 +6,8 @@ package com.example.explorerpro.util
 import com.example.explorerpro.ui.ReadingMemory
 import android.content.Context
 import androidx.appcompat.app.AppCompatDelegate
+import com.example.explorerpro.fs.FolderView
+import com.example.explorerpro.fs.FolderViews
 import com.example.explorerpro.fs.SortBy
 
 /** The user preferences of the app, all in one SharedPreferences file. */
@@ -41,6 +43,21 @@ object Prefs {
 
     fun setSortBy(context: Context, by: SortBy) {
         sp(context).edit().putInt("sort", by.ordinal).apply()
+    }
+
+    /** The sort and view a single folder was given with "This folder only" (see [FolderViews]); null = the app-wide choice applies. */
+    fun folderView(context: Context, path: String): FolderView? =
+        FolderViews.parse(sp(context).getString("folder_views", "") ?: "")[path]
+
+    fun setFolderView(context: Context, path: String, view: FolderView) {
+        val map = FolderViews.parse(sp(context).getString("folder_views", "") ?: "")
+        FolderViews.put(map, path, view)
+        sp(context).edit().putString("folder_views", FolderViews.serialize(map)).apply()
+    }
+
+    fun clearFolderView(context: Context, path: String) {
+        val map = FolderViews.parse(sp(context).getString("folder_views", "") ?: "")
+        if (map.remove(path) != null) sp(context).edit().putString("folder_views", FolderViews.serialize(map)).apply()
     }
 
     /** The text size (sp) a viewer was last left at, set by pinching. [key] names the viewer ("editor", "markdown", "hex"). */
@@ -109,6 +126,13 @@ object Prefs {
 
     fun setConfirmDelete(context: Context, value: Boolean) {
         sp(context).edit().putBoolean("confirm_delete", value).apply()
+    }
+
+    /** Folders are listed before files (on by default). */
+    fun foldersFirst(context: Context): Boolean = sp(context).getBoolean("folders_first", true)
+
+    fun setFoldersFirst(context: Context, value: Boolean) {
+        sp(context).edit().putBoolean("folders_first", value).apply()
     }
 
     /** The editor shows line numbers. */

@@ -132,6 +132,11 @@
         app:showAsAction="never" />
 
     <item
+        android:id="@+id/actPinHome"
+        android:title="@string/pin_home"
+        app:showAsAction="never" />
+
+    <item
         android:id="@+id/actNewTab"
         android:title="@string/open_new_tab"
         app:showAsAction="never" />

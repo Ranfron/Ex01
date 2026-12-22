@@ -47,7 +47,15 @@ object ImageTools {
         orientation == ExifInterface.ORIENTATION_ROTATE_90 || orientation == ExifInterface.ORIENTATION_ROTATE_270 ||
             orientation == ExifInterface.ORIENTATION_TRANSPOSE || orientation == ExifInterface.ORIENTATION_TRANSVERSE
 
-    private fun orientationMatrix(orientation: Int): Matrix {
+    /** The EXIF orientation of the picture at [path] (an `ExifInterface.ORIENTATION_*` value); "normal" when it has none or cannot be read. */
+    internal fun orientationOf(path: String): Int = try {
+        ExifInterface(path).getAttributeInt(ExifInterface.TAG_ORIENTATION, ExifInterface.ORIENTATION_NORMAL)
+    } catch (_: Exception) {
+        ExifInterface.ORIENTATION_NORMAL
+    }
+
+    /** The matrix that turns a picture decoded as stored the right way up, for an `ExifInterface.ORIENTATION_*` value. */
+    internal fun orientationMatrix(orientation: Int): Matrix {
         val m = Matrix()
         when (orientation) {
             ExifInterface.ORIENTATION_FLIP_HORIZONTAL -> m.postScale(-1f, 1f)

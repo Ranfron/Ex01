@@ -16,6 +16,19 @@ ExplorerPro was checked against these open-source file managers. Licences decide
 
 **Important for publishing:** if any GPL-3.0 code is ever copied into ExplorerPro, the whole app must be released under GPL-3.0 with its source. ExplorerPro has no LICENSE file yet. Choose one before publishing it.
 
+## Added in 3.17
+
+| Project | Licence | Idea | Where it lives |
+|---|---|---|---|
+| Amaze, Ordo, WizeFiles, Material Files, Fossify | GPL-3.0 | Sort order and view remembered per folder. A common feature, so only the idea; ExplorerPro asks for it explicitly ("This folder only") instead of changing the app-wide choice silently | `fs/FolderViews.kt`, `Prefs.folderView`, `MainViewModel.syncFolderView` |
+
+| Amaze, Fossify, Material Files, Ordo, Voyager, Root Files, Wize | GPL-3.0 | A pinned launcher shortcut for a folder. Idea only; it uses the platform's `ShortcutManagerCompat` and the extra that ExplorerPro already had | `MainActivity.pinToHome` |
+| Material Files, Amaze, Fossify | GPL-3.0 | A switch for "folders first" | `Prefs.foldersFirst`, `sortEntries(foldersFirst = ...)` |
+
+| WizeFiles, Amaze | GPL-3.0 | OneDrive as a connection. Written against Microsoft's Graph documentation, in the shape of ExplorerPro's Dropbox client | `fs/remote/OneDriveApi.kt`, `OneDriveFileSource.kt`, `ui/OneDriveSignInActivity.kt` |
+
+No code was copied from any of the nine projects in 3.17.
+
 ## Ideas still open (not built yet)
 
 - 7z reading (Apache Commons Compress). RAR needs a licence check first.

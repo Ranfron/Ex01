@@ -167,6 +167,19 @@ First start: tap **Allow** on the banner and switch on **All files access** for 
 - Equalizer for songs and videos: presets, one slider per band, kept between launches (menu on the video screen)
 - Terminal from the drawer: type a command, see its output, "cd" to move, arrows for earlier commands. Runs as ExplorerPro, never as root
 
+**Per-folder view and steadier sorting** (v3.17)
+- **Sort menu -> "This folder only"**: keep the sort order, descending and list / grid of the open folder for that folder alone
+  (Downloads by date, Pictures as a grid, everything else as before). Un-tick it and the folder uses the app-wide choice again
+- **OneDrive** under Network (browser sign-in). Off until you add your own client ID: register an app at
+  entra.microsoft.com (personal and work accounts, platform "Mobile and desktop applications", redirect URI
+  `explorerpro-onedrive://auth`) and paste its Application ID into `OneDriveApi.CLIENT_ID`
+- **Add to home screen**: select a folder, then the menu, and the launcher gets a shortcut that opens it
+- **Settings -> "Show folders first"** can be switched off; files and folders with the same size or date are listed by name
+- Videos make their thumbnails with much less memory
+- Names with numbers sort the same way whatever the script (1, 2, 10 and १, २, १०), and a big folder sorts faster
+- Thumbnails of portrait photos are upright, and transparent PNGs no longer get a black background
+- Files you protect with a password (`.epro`) now use 600,000 PBKDF2 rounds; older files still open
+
 **Copy text from a PDF** (v3.16)
 - **Select and copy PDF text**: long-press a word (it is selected), keep the finger down and drag to make the selection longer
   (within the page); then **Copy**, **Share** or **Select page**. Back, or a tap, ends the selection. A scanned PDF (only pictures)
@@ -378,7 +391,7 @@ and keeps updates compatible. For a real release create your own key with `keyto
 
 - All files access is allowed for sideloaded apps. Google Play only allows it for file-manager apps after a review.
 - Android 11+ still blocks other apps' `Android/data` and `Android/obb` folders for every app without special tools.
-- Not included yet: Google Drive and OneDrive, RAR 5 encryption, scripting, a full terminal. S3-compatible storage and Dropbox are included.
+- Not included yet: Google Drive, RAR 5 encryption, scripting, a full terminal. S3-compatible storage is included; Dropbox and OneDrive are too, each with an app ID of your own.
 The app manager uses QUERY_ALL_PACKAGES, which Google Play only allows for certain app types (sideloaded APKs are fine).
 
 ## Credits

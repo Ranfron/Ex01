@@ -38,6 +38,10 @@
                 android:id="@+id/sortDesc"
                 android:checkable="true"
                 android:title="@string/sort_desc" />
+            <item
+                android:id="@+id/sortFolderOnly"
+                android:checkable="true"
+                android:title="@string/sort_folder_only" />
         </menu>
     </item>
 

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="net_onedrive_menu">OneDrive account (sign in)</string>
+    <string name="onedrive_intro">Sign in with your Microsoft account in the browser. The app asks for access to your files and your account name, and keeps a refresh token, encrypted on this phone, instead of your password.</string>
+    <string name="onedrive_not_configured">OneDrive is not set up in this build yet. The owner of the app has to register an app with Microsoft and add its client ID in OneDriveApi.kt.</string>
+    <string name="onedrive_sign_in">Sign in with Microsoft</string>
+    <string name="onedrive_connected">OneDrive account added. Open it from Network.</string>
+</resources>

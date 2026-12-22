@@ -45,6 +45,15 @@ object ProfileStore {
         write(context, list)
     }
 
+    /** Saves a new sign-in token (Microsoft replaces the refresh token with every use). */
+    fun updateSecret(context: Context, id: String, secret: String) {
+        val list = all(context).toMutableList()
+        val index = list.indexOfFirst { it.id == id }
+        if (index < 0 || list[index].password == secret) return
+        list[index] = list[index].copy(password = secret)
+        write(context, list)
+    }
+
     private fun write(context: Context, list: List<RemoteProfile>) {
         val arr = JSONArray()
         list.forEach { arr.put(toJson(it)) }

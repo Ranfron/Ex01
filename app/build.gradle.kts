@@ -85,6 +85,8 @@ android {
                 "**/**/*.properties",
                 "META-INF/{AL2.0,LGPL2.1}",
                 "META-INF/CHANGES",
+                // every BouncyCastle jar carries this OSGi file under the same name; Android does not use it
+                "META-INF/versions/9/OSGI-INF/MANIFEST.MF",
                 "DebugProbesKt.bin",
                 "kotlin-tooling-metadata.json"
             )
@@ -109,6 +111,8 @@ dependencies {
     implementation("com.hierynomus:smbj:0.13.0")
     implementation("com.hierynomus:sshj:0.38.0")
     implementation("org.bouncycastle:bcprov-jdk18on:1.78.1")
+    // The certificate part of the same release (PDFBox uses it too, see below); brings bcutil with it.
+    implementation("org.bouncycastle:bcpkix-jdk18on:1.78.1")
     implementation("com.squareup.okhttp3:okhttp:4.12.0")
     // Transfer queue and scheduled backups (WorkManager, Apache 2.0)
     implementation("androidx.work:work-runtime-ktx:2.10.0")
@@ -120,7 +124,11 @@ dependencies {
     implementation("com.github.luben:zstd-jni:1.5.6-4@aar")
     // Reads the text of a PDF with the place of every letter: selecting, copying and searching text. Android's PDF renderer only
     // draws pages. Apache 2.0; adds about 6 MB to the APK.
-    implementation("com.tom-roush:pdfbox-android:2.0.27.0")
+    implementation("com.tom-roush:pdfbox-android:2.0.27.0") {
+        // PDFBox brings BouncyCastle's "jdk15to18" jars: the same classes as the "jdk18on" jars above, which SSH and SMB use.
+        // An APK can hold a class only once ("Duplicate class org.bouncycastle..."), so PDFBox gets the newer set instead.
+        exclude(group = "org.bouncycastle")
+    }
     // Password-protected ZIP (read ZipCrypto and AES, write AES-256). Apache 2.0, the version FreeFile builds with.
     implementation("net.lingala.zip4j:zip4j:2.11.5")
     // RAR reading (junrar, the library Amaze and Ghost Files use). Check its licence before a store release.

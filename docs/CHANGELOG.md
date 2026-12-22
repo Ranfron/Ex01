@@ -55,6 +55,9 @@ first. Nothing here changes the package name, the API level or the signing key. 
   one activity (the `explorerpro-onedrive://auth` redirect). Seen in WizeFiles, Amaze.
 - Fixed: **"Edit" on a Dropbox connection was broken.** The form does not list Dropbox as a kind, so it selected position -1.
   Signed-in cloud accounts (Dropbox, OneDrive) now offer only "Delete"; sign in again to change them.
+- Fixed: **the release APK did not build** ("Duplicate class org.bouncycastle..."). PDFBox (added in 3.16.0) brings BouncyCastle's
+  `jdk15to18` jars next to the `jdk18on` jars the app already had. PDFBox's copies are excluded and `bcpkix-jdk18on:1.78.1` is
+  named directly. The unit tests passed all along: they do not check for duplicate classes, so only the APK jobs failed.
 - Not done, still open: R8 as the default (needs a run on a phone), splitting `MainViewModel` / `MainActivity`, Google Drive
   (Google turns custom-scheme sign-in off by default for new Android apps and recommends its own SDK), Chromecast (needs Google
   Play services), SFTP / SMB servers, a real PTY terminal and scripting (each needs a library or native code that cannot be

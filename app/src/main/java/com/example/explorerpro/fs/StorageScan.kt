@@ -24,7 +24,8 @@ object StorageScan {
      * [progress] is called every few hundred files with (files so far, bytes so far) and may throw to
      * cancel the scan. Hidden files count: they use space too.
      */
-    fun scan(root: File, topN: Int, progress: (Int, Long) -> Unit): Result {
+    /** [onStep] is told now and then while the walk goes on, with a way to ask for the result so far. */
+    fun scan(root: File, topN: Int, onStep: ((() -> Result) -> Unit)? = null, progress: (Int, Long) -> Unit): Result {
         val bytesByKind = LongArray(Kind.entries.size)
         val countByKind = IntArray(Kind.entries.size)
         // The worst of the kept files on top: the smallest, and of two of the same size the one whose path comes later. So the
@@ -33,6 +34,21 @@ object StorageScan {
         val levelOne = ArrayList<Pair<File, Long>>()
         var files = 0
         var bytes = 0L
+        var open: File? = null // the top-level item being walked, and the bytes counted before it
+        var openFrom = 0L
+
+        fun result(): Result {
+            val inside = open
+            val folders = if (inside != null) levelOne + (inside to (bytes - openFrom)) else levelOne
+            return Result(
+                bytesByKind = bytesByKind.copyOf(),
+                countByKind = countByKind.copyOf(),
+                biggestFolders = folders.filter { it.second > 0L }.sortedByDescending { it.second }.take(topN),
+                biggestFiles = heap.sortedWith(compareByDescending<Entry> { it.size }.thenBy { it.file.path }),
+                files = files,
+                bytes = bytes
+            )
+        }
 
         fun addFile(f: File): Long {
             val size = f.length()
@@ -41,7 +57,10 @@ object StorageScan {
             countByKind[kind.ordinal]++
             files++
             bytes += size
-            if (files % 300 == 0) progress(files, bytes)
+            if (files % 300 == 0) {
+                progress(files, bytes)
+                onStep?.invoke { result() }
+            }
             val smallest = heap.peek() // null while the list is still empty
             if (heap.size < topN || smallest == null || size >= smallest.size) {
                 heap.add(Entry(f, false, size, f.lastModified(), kind))
@@ -65,22 +84,18 @@ object StorageScan {
 
         val top = root.listFiles() ?: emptyArray()
         for (c in top) {
+            open = c
+            openFrom = bytes
             val size = if (c.isDirectory) {
                 if (FileOps.isSymlink(c)) 0L else walk(c)
             } else {
                 addFile(c)
             }
             levelOne.add(c to size)
+            open = null
         }
         progress(files, bytes)
 
-        return Result(
-            bytesByKind = bytesByKind,
-            countByKind = countByKind,
-            biggestFolders = levelOne.filter { it.second > 0L }.sortedByDescending { it.second }.take(topN),
-            biggestFiles = heap.sortedWith(compareByDescending<Entry> { it.size }.thenBy { it.file.path }),
-            files = files,
-            bytes = bytes
-        )
+        return result()
     }
 }

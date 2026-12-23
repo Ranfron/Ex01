@@ -68,6 +68,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
+import kotlin.math.roundToInt
 
 class MainActivity : AppCompatActivity() {
     private var storageHome: StorageHomePanel? = null
@@ -81,6 +82,8 @@ class MainActivity : AppCompatActivity() {
     private var lastTabsKey = ""
     private var lastPathKey = ""
     private var gridApplied: Boolean? = null
+    private var resortPending = false // the sort order changed: the next list starts at the top
+    private val scrollerRows = 30 // a list longer than this many rows gets the scroll line
     private var ignoreSearchText = false
     private var pendingTool: String? = null
 
@@ -116,6 +119,7 @@ class MainActivity : AppCompatActivity() {
         )
         binding.rvFiles.layoutManager = LinearLayoutManager(this)
         setupGridPinch()
+        setupFastScroll()
         binding.rvFiles.adapter = adapter
         binding.rvFiles.itemAnimator = null // rows only change their check mark or thumbnail: no flicker wanted
 
@@ -394,6 +398,10 @@ class MainActivity : AppCompatActivity() {
         adapter.labels = FileLabels.all(this)
         val prev = last
         last = s
+        // a new order starts at the top; the sorted rows arrive with a later state, so remember it until then
+        if (prev != null && (prev.sortBy != s.sortBy || prev.desc != s.desc || prev.foldersFirst != s.foldersFirst)) {
+            resortPending = true
+        }
 
         val selecting = s.selected.isNotEmpty()
         val searching = s.query != null
@@ -410,6 +418,7 @@ class MainActivity : AppCompatActivity() {
             adapter.grid = s.grid
             binding.rvFiles.layoutManager = if (s.grid) GridLayoutManager(this, gridSpan()) else LinearLayoutManager(this)
             binding.rvFiles.adapter = adapter // rows are created again for the other layout
+            binding.rvFiles.post { updateScroller() }
         }
         val showPath = searching || s.location is Location.Cat
         if (adapter.thumbs != s.thumbs || adapter.showPath != showPath) {
@@ -420,8 +429,12 @@ class MainActivity : AppCompatActivity() {
         if (prev?.selected != s.selected) adapter.setSelection(s.selected)
         if (prev?.entries !== s.entries) {
             val newPlace = prev == null || prev.location != s.location || prev.active != s.active
+            // a list that was at the top stays there: otherwise the rows follow the first one as it moves down
+            val toTop = newPlace || resortPending || !binding.rvFiles.canScrollVertically(-1)
+            resortPending = false
             adapter.submitList(s.entries) {
-                if (newPlace) binding.rvFiles.scrollToPosition(0)
+                if (toTop) binding.rvFiles.scrollToPosition(0)
+                updateScroller()
             }
         }
 
@@ -1105,6 +1118,56 @@ class MainActivity : AppCompatActivity() {
     }
 
     /** In the grid, two fingers moving apart make the pictures bigger (fewer columns), together smaller (more). */
+    /** The line on the right of a long list: grab the handle and drag to jump anywhere. */
+    private fun setupFastScroll() {
+        binding.listScroller.source = object : FastScroller.Source {
+            override fun range(): Long = binding.rvFiles.computeVerticalScrollRange().toLong()
+            override fun offset(): Long = binding.rvFiles.computeVerticalScrollOffset().toLong()
+            override fun extent(): Long = binding.rvFiles.computeVerticalScrollExtent().toLong()
+
+            override fun scrollToFraction(fraction: Float) {
+                val manager = binding.rvFiles.layoutManager as? LinearLayoutManager ?: return
+                manager.scrollToPositionWithOffset(positionAt(fraction), 0)
+            }
+
+            /** Beside the handle: what the list is sorted by, of the row you are jumping to. */
+            override fun label(fraction: Float): String {
+                val e = adapter.currentList.getOrNull(positionAt(fraction)) ?: return ""
+                val s = vm.state.value
+                return when {
+                    e.group > 0 -> "#" + e.group
+                    s.location is Location.Junk || s.sortBy == SortBy.SIZE -> Formatters.size(e.size)
+                    s.sortBy == SortBy.DATE -> Formatters.date(e.modified)
+                    s.sortBy == SortBy.TYPE -> FileKinds.ext(e.name).ifEmpty { "-" }
+                    else -> e.name.take(if (e.name.length > 1 && e.name[0].isHighSurrogate()) 2 else 1).uppercase()
+                }
+            }
+        }
+        binding.rvFiles.addOnScrollListener(object : RecyclerView.OnScrollListener() {
+            override fun onScrolled(recyclerView: RecyclerView, dx: Int, dy: Int) {
+                binding.listScroller.onSourceScrolled()
+            }
+        })
+    }
+
+    /** The first row to show when the handle is at [fraction] of its way. */
+    private fun positionAt(fraction: Float): Int {
+        val manager = binding.rvFiles.layoutManager as? LinearLayoutManager ?: return 0
+        val onScreen = (manager.findLastVisibleItemPosition() - manager.findFirstVisibleItemPosition() + 1).coerceAtLeast(1)
+        return (fraction * (adapter.itemCount - onScreen).coerceAtLeast(0)).roundToInt()
+    }
+
+    /** Shows the scroll line once the list is longer than [scrollerRows] rows, and keeps the rows clear of it. */
+    private fun updateScroller() {
+        val span = (binding.rvFiles.layoutManager as? GridLayoutManager)?.spanCount ?: 1
+        val show = (adapter.itemCount + span - 1) / span > scrollerRows
+        binding.listScroller.showIf(show)
+        binding.listScroller.persistent = show
+        val end = if (show) (14 * resources.displayMetrics.density).toInt() else 0
+        val list = binding.rvFiles
+        if (list.paddingRight != end) list.setPadding(list.paddingLeft, list.paddingTop, end, list.paddingBottom)
+    }
+
     private fun setupGridPinch() {
         var factor = 1f
         val detector = ScaleGestureDetector(this, object : ScaleGestureDetector.SimpleOnScaleGestureListener() {
@@ -1120,6 +1183,7 @@ class MainActivity : AppCompatActivity() {
                 if (next != manager.spanCount) {
                     manager.spanCount = next
                     Prefs.setGridSpan(this@MainActivity, next)
+                    updateScroller()
                     factor = 1f // the next step needs a new pinch of the same size
                 }
                 return true

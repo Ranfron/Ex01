@@ -21,10 +21,11 @@ object JunkFinder {
     private val tempExt = setOf("tmp", "temp", "bak", "crdownload", "part", "partial", "dmp", "chk", "log")
     private val tempNames = setOf("thumbs.db", ".ds_store", "desktop.ini")
 
-    fun find(root: File, showHidden: Boolean, t: FileOps.Ticker): List<Item> {
+    /** [onFound] is told everything listed so far (the list only grows) while the walk goes on. */
+    fun find(root: File, showHidden: Boolean, t: FileOps.Ticker, onFound: ((List<Item>) -> Unit)? = null): List<Item> {
         val out = ArrayList<Item>()
         // the root itself is never listed, only what is below it
-        visit(root, root, showHidden, t, out, IntArray(1))
+        visit(root, root, showHidden, t, out, IntArray(1), onFound)
         return out
     }
 
@@ -39,10 +40,12 @@ object JunkFinder {
         showHidden: Boolean,
         t: FileOps.Ticker,
         out: MutableList<Item>,
-        seen: IntArray
+        seen: IntArray,
+        onFound: ((List<Item>) -> Unit)?
     ): Boolean {
         if (seen[0]++ % 64 == 0) t.label(dir.name) // the label is shown on screen: not for every folder
         t.tick(0)
+        onFound?.invoke(out)
         val children = dir.listFiles() ?: return false // cannot read it: it is not "empty"
         if (children.isEmpty()) return true
 
@@ -67,7 +70,7 @@ object JunkFinder {
                     onlyEmptyFolders = false // something is in there; we just do not look
                     continue
                 }
-                if (visit(c, root, showHidden, t, out, seen)) emptyChildren.add(c) else onlyEmptyFolders = false
+                if (visit(c, root, showHidden, t, out, seen, onFound)) emptyChildren.add(c) else onlyEmptyFolders = false
             } else {
                 onlyEmptyFolders = false
                 if (out.size >= MAX_ITEMS) continue

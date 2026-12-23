@@ -180,6 +180,14 @@
                 android:clipToPadding="false"
                 android:paddingBottom="88dp" />
 
+            <com.example.explorerpro.ui.FastScroller
+                android:id="@+id/listScroller"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:layout_marginBottom="88dp"
+                android:importantForAccessibility="no"
+                android:visibility="gone" />
+
             <TextView
                 android:id="@+id/tvEmpty"
                 android:layout_width="match_parent"

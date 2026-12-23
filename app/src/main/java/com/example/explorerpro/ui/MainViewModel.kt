@@ -47,6 +47,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -265,30 +266,80 @@ class MainViewModel(private val app: Application) : AndroidViewModel(app) {
         is Location.Junk -> scanJunk(loc, s)
     }
 
-    /** Groups of identical files below the folder; a group stays together in the list. */
+    /**
+     * Groups of identical files below the folder; a group stays together in the list. Groups appear as they are confirmed
+     * (numbered in that order) and are put in order of wasted space when the search is over.
+     */
     private fun CoroutineScope.scanDuplicates(loc: Location.Dupes, s: State): List<Entry> {
         val ticker = Tick(this, R.string.scanning, 0L)
         ticker.label("")
-        val out = ArrayList<Entry>()
-        Duplicates.find(File(loc.root), s.hidden, ticker).forEachIndexed { index, files ->
-            for (f in files) out.add(Entry.of(f).copy(group = index + 1, note = f.parent))
+        fun rows(files: List<File>, number: Int) = files.map { Entry.of(it).copy(group = number, note = it.parent) }
+        val soFar = ArrayList<Entry>()
+        var shown = 0
+        var shownAt = 0L
+        val groups = Duplicates.find(File(loc.root), s.hidden, ticker) { found ->
+            val now = SystemClock.elapsedRealtime()
+            // the first ones at once; when they come by the hundred, only a few times a second
+            if (found.size > shown && (found.size <= 40 || now - shownAt >= 400)) {
+                while (shown < found.size) {
+                    soFar.addAll(rows(found[shown], shown + 1))
+                    shown++
+                }
+                shownAt = now
+                showPartial(loc, ArrayList(soFar))
+            }
         }
-        return out
+        val out = ArrayList<Entry>()
+        groups.forEachIndexed { index, files -> out.addAll(rows(files, index + 1)) }
+        return stillThere(loc, out) // something may have been deleted while the search went on
     }
 
     /** Junk below the folder, the biggest first. Each row says why it is listed and where it lives. */
     private fun CoroutineScope.scanJunk(loc: Location.Junk, s: State): List<Entry> {
         val ticker = Tick(this, R.string.scanning, 0L)
         ticker.label("")
-        val out = ArrayList<Entry>()
-        for (item in JunkFinder.find(File(loc.root), s.hidden, ticker)) {
-            ensureActive()
-            val base = Entry.of(item.file)
-            val size = if (item.kind == JunkKind.THUMBNAILS) FileOps.size(item.file) else base.size
-            val note = app.getString(junkReason(item.kind)) + " • " + (item.file.parent ?: "")
-            out.add(base.copy(size = size, note = note))
+        val rows = ArrayList<Entry>() // in the order found; sorted by size when the walk is over
+        var shownAt = 0L
+        fun take(found: List<JunkFinder.Item>) {
+            while (rows.size < found.size) {
+                ensureActive()
+                val item = found[rows.size]
+                val base = Entry.of(item.file)
+                val size = if (item.kind == JunkKind.THUMBNAILS) FileOps.size(item.file) else base.size
+                val note = app.getString(junkReason(item.kind)) + " • " + (item.file.parent ?: "")
+                rows.add(base.copy(size = size, note = note))
+            }
         }
-        return out.sortedByDescending { it.size }
+        val all = JunkFinder.find(File(loc.root), s.hidden, ticker) { found ->
+            val now = SystemClock.elapsedRealtime()
+            if (found.size > rows.size && now - shownAt >= 500) {
+                shownAt = now
+                take(found)
+                showPartial(loc, ArrayList(rows))
+            }
+        }
+        take(all)
+        return stillThere(loc, rows).sortedByDescending { it.size }
+    }
+
+    /** Shows what a long scan has found so far. The scan goes on, so the loading and progress bars stay. */
+    private fun CoroutineScope.showPartial(loc: Location, rows: List<Entry>) {
+        if (!isActive) return // left, or a newer load has taken over
+        val live = stillThere(loc, rows)
+        _state.update { cur ->
+            if (cur.location != loc || !cur.loading) cur else cur.copy(entries = live, loaded = true)
+        }
+    }
+
+    /**
+     * The rows of a scan list that still exist. A duplicate group with a single file left is no duplicate any more and goes
+     * too, so the last copy is never shown as one to delete.
+     */
+    private fun stillThere(loc: Location, rows: List<Entry>): List<Entry> {
+        val left = rows.filter { it.localFileOrNull?.exists() ?: true }
+        if (loc !is Location.Dupes) return left
+        val perGroup = left.groupingBy { it.group }.eachCount()
+        return left.filter { (perGroup[it.group] ?: 0) > 1 }
     }
 
     private fun junkReason(kind: JunkKind): Int = when (kind) {
@@ -845,7 +896,7 @@ class MainViewModel(private val app: Application) : AndroidViewModel(app) {
     /** The duplicate and junk lists are only pruned (a new scan would take long); everything else is read again. */
     private fun afterOperation() {
         if (isScanList(_state.value.location)) {
-            _state.update { cur -> cur.copy(entries = cur.entries.filter { it.localFileOrNull?.exists() ?: true }, selected = emptySet()) }
+            _state.update { cur -> cur.copy(entries = stillThere(cur.location, cur.entries), selected = emptySet()) }
         } else {
             reload()
         }

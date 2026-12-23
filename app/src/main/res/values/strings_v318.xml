@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="similar_progress">%1$d of %2$d pictures • %3$d groups so far</string>
+    <string name="similar_hint">Press and hold a picture, or tick its box, to select it.</string>
+    <string name="similar_capped">Only the newest %1$d of %2$d pictures were checked.</string>
+    <string name="similar_keep_biggest">Keep biggest</string>
+    <string name="similar_select">Select</string>
+    <string name="similar_trash">Move %1$d to trash (%2$s)</string>
+    <string name="similar_trash_confirm">Move %1$d pictures (%2$s) to the trash? They can be restored from there.</string>
+    <string name="similar_trash_yes">Move to trash</string>
+    <string name="similar_keep_one">Keep at least one picture of every group</string>
+    <string name="similar_trashed">%1$d moved to the trash</string>
+    <string name="similar_trash_failed">%1$d could not be moved</string>
+</resources>

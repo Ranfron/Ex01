@@ -18,25 +18,39 @@ object Duplicates {
     private const val MIN_SIZE = 1024L
     private const val SAMPLE = 64L * 1024L
 
-    /** Groups of identical files, the biggest waste first. In each group the oldest file comes first. */
-    fun find(root: File, showHidden: Boolean, t: FileOps.Ticker): List<List<File>> {
+    /**
+     * Groups of identical files, the biggest waste first. In each group the oldest file comes first. [onGroups] is told the
+     * groups confirmed so far, in the order they are found (so a list on screen only grows), while the search goes on.
+     */
+    fun find(
+        root: File,
+        showHidden: Boolean,
+        t: FileOps.Ticker,
+        onGroups: ((List<List<File>>) -> Unit)? = null
+    ): List<List<File>> {
         val bySize = HashMap<Long, MutableList<File>>()
         val walk = root.walkTopDown().onEnter {
             !FileOps.isSymlink(it) &&
                 (showHidden || it == root || !it.name.startsWith(".")) &&
                 !TrashBin.isInTrash(it) && it.name != ".ExplorerProTrash"
         }
+        var seen = 0
         for (f in walk) {
             t.tick(0)
             if (!f.isFile) continue
+            if (seen++ % 256 == 0) t.label(f.parentFile?.name ?: "") // shows that the walk is moving
             val length = f.length()
             if (length < MIN_SIZE) continue
             bySize.getOrPut(length) { ArrayList() }.add(f)
         }
         val groups = ArrayList<List<File>>()
-        for (candidates in bySize.values) {
-            if (candidates.size < 2) continue
-            groups.addAll(groupSameContent(candidates, t))
+        // the sizes that could free the most space are compared first, so the biggest finds show up early
+        val buckets = bySize.entries.filter { it.value.size >= 2 }.sortedByDescending { it.key * (it.value.size - 1) }
+        for (bucket in buckets) {
+            val found = groupSameContent(bucket.value, t)
+            if (found.isEmpty()) continue
+            groups.addAll(found)
+            onGroups?.invoke(groups)
         }
         return groups.sortedByDescending { it[0].length() * (it.size - 1) }
     }

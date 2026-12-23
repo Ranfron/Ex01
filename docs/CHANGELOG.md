@@ -3,6 +3,27 @@
 Versions 1.7.0 to 1.16.0 were written and checked in this project's working files. Since 1.20.1 the code compiles
 on GitHub Actions (the `build-apk` job); 2.0.0 is the first version in which the release build goes all the way through.
 
+## 3.18.0 (and 3.19.0: the live similar-photo and storage screens below)
+Screen changes asked for after using 3.17 on a phone. Written without a compiler; push and check the three jobs.
+- Rows: the word "Folder" is gone from the second line (the icon says it; a screen reader still hears it from the icon). A name
+  or line too long for its row now **scrolls** (marquee) instead of being cut; in the grid the name is one scrolling line.
+- Fixed: **after changing the sort order the list starts at the top.** It used to follow the row that was on screen to its new
+  place. A list that is at the top also stays there while folder sizes arrive and re-order it.
+- New: **a scroll line on the right** of lists longer than 30 rows. Drag its handle to jump; a bubble shows the letter, date,
+  size or type the list is sorted by. The editor's and PDF viewer's handle behaves as before.
+- New: **duplicate and junk searches show results while they run.** The sizes that can free the most space are compared first.
+  Cancelling keeps what was found so far.
+- Fixed with it: deleting during a search does not bring the deleted rows back, and a duplicate group with one file left is
+  removed (also after a finished search), so the last copy is not offered for deletion.
+- **Similar photos, live**: groups appear while the pictures are looked at, with a progress bar; four pictures are read at a
+  time and the newest are taken first. Each group shows its pictures; hold one (or tick it) to select, "Keep biggest" selects
+  the rest, and "Move to trash" removes the selection after a question. At least one picture of every group always stays.
+- Fixed in it: hidden folders such as `DCIM/.thumbnails` were searched too, so a photo and its own thumbnail came up as
+  "similar" (and the original could be the one deleted). They are skipped now.
+- Fixed in it: the EXIF turn was ignored, so a camera photo did not match its copy sent through a chat app (turned pixels).
+- **Storage analyzer, live**: the chart, map and lists fill in about once a second while the storage is walked.
+- Tests: `LiveScanTest`, `SimilarGrouperTest`.
+
 ## 3.17.0
 **Written without a compiler** (no Kotlin or Android SDK was available): push it and look at the `build-apk` and `test` jobs
 first. Nothing here changes the package name, the API level or the signing key. No code was copied from the nine reference projects.

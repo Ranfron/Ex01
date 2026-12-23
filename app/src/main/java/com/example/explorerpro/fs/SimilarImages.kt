@@ -53,7 +53,35 @@ object SimilarImages {
         return result
     }
 
-    /** Reads a picture and hashes it. Null when the file cannot be read as a picture. */
+    /**
+     * [groups], one picture at a time, so groups can be shown while pictures are still being looked at. Adding the pictures
+     * one by one gives the same groups as [groups] over the whole list, listed in the order they were formed, so a list on
+     * screen only grows.
+     */
+    class Grouper(private val maxDistance: Int = DEFAULT_DISTANCE) {
+        private val firstHashes = ArrayList<Long>()
+        private val sets = ArrayList<MutableList<File>>()
+        private val formed = ArrayList<Int>() // the sets with two or more pictures, in the order they got the second
+
+        /** Adds a picture. True when it joined an earlier one, so [groups] changed. */
+        fun add(file: File, hash: Long): Boolean {
+            for (i in firstHashes.indices) {
+                if (distance(firstHashes[i], hash) <= maxDistance) {
+                    sets[i].add(file)
+                    if (sets[i].size == 2) formed.add(i)
+                    return true
+                }
+            }
+            firstHashes.add(hash)
+            sets.add(mutableListOf(file))
+            return false
+        }
+
+        /** A copy of the groups so far. */
+        fun groups(): List<List<File>> = formed.map { ArrayList(sets[it]) }
+    }
+
+    /** Reads a picture and hashes it, the right way up. Null when the file cannot be read as a picture. */
     fun hashOf(file: File): Long? {
         val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
         BitmapFactory.decodeFile(file.path, bounds)
@@ -62,7 +90,14 @@ object SimilarImages {
         while (bounds.outWidth / sample > 512 || bounds.outHeight / sample > 512) sample *= 2
         val bitmap = BitmapFactory.decodeFile(file.path, BitmapFactory.Options().apply { inSampleSize = sample })
             ?: return null
-        val small = Bitmap.createScaledBitmap(bitmap, 8, 8, true)
+        var small = Bitmap.createScaledBitmap(bitmap, 8, 8, true)
+        // a camera photo carries its turn in the EXIF data, a copy sent through a chat app has it in the pixels
+        val turn = ImageTools.orientationOf(file.path)
+        if (turn > 1) { // 0 = not said, 1 = upright
+            val turned = Bitmap.createBitmap(small, 0, 0, 8, 8, ImageTools.orientationMatrix(turn), false)
+            if (turned !== small && small !== bitmap) small.recycle()
+            small = turned
+        }
         val row = IntArray(64)
         small.getPixels(row, 0, 8, 0, 0, 8, 8)
         val luminance = IntArray(64) { i ->

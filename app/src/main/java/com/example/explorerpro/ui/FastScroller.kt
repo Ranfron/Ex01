@@ -37,6 +37,19 @@ class FastScroller @JvmOverloads constructor(
 
     var source: Source? = null
 
+    /**
+     * Stays on screen with a thin line to run along (for a long file list). Otherwise the handle appears while the content
+     * scrolls and fades away again, as in the editor and the PDF viewer.
+     */
+    var persistent: Boolean = false
+        set(value) {
+            field = value
+            removeCallbacks(hide)
+            animate().cancel()
+            alpha = if (value) 1f else 0f
+            invalidate()
+        }
+
     private val density = resources.displayMetrics.density
     private val thumbWidth = 6 * density
     private val minThumb = 48 * density
@@ -45,6 +58,7 @@ class FastScroller @JvmOverloads constructor(
     private val bubble = Paint(Paint.ANTI_ALIAS_FLAG)
     private val text = Paint(Paint.ANTI_ALIAS_FLAG).apply { textSize = 14 * density }
     private val rect = RectF()
+    private val line = Paint(Paint.ANTI_ALIAS_FLAG)
     private var dragging = false
     private var fraction = 0f
     private val hide = Runnable { animate().alpha(0f).setDuration(300L).start() }
@@ -52,6 +66,7 @@ class FastScroller @JvmOverloads constructor(
     init {
         alpha = 0f
         paint.color = MaterialColors.getColor(this, androidx.appcompat.R.attr.colorPrimary)
+        line.color = MaterialColors.getColor(this, com.google.android.material.R.attr.colorOutlineVariant)
         bubble.color = MaterialColors.getColor(this, com.google.android.material.R.attr.colorSurfaceContainerHighest)
         text.color = MaterialColors.getColor(this, com.google.android.material.R.attr.colorOnSurface)
     }
@@ -63,7 +78,7 @@ class FastScroller @JvmOverloads constructor(
         animate().cancel()
         alpha = 1f
         invalidate()
-        if (!dragging) postDelayed(hide, 1500L)
+        if (!dragging && !persistent) postDelayed(hide, 1500L)
     }
 
     private fun track(): Float = height.toFloat()
@@ -79,6 +94,10 @@ class FastScroller @JvmOverloads constructor(
         val top = if (dragging) ZoomMath.clamp(fraction * (track() - thumb), 0f, track() - thumb) else thumbTop(s, thumb)
         val w = if (dragging) thumbWidth * 1.6f else thumbWidth
         val right = width - 2 * density
+        if (persistent) {
+            val middle = right - thumbWidth / 2f
+            canvas.drawRect(middle - density, 0f, middle + density, track(), line)
+        }
         rect.set(right - w, top, right, top + thumb)
         canvas.drawRoundRect(rect, w, w, paint)
         if (dragging) {
@@ -118,7 +137,7 @@ class FastScroller @JvmOverloads constructor(
             MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> if (dragging) {
                 dragging = false
                 invalidate()
-                postDelayed(hide, 1000L)
+                if (!persistent) postDelayed(hide, 1000L)
                 return true
             }
         }

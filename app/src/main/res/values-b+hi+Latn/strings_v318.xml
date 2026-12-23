@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="similar_progress">%2$d mein se %1$d pictures • ab tak %3$d groups</string>
+    <string name="similar_hint">Select karne ke liye picture ko dabaye rakhein ya uske box par tick karein.</string>
+    <string name="similar_capped">%2$d mein se sirf nayi %1$d pictures check hui.</string>
+    <string name="similar_keep_biggest">Badi rakhein</string>
+    <string name="similar_select">Chunein</string>
+    <string name="similar_trash">%1$d trash mein daalein (%2$s)</string>
+    <string name="similar_trash_confirm">%1$d pictures (%2$s) trash mein daalein? Wahan se wapas la sakte hain.</string>
+    <string name="similar_trash_yes">Trash mein daalein</string>
+    <string name="similar_keep_one">Har group ki kam se kam ek picture rakhein</string>
+    <string name="similar_trashed">%1$d trash mein daali gayi</string>
+    <string name="similar_trash_failed">%1$d nahi hat saki</string>
+</resources>

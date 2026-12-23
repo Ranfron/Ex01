@@ -3,7 +3,6 @@
 
 package com.example.explorerpro.ui
 
-import android.content.Context
 import android.content.res.ColorStateList
 import androidx.core.graphics.ColorUtils
 import androidx.core.view.ViewCompat
@@ -57,6 +56,12 @@ class FileAdapter(
         val iconPadding: Int = icon.paddingLeft
         var job: Job? = null
         var boundPath: String = ""
+
+        init {
+            // a text too long for its row runs from side to side (marquee); Android only moves a selected text
+            name.isSelected = true
+            info.isSelected = true
+        }
     }
 
     fun setSelection(items: Set<String>) {
@@ -87,7 +92,11 @@ class FileAdapter(
         holder.job = null
         holder.boundPath = e.path
         holder.name.text = e.name
-        holder.info.text = infoText(holder.itemView.context, e)
+        holder.info.text = infoText(e)
+        // the line no longer says "Folder" (the icon does), so a screen reader hears it from the icon
+        holder.icon.importantForAccessibility =
+            if (e.dir) View.IMPORTANT_FOR_ACCESSIBILITY_YES else View.IMPORTANT_FOR_ACCESSIBILITY_NO
+        holder.icon.contentDescription = if (e.dir) holder.itemView.context.getString(R.string.folder_label) else null
         bindSelection(holder, e)
         bindIcon(holder, e)
     }
@@ -106,17 +115,16 @@ class FileAdapter(
         super.onViewRecycled(holder)
     }
 
-    private fun infoText(context: Context, e: Entry): String {
-        val first = when {
-            e.dir && e.size <= 0L -> context.getString(R.string.folder_label)
-            else -> Formatters.size(e.size)
-        }
+    /** Size (once known) and date, path or note. A folder is told apart by its icon, so no word for it here. */
+    private fun infoText(e: Entry): String {
+        val size = if (e.dir && e.size <= 0L) null else Formatters.size(e.size)
         val tail = when {
             e.note != null -> e.note
             showPath -> e.localFileOrNull?.parent ?: ""
             else -> Formatters.date(e.modified)
         }
-        return (if (e.group > 0) "#${e.group} • " else "") + first + " • " + tail
+        val group = if (e.group > 0) "#${e.group} • " else ""
+        return group + listOfNotNull(size, tail?.takeIf { it.isNotEmpty() }).joinToString(" • ")
     }
 
     private fun bindSelection(holder: Holder, e: Entry) {

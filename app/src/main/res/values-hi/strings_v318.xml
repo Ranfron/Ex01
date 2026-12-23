@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="similar_progress">%2$d में से %1$d तस्वीरें • अब तक %3$d समूह</string>
+    <string name="similar_hint">चुनने के लिए तस्वीर को दबाए रखें या उसके बॉक्स पर टिक करें।</string>
+    <string name="similar_capped">%2$d में से केवल नई %1$d तस्वीरें जाँची गईं।</string>
+    <string name="similar_keep_biggest">बड़ी रखें</string>
+    <string name="similar_select">चुनें</string>
+    <string name="similar_trash">%1$d को ट्रैश में डालें (%2$s)</string>
+    <string name="similar_trash_confirm">%1$d तस्वीरें (%2$s) ट्रैश में डालें? वहाँ से वापस लाई जा सकती हैं।</string>
+    <string name="similar_trash_yes">ट्रैश में डालें</string>
+    <string name="similar_keep_one">हर समूह की कम से कम एक तस्वीर रखें</string>
+    <string name="similar_trashed">%1$d ट्रैश में डाली गईं</string>
+    <string name="similar_trash_failed">%1$d नहीं हटाई जा सकीं</string>
+</resources>

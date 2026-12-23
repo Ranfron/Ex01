@@ -6,6 +6,7 @@ package com.example.explorerpro.ui
 import android.content.Intent
 import android.content.res.ColorStateList
 import android.os.Bundle
+import android.os.SystemClock
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -123,15 +124,27 @@ class StorageActivity : AppCompatActivity() {
 
         job = lifecycleScope.launch {
             val self = coroutineContext[Job]
+            var finished = false
+            var shownAt = 0L
             try {
                 val result = withContext(Dispatchers.IO) {
-                    StorageScan.scan(volume.root, TOP) { files, bytes ->
+                    // what has been counted so far is put on screen about once a second while the walk goes on
+                    val live: (() -> StorageScan.Result) -> Unit = { soFar ->
+                        val now = SystemClock.elapsedRealtime()
+                        if (now - shownAt >= 1_000L) {
+                            shownAt = now
+                            val partial = soFar()
+                            binding.tvStatus.post { if (job === self && !finished) show(volume, partial, partial = true) }
+                        }
+                    }
+                    StorageScan.scan(volume.root, TOP, live) { files, bytes ->
                         ensureActive() // leaving the screen (or another volume) stops the walk
                         binding.tvStatus.post {
                             binding.tvStatus.text = getString(R.string.storage_scanning, files, Formatters.size(bytes))
                         }
                     }
                 }
+                finished = true
                 show(volume, result)
             } catch (e: CancellationException) {
                 throw e
@@ -144,9 +157,13 @@ class StorageActivity : AppCompatActivity() {
         }
     }
 
-    private fun show(volume: Volume, r: StorageScan.Result) {
+    /** [partial]: the walk is still going on, so the status line keeps counting and nothing is called "system" yet. */
+    private fun show(volume: Volume, r: StorageScan.Result, partial: Boolean = false) {
+        binding.legendBox.removeAllViews()
+        binding.foldersBox.removeAllViews()
+        binding.filesBox.removeAllViews()
         val used = (volume.total - volume.free).coerceAtLeast(0L)
-        binding.tvStatus.text = getString(R.string.storage_scanned, r.files, Formatters.size(r.bytes))
+        if (!partial) binding.tvStatus.text = getString(R.string.storage_scanned, r.files, Formatters.size(r.bytes))
 
         // the bar covers the used space; what the scan could not see (system, other apps' private data) is grey
         val whole = maxOf(used, r.bytes).coerceAtLeast(1L).toDouble()
@@ -163,7 +180,7 @@ class StorageActivity : AppCompatActivity() {
             )
         }
         val unseen = used - r.bytes
-        if (unseen > 0L) {
+        if (unseen > 0L && !partial) {
             val color = ContextCompat.getColor(this, R.color.usage_system)
             segments.add(color to (unseen / whole).toFloat())
             addRow(

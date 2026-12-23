@@ -65,7 +65,9 @@ class FtpServer(
         } catch (_: Exception) {
             // already closed
         }
-        for (s in openSockets.toList()) {
+        // walked directly, not copied with toList(): a connection thread removes its socket at any moment, and toList() of a
+        // one-element set throws NoSuchElementException when that happens between its size check and reading the element
+        for (s in openSockets) {
             try {
                 s.close()
             } catch (_: Exception) {

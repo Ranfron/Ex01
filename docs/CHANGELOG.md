@@ -22,6 +22,8 @@ Screen changes asked for after using 3.17 on a phone. Written without a compiler
   "similar" (and the original could be the one deleted). They are skipped now.
 - Fixed in it: the EXIF turn was ignored, so a camera photo did not match its copy sent through a chat app (turned pixels).
 - **Storage analyzer, live**: the chart, map and lists fill in about once a second while the storage is walked.
+- Fixed: **stopping the Wi-Fi server (HTTP / WebDAV or FTP) could crash** with `NoSuchElementException` when a connection
+  was just closing. It showed up in CI as a `WebDavServerTest` that sometimes failed in its clean-up.
 - Tests: `LiveScanTest`, `SimilarGrouperTest`.
 
 ## 3.17.0

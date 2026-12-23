@@ -124,7 +124,7 @@ class FileAdapter(
             else -> Formatters.date(e.modified)
         }
         val group = if (e.group > 0) "#${e.group} • " else ""
-        return group + listOfNotNull(size, tail?.takeIf { it.isNotEmpty() }).joinToString(" • ")
+        return group + listOfNotNull(size, tail.takeIf { it.isNotEmpty() }).joinToString(" • ")
     }
 
     private fun bindSelection(holder: Holder, e: Entry) {

@@ -28,6 +28,9 @@
 
         <TextView
             android:id="@+id/tvEmpty"
+        android:drawableTop="@drawable/ic_empty_folder"
+        android:drawablePadding="12dp"
+        android:drawableTint="?attr/colorOnSurfaceVariant"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:gravity="center"
@@ -42,7 +45,8 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="horizontal"
-        android:padding="12dp">
+        android:padding="12dp"
+        android:background="@drawable/bg_bottom_bar">
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnBackups"

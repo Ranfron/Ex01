@@ -45,30 +45,23 @@
                 android:id="@+id/rgLanguage"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:padding="12dp">
+                android:orientation="horizontal"
+                android:padding="6dp">
 
                 <RadioButton
                     android:id="@+id/rbEnglish"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:minHeight="48dp"
-                    android:text="@string/lang_en"
-                    android:textAppearance="?attr/textAppearanceBodyLarge" />
+                    style="@style/Widget.App.Segment"
+                    android:text="@string/lang_en" />
+
                 <RadioButton
                     android:id="@+id/rbHindi"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:minHeight="48dp"
-                    android:text="@string/lang_hi"
-                    android:textAppearance="?attr/textAppearanceBodyLarge" />
+                    style="@style/Widget.App.Segment"
+                    android:text="@string/lang_hi" />
+
                 <RadioButton
                     android:id="@+id/rbHinglish"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:minHeight="48dp"
-                    android:text="@string/lang_hinglish"
-                    android:textAppearance="?attr/textAppearanceBodyLarge" />
+                    style="@style/Widget.App.Segment"
+                    android:text="@string/lang_hinglish" />
             </RadioGroup>
         </com.google.android.material.card.MaterialCardView>
         <TextView
@@ -87,30 +80,23 @@
                 android:id="@+id/rgTheme"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:padding="12dp">
+                android:orientation="horizontal"
+                android:padding="6dp">
 
                 <RadioButton
                     android:id="@+id/rbThemeSystem"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:minHeight="48dp"
-                    android:text="@string/theme_system"
-                    android:textAppearance="?attr/textAppearanceBodyLarge" />
+                    style="@style/Widget.App.Segment"
+                    android:text="@string/theme_system" />
+
                 <RadioButton
                     android:id="@+id/rbThemeLight"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:minHeight="48dp"
-                    android:text="@string/theme_light"
-                    android:textAppearance="?attr/textAppearanceBodyLarge" />
+                    style="@style/Widget.App.Segment"
+                    android:text="@string/theme_light" />
+
                 <RadioButton
                     android:id="@+id/rbThemeDark"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:minHeight="48dp"
-                    android:text="@string/theme_dark"
-                    android:textAppearance="?attr/textAppearanceBodyLarge" />
+                    style="@style/Widget.App.Segment"
+                    android:text="@string/theme_dark" />
             </RadioGroup>
         </com.google.android.material.card.MaterialCardView>
         <TextView
@@ -125,133 +111,157 @@
             style="@style/Widget.App.Card"
             android:layout_width="match_parent"
             android:layout_height="wrap_content">
-            <RadioGroup
-                android:id="@+id/rgAccent"
+            <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
-                android:padding="12dp">
+                android:paddingVertical="8dp">
+
+            <HorizontalScrollView
+                android:id="@+id/svAccent"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:clipToPadding="false"
+                android:paddingHorizontal="8dp"
+                android:scrollbars="none">
+
+            <RadioGroup
+                android:id="@+id/rgAccent"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal">
+
                 <RadioButton
                     android:id="@+id/rbAccSapphire"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:drawablePadding="12dp"
-                    android:minHeight="48dp"
-                    android:text="@string/accent_sapphire"
-                    android:textAppearance="?attr/textAppearanceBodyLarge" />
+                    android:layout_width="52dp"
+                    android:layout_height="52dp"
+                    android:button="@null"
+                    android:contentDescription="@string/accent_sapphire"
+                    android:tooltipText="@string/accent_sapphire" />
+
                 <RadioButton
                     android:id="@+id/rbAccMonsoon"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:drawablePadding="12dp"
-                    android:minHeight="48dp"
-                    android:text="@string/accent_monsoon"
-                    android:textAppearance="?attr/textAppearanceBodyLarge" />
+                    android:layout_width="52dp"
+                    android:layout_height="52dp"
+                    android:button="@null"
+                    android:contentDescription="@string/accent_monsoon"
+                    android:tooltipText="@string/accent_monsoon" />
+
                 <RadioButton
                     android:id="@+id/rbAccSaffron"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:drawablePadding="12dp"
-                    android:minHeight="48dp"
-                    android:text="@string/accent_saffron"
-                    android:textAppearance="?attr/textAppearanceBodyLarge" />
+                    android:layout_width="52dp"
+                    android:layout_height="52dp"
+                    android:button="@null"
+                    android:contentDescription="@string/accent_saffron"
+                    android:tooltipText="@string/accent_saffron" />
+
                 <RadioButton
                     android:id="@+id/rbAccLotus"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:drawablePadding="12dp"
-                    android:minHeight="48dp"
-                    android:text="@string/accent_lotus"
-                    android:textAppearance="?attr/textAppearanceBodyLarge" />
+                    android:layout_width="52dp"
+                    android:layout_height="52dp"
+                    android:button="@null"
+                    android:contentDescription="@string/accent_lotus"
+                    android:tooltipText="@string/accent_lotus" />
+
                 <RadioButton
                     android:id="@+id/rbAccPeepal"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:drawablePadding="12dp"
-                    android:minHeight="48dp"
-                    android:text="@string/accent_peepal"
-                    android:textAppearance="?attr/textAppearanceBodyLarge" />
+                    android:layout_width="52dp"
+                    android:layout_height="52dp"
+                    android:button="@null"
+                    android:contentDescription="@string/accent_peepal"
+                    android:tooltipText="@string/accent_peepal" />
+
                 <RadioButton
                     android:id="@+id/rbAccGraphite"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:drawablePadding="12dp"
-                    android:minHeight="48dp"
-                    android:text="@string/accent_graphite"
-                    android:textAppearance="?attr/textAppearanceBodyLarge" />
+                    android:layout_width="52dp"
+                    android:layout_height="52dp"
+                    android:button="@null"
+                    android:contentDescription="@string/accent_graphite"
+                    android:tooltipText="@string/accent_graphite" />
+
                 <RadioButton
                     android:id="@+id/rbAccRuby"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:drawablePadding="12dp"
-                    android:minHeight="48dp"
-                    android:text="@string/accent_ruby"
-                    android:textAppearance="?attr/textAppearanceBodyLarge" />
+                    android:layout_width="52dp"
+                    android:layout_height="52dp"
+                    android:button="@null"
+                    android:contentDescription="@string/accent_ruby"
+                    android:tooltipText="@string/accent_ruby" />
+
                 <RadioButton
                     android:id="@+id/rbAccEmber"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:drawablePadding="12dp"
-                    android:minHeight="48dp"
-                    android:text="@string/accent_ember"
-                    android:textAppearance="?attr/textAppearanceBodyLarge" />
+                    android:layout_width="52dp"
+                    android:layout_height="52dp"
+                    android:button="@null"
+                    android:contentDescription="@string/accent_ember"
+                    android:tooltipText="@string/accent_ember" />
+
                 <RadioButton
                     android:id="@+id/rbAccGold"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:drawablePadding="12dp"
-                    android:minHeight="48dp"
-                    android:text="@string/accent_gold"
-                    android:textAppearance="?attr/textAppearanceBodyLarge" />
+                    android:layout_width="52dp"
+                    android:layout_height="52dp"
+                    android:button="@null"
+                    android:contentDescription="@string/accent_gold"
+                    android:tooltipText="@string/accent_gold" />
+
                 <RadioButton
                     android:id="@+id/rbAccLime"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:drawablePadding="12dp"
-                    android:minHeight="48dp"
-                    android:text="@string/accent_lime"
-                    android:textAppearance="?attr/textAppearanceBodyLarge" />
+                    android:layout_width="52dp"
+                    android:layout_height="52dp"
+                    android:button="@null"
+                    android:contentDescription="@string/accent_lime"
+                    android:tooltipText="@string/accent_lime" />
+
                 <RadioButton
                     android:id="@+id/rbAccOcean"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:drawablePadding="12dp"
-                    android:minHeight="48dp"
-                    android:text="@string/accent_ocean"
-                    android:textAppearance="?attr/textAppearanceBodyLarge" />
+                    android:layout_width="52dp"
+                    android:layout_height="52dp"
+                    android:button="@null"
+                    android:contentDescription="@string/accent_ocean"
+                    android:tooltipText="@string/accent_ocean" />
+
                 <RadioButton
                     android:id="@+id/rbAccIndigo"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:drawablePadding="12dp"
-                    android:minHeight="48dp"
-                    android:text="@string/accent_indigo"
-                    android:textAppearance="?attr/textAppearanceBodyLarge" />
+                    android:layout_width="52dp"
+                    android:layout_height="52dp"
+                    android:button="@null"
+                    android:contentDescription="@string/accent_indigo"
+                    android:tooltipText="@string/accent_indigo" />
+
                 <RadioButton
                     android:id="@+id/rbAccOrchid"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:drawablePadding="12dp"
-                    android:minHeight="48dp"
-                    android:text="@string/accent_orchid"
-                    android:textAppearance="?attr/textAppearanceBodyLarge" />
+                    android:layout_width="52dp"
+                    android:layout_height="52dp"
+                    android:button="@null"
+                    android:contentDescription="@string/accent_orchid"
+                    android:tooltipText="@string/accent_orchid" />
+
                 <RadioButton
                     android:id="@+id/rbAccCocoa"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:drawablePadding="12dp"
-                    android:minHeight="48dp"
-                    android:text="@string/accent_cocoa"
-                    android:textAppearance="?attr/textAppearanceBodyLarge" />
+                    android:layout_width="52dp"
+                    android:layout_height="52dp"
+                    android:button="@null"
+                    android:contentDescription="@string/accent_cocoa"
+                    android:tooltipText="@string/accent_cocoa" />
+
                 <RadioButton
                     android:id="@+id/rbAccDynamic"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:drawablePadding="12dp"
-                    android:minHeight="48dp"
-                    android:text="@string/accent_dynamic"
-                    android:textAppearance="?attr/textAppearanceBodyLarge" />
+                    android:layout_width="52dp"
+                    android:layout_height="52dp"
+                    android:button="@null"
+                    android:contentDescription="@string/accent_dynamic"
+                    android:tooltipText="@string/accent_dynamic" />
             </RadioGroup>
+            </HorizontalScrollView>
+
+            <TextView
+                android:id="@+id/tvAccentName"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:paddingHorizontal="16dp"
+                android:paddingTop="4dp"
+                android:textAppearance="?attr/textAppearanceLabelLarge"
+                android:textColor="?attr/colorOnSurfaceVariant" />
+            </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
         <com.google.android.material.card.MaterialCardView
             android:layout_width="match_parent"
@@ -363,30 +373,23 @@
                 android:id="@+id/rgConflict"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:padding="12dp">
+                android:orientation="horizontal"
+                android:padding="6dp">
 
                 <RadioButton
                     android:id="@+id/rbKeepBoth"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:minHeight="48dp"
-                    android:text="@string/conflict_keep"
-                    android:textAppearance="?attr/textAppearanceBodyLarge" />
+                    style="@style/Widget.App.Segment"
+                    android:text="@string/conflict_keep" />
+
                 <RadioButton
                     android:id="@+id/rbReplace"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:minHeight="48dp"
-                    android:text="@string/conflict_replace"
-                    android:textAppearance="?attr/textAppearanceBodyLarge" />
+                    style="@style/Widget.App.Segment"
+                    android:text="@string/conflict_replace" />
+
                 <RadioButton
                     android:id="@+id/rbSkip"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:minHeight="48dp"
-                    android:text="@string/conflict_skip"
-                    android:textAppearance="?attr/textAppearanceBodyLarge" />
+                    style="@style/Widget.App.Segment"
+                    android:text="@string/conflict_skip" />
             </RadioGroup>
         </com.google.android.material.card.MaterialCardView>
 

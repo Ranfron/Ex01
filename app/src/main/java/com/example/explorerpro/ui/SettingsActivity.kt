@@ -3,6 +3,12 @@
 
 package com.example.explorerpro.ui
 
+import com.google.android.material.color.MaterialColors
+import android.graphics.drawable.StateListDrawable
+import android.graphics.drawable.LayerDrawable
+import android.graphics.drawable.InsetDrawable
+import android.graphics.drawable.Drawable
+import android.graphics.Color
 import android.os.Bundle
 import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
@@ -137,12 +143,23 @@ class SettingsActivity : AppCompatActivity() {
             binding.rbAccCocoa to R.color.accent_cocoa_primary
         )
         for ((button, colorRes) in swatches) {
-            val dot = GradientDrawable().apply {
-                shape = GradientDrawable.OVAL
-                setColor(ContextCompat.getColor(this@SettingsActivity, colorRes))
-                setSize((20 * density).toInt(), (20 * density).toInt())
+            val color = ContextCompat.getColor(this, colorRes)
+            button.background = swatch {
+                GradientDrawable().apply {
+                    shape = GradientDrawable.OVAL
+                    setColor(color)
+                }
             }
-            button.setCompoundDrawablesRelativeWithIntrinsicBounds(dot, null, null, null)
+        }
+        // the wallpaper choice has no colour of its own: a sweep of several
+        binding.rbAccDynamic.background = swatch {
+            GradientDrawable().apply {
+                shape = GradientDrawable.OVAL
+                gradientType = GradientDrawable.SWEEP_GRADIENT
+                colors = intArrayOf(
+                    0xFFE5484D.toInt(), 0xFFFFC53D.toInt(), 0xFF30A46C.toInt(), 0xFF3E63DD.toInt(), 0xFFE5484D.toInt()
+                )
+            }
         }
         // Wallpaper colours need Android 12 (API 31). Older phones do not see the option.
         binding.rbAccDynamic.visibility =
@@ -167,6 +184,15 @@ class SettingsActivity : AppCompatActivity() {
                 else -> R.id.rbAccSapphire
             }
         )
+        // name the colour in use and bring its swatch into view
+        val inUse: View? = binding.rgAccent.findViewById(binding.rgAccent.checkedRadioButtonId)
+        if (inUse != null) {
+            binding.tvAccentName.text = inUse.contentDescription
+            binding.svAccent.post {
+                val x = inUse.left - (binding.svAccent.width - inUse.width) / 2
+                binding.svAccent.scrollTo(x.coerceAtLeast(0), 0)
+            }
+        }
         binding.rgAccent.setOnCheckedChangeListener { _, checkedId ->
             val picked = accentFor(checkedId)
             if (picked != Prefs.accent(this)) {
@@ -191,6 +217,22 @@ class SettingsActivity : AppCompatActivity() {
                         .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
                 )
             }
+        }
+    }
+
+    /** A round colour sample for a radio button; a ring marks the one in use. */
+    private fun swatch(dot: () -> GradientDrawable): Drawable {
+        val density = resources.displayMetrics.density
+        fun px(dp: Int) = (dp * density).toInt()
+        val ring = GradientDrawable().apply {
+            shape = GradientDrawable.OVAL
+            setColor(Color.TRANSPARENT)
+            setStroke(px(2), MaterialColors.getColor(binding.root, com.google.android.material.R.attr.colorOnSurface))
+        }
+        val picked = LayerDrawable(arrayOf<Drawable>(InsetDrawable(ring, px(3)), InsetDrawable(dot(), px(8))))
+        return StateListDrawable().apply {
+            addState(intArrayOf(android.R.attr.state_checked), picked)
+            addState(intArrayOf(), InsetDrawable(dot(), px(7)))
         }
     }
 

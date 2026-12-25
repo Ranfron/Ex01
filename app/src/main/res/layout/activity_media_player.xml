@@ -18,6 +18,7 @@
         android:layout_height="220dp"
         android:layout_gravity="center"
         android:importantForAccessibility="no"
+        android:background="@drawable/bg_album_art"
         android:scaleType="centerCrop"
         android:src="@drawable/ic_audio"
         android:visibility="gone" />
@@ -74,7 +75,6 @@
         android:layout_width="match_parent"
         android:layout_height="?attr/actionBarSize"
         android:layout_gravity="top"
-        android:background="#66000000"
         android:theme="@style/ThemeOverlay.App.Viewer"
         app:navigationContentDescription="@string/close"
         app:navigationIcon="@drawable/ic_arrow_back"
@@ -100,27 +100,27 @@
                 android:id="@+id/btnPrev"
                 android:layout_width="52dp"
                 android:layout_height="52dp"
-                android:background="?attr/selectableItemBackgroundBorderless"
+                android:background="@drawable/bg_media_secondary"
                 android:contentDescription="@string/music_prev"
                 android:src="@drawable/ic_media_prev"
                 android:tint="@android:color/white" />
 
             <ImageButton
                 android:id="@+id/btnPlay"
-                android:layout_width="72dp"
-                android:layout_height="72dp"
+                android:layout_width="80dp"
+                android:layout_height="80dp"
                 android:layout_marginStart="16dp"
                 android:layout_marginEnd="16dp"
-                android:background="?attr/selectableItemBackgroundBorderless"
+                android:background="@drawable/bg_play_button"
                 android:contentDescription="@string/music_play"
                 android:src="@drawable/ic_media_play"
-                android:tint="@android:color/white" />
+                android:tint="?attr/colorOnPrimaryContainer" />
 
             <ImageButton
                 android:id="@+id/btnNext"
                 android:layout_width="52dp"
                 android:layout_height="52dp"
-                android:background="?attr/selectableItemBackgroundBorderless"
+                android:background="@drawable/bg_media_secondary"
                 android:contentDescription="@string/music_next"
                 android:src="@drawable/ic_media_next"
                 android:tint="@android:color/white" />

@@ -32,7 +32,12 @@
             <Spinner
                 android:id="@+id/spTable"
                 android:layout_width="match_parent"
-                android:layout_height="48dp" />
+                android:layout_height="48dp"
+        android:background="@drawable/bg_spinner"
+        android:minHeight="48dp"
+        android:paddingStart="16dp"
+        android:paddingEnd="44dp"
+        android:layout_marginBottom="8dp" />
 
             <TextView
                 android:id="@+id/tvInfo"
@@ -76,7 +81,10 @@
                 android:gravity="top|start"
                 android:inputType="textMultiLine|textNoSuggestions"
                 android:minLines="2"
-                android:textSize="14sp" />
+                android:textSize="14sp"
+        android:background="@drawable/bg_surface_card"
+        android:padding="16dp"
+        android:importantForAutofill="no" />
 
             <Button
                 android:id="@+id/btnRun"

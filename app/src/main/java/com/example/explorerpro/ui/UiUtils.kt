@@ -3,6 +3,10 @@
 
 package com.example.explorerpro.ui
 
+import androidx.core.view.WindowInsetsControllerCompat
+import androidx.core.view.WindowCompat
+import androidx.core.graphics.Insets
+import android.app.Activity
 import android.view.View
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
@@ -33,4 +37,24 @@ fun View.applySystemBarAndKeyboardPadding() {
         view.setPadding(bars.left, bars.top, bars.right, bars.bottom)
         insets
     }
+}
+
+/**
+ * For the full-screen viewers: the picture or video fills the screen and only the controls keep clear of the system bars,
+ * also while those bars are hidden, so nothing jumps when they come and go.
+ */
+fun View.keepClearOfSystemBars(apply: (Insets) -> Unit) {
+    ViewCompat.setOnApplyWindowInsetsListener(this) { _, insets ->
+        apply(insets.getInsetsIgnoringVisibility(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()))
+        insets
+    }
+}
+
+/** Shows or hides the status and navigation bars together with a viewer's own controls; a swipe from the edge brings them back. */
+fun Activity.showSystemBars(show: Boolean) {
+    val bars = WindowCompat.getInsetsController(window, window.decorView)
+    bars.isAppearanceLightStatusBars = false // white icons: the viewers are dark
+    bars.isAppearanceLightNavigationBars = false
+    bars.systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+    if (show) bars.show(WindowInsetsCompat.Type.systemBars()) else bars.hide(WindowInsetsCompat.Type.systemBars())
 }

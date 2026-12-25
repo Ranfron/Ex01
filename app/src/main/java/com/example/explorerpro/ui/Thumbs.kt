@@ -29,7 +29,8 @@ object Thumbs {
     private val cache = object : LruCache<String, Bitmap>(((Runtime.getRuntime().maxMemory() / 1024L) / 8L).toInt()) {
         override fun sizeOf(key: String, value: Bitmap): Int = value.byteCount / 1024
     }
-    private val pool = Executors.newFixedThreadPool(3).asCoroutineDispatcher()
+    private val pool = Executors.newFixedThreadPool((Runtime.getRuntime().availableProcessors() / 2).coerceIn(2, 4))
+        .asCoroutineDispatcher()
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
 
     fun supports(kind: Kind): Boolean = kind == Kind.IMAGE || kind == Kind.VIDEO || kind == Kind.APK

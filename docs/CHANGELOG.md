@@ -3,6 +3,42 @@
 Versions 1.7.0 to 1.16.0 were written and checked in this project's working files. Since 1.20.1 the code compiles
 on GitHub Actions (the `build-apk` job); 2.0.0 is the first version in which the release build goes all the way through.
 
+## 3.23.0
+The long lists and full-screen viewers, each in the style that suits it (Material list metrics; Android's immersive-content
+guidance: controls on tap, a scrim behind them). Written without a compiler; push and check the three jobs.
+- Network, nearby and app lists: clean 72dp two-line rows with a rounded touch ripple (no cards); long file names keep their end.
+- Dual pane: compact rows, so more fits in each narrow pane.
+- Hex viewer: banded rows and a coloured offset column.
+- Image viewer and player: the picture or video uses the whole screen; a tap hides the status and navigation bars with the
+  controls, and only the controls keep clear of them, so nothing jumps. The image toolbar is a soft gradient.
+- Player: a large filled play button, tinted previous / next, rounded cover art. The toolbar now stays below the status bar.
+
+## 3.22.0
+The screens the 3.21 design pass had not reached. Layouts, drawables and styles only: no Kotlin changed.
+- Transfers and vault entries are rounded cards. Every bottom button bar (network, transfers, panes, EPUB, terminal, PDF
+  selection) has the same rounded surface.
+- Search and command fields, drop-downs (search filters, image tools, connection kind, SQLite table, storage volume) and all
+  text fields in dialogs share one rounded look.
+- Terminal and diff output, font samples, the vault note and the network path sit on their own panels; the cloud sign-in
+  screen has a picture and centred text.
+
+## 3.21.0
+Design pass over every screen, after current Material 3 guidance (shape and spacing scale, calm motion for a tool, grouped
+containers for short settings groups). Written without a compiler; push and check the three jobs.
+- Every screen: rounded menus, rounded thicker progress bars, switches with a check mark (set in the theme).
+- Settings: language, theme and "file exists" are rows of segments; the 15 colours are round swatches in one scrolling row with
+  the chosen name under them (they were a list of 15 radio buttons).
+- Empty lists (network, transfers, vault, nearby, folder access, hex, panes) show an icon above their message.
+
+## 3.20.0
+Look and speed. Written without a compiler; push and check the three jobs.
+- **Grid tiles fill their column**: previews and folder icons are much larger, there is less empty space, and pinching now
+  really changes their size (the tile stayed 72dp before, only the gaps changed). Previews are decoded at the tile's size.
+- A folder's content fades in; rows no longer flash when they are selected or re-labelled.
+- Long names scroll three times and then rest (they scrolled for ever, which kept the screen redrawing).
+- Faster: a progress tick of a copy or scan redraws only its card, not the toolbar and list; colour labels are read from storage
+  only when the rows change; more rows are kept ready while scrolling; thumbnail threads follow the phone's cores.
+
 ## 3.18.0 (and 3.19.0: the live similar-photo and storage screens below)
 Screen changes asked for after using 3.17 on a phone. Written without a compiler; push and check the three jobs.
 - Rows: the word "Folder" is gone from the second line (the icon says it; a screen reader still hears it from the icon). A name

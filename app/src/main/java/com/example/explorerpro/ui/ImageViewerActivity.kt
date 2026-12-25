@@ -3,6 +3,8 @@
 
 package com.example.explorerpro.ui
 
+import androidx.core.view.updateLayoutParams
+import android.view.ViewGroup
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
@@ -61,7 +63,14 @@ class ImageViewerActivity : AppCompatActivity() {
 
         binding = ActivityImageViewerBinding.inflate(layoutInflater)
         setContentView(binding.root)
-        binding.root.applySystemBarPadding()
+        val density = resources.displayMetrics.density
+        fun px(dp: Int) = (dp * density).toInt()
+        binding.root.keepClearOfSystemBars { bars ->
+            binding.toolbar.setPadding(bars.left, bars.top, bars.right, 0)
+            binding.tvPosition.updateLayoutParams<ViewGroup.MarginLayoutParams> { topMargin = bars.top + px(72) }
+            binding.panel.setPadding(px(16) + bars.left, px(32), px(16) + bars.right, px(12) + bars.bottom)
+        }
+        showSystemBars(true)
         binding.toolbar.inflateMenu(R.menu.menu_viewer)
         binding.toolbar.setNavigationOnClickListener { finish() }
         binding.toolbar.setOnMenuItemClickListener { onMenuItem(it) }
@@ -114,6 +123,7 @@ class ImageViewerActivity : AppCompatActivity() {
         binding.toolbar.showIf(visible)
         binding.tvPosition.showIf(visible)
         binding.panel.showIf(visible)
+        showSystemBars(visible)
     }
 
     private fun show(target: Int) {

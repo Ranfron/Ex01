@@ -3,6 +3,11 @@
 
 package com.example.explorerpro.ui
 
+import com.google.android.material.color.MaterialColors
+import android.text.style.ForegroundColorSpan
+import android.text.Spanned
+import android.text.SpannableString
+import android.graphics.Color
 import android.content.Context
 import android.content.Intent
 import android.graphics.Typeface
@@ -121,6 +126,8 @@ class HexActivity : AppCompatActivity() {
     private inner class RowAdapter : BaseAdapter() {
         private val rowCount = ((length + width - 1) / width).coerceAtMost(Int.MAX_VALUE.toLong()).toInt()
         private val padding = (resources.displayMetrics.density * 12).toInt()
+        private val band = MaterialColors.getColor(binding.root, com.google.android.material.R.attr.colorSurfaceContainerLow)
+        private val offsetColor = MaterialColors.getColor(binding.root, androidx.appcompat.R.attr.colorPrimary)
 
         override fun getCount(): Int = rowCount
         override fun getItem(position: Int): Any = position
@@ -130,14 +137,19 @@ class HexActivity : AppCompatActivity() {
             val view = (convertView as? TextView) ?: TextView(this@HexActivity).apply {
                 typeface = Typeface.MONOSPACE
                 setSingleLine()
-                setPadding(padding, 2, padding, 2)
+                setPadding(padding, padding / 4, padding, padding / 4)
             }
             view.setTextSize(TypedValue.COMPLEX_UNIT_SP, textSp)
             val offset = position.toLong() * width
             val data = page((offset / PAGE).toInt())
             val inPage = (offset % PAGE).toInt()
             val count = minOf(width, data.size - inPage).coerceAtLeast(0)
-            view.text = HexDump.row(offset, data, inPage, count, width)
+            val text = HexDump.row(offset, data, inPage, count, width)
+            val line = SpannableString(text)
+            val end = text.indexOf(' ') // the offset column is coloured, so the eye finds a row's address
+            if (end > 0) line.setSpan(ForegroundColorSpan(offsetColor), 0, end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+            view.text = line
+            view.setBackgroundColor(if (position % 2 == 1) band else Color.TRANSPARENT)
             return view
         }
     }

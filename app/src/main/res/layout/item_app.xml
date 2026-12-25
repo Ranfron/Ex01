@@ -6,7 +6,8 @@
     android:layout_marginTop="2dp"
     android:layout_marginEnd="8dp"
     android:layout_marginBottom="2dp"
-    android:background="?attr/selectableItemBackground"
+    android:background="@drawable/bg_row_ripple"
+    android:minHeight="72dp"
     android:clickable="true"
     android:focusable="true"
     android:gravity="center_vertical"
@@ -36,7 +37,7 @@
             android:layout_height="wrap_content"
             android:ellipsize="end"
             android:singleLine="true"
-            android:textAppearance="?attr/textAppearanceTitleSmall"
+            android:textAppearance="?attr/textAppearanceBodyLarge"
             android:textColor="?attr/colorOnSurface" />
 
         <TextView

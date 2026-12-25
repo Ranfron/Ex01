@@ -111,6 +111,9 @@
 
         <TextView
             android:id="@+id/tvEmpty"
+        android:drawableTop="@drawable/ic_empty_folder"
+        android:drawablePadding="12dp"
+        android:drawableTint="?attr/colorOnSurfaceVariant"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:gravity="center"

@@ -17,7 +17,12 @@
     <Spinner
         android:id="@+id/spSize"
         android:layout_width="match_parent"
-        android:layout_height="48dp" />
+        android:layout_height="48dp"
+        android:background="@drawable/bg_spinner"
+        android:minHeight="48dp"
+        android:paddingStart="16dp"
+        android:paddingEnd="44dp"
+        android:layout_marginBottom="8dp" />
 
     <TextView
         android:layout_width="match_parent"
@@ -30,7 +35,12 @@
     <Spinner
         android:id="@+id/spFormat"
         android:layout_width="match_parent"
-        android:layout_height="48dp" />
+        android:layout_height="48dp"
+        android:background="@drawable/bg_spinner"
+        android:minHeight="48dp"
+        android:paddingStart="16dp"
+        android:paddingEnd="44dp"
+        android:layout_marginBottom="8dp" />
 
     <TextView
         android:layout_width="match_parent"
@@ -43,7 +53,12 @@
     <Spinner
         android:id="@+id/spQuality"
         android:layout_width="match_parent"
-        android:layout_height="48dp" />
+        android:layout_height="48dp"
+        android:background="@drawable/bg_spinner"
+        android:minHeight="48dp"
+        android:paddingStart="16dp"
+        android:paddingEnd="44dp"
+        android:layout_marginBottom="8dp" />
 
     <TextView
         android:layout_width="match_parent"

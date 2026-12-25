@@ -3,26 +3,24 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_margin="4dp"
+    android:layout_margin="3dp"
     android:background="@drawable/bg_item"
     android:gravity="center_horizontal"
     android:orientation="vertical"
-    android:padding="8dp">
+    android:padding="6dp">
 
     <FrameLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content">
 
-        <ImageView
+        <com.example.explorerpro.ui.SquareImageView
             android:id="@+id/ivIcon"
-            android:layout_width="72dp"
-            android:layout_height="72dp"
-            android:layout_gravity="center_horizontal"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
             android:background="@drawable/bg_kind_badge"
             android:clipToOutline="true"
             android:importantForAccessibility="no"
-            android:padding="16dp"
-            android:scaleType="centerInside" />
+            android:scaleType="fitCenter" />
 
         <ImageView
             android:id="@+id/ivCheck"
@@ -42,7 +40,7 @@
         android:layout_marginTop="6dp"
         android:ellipsize="marquee"
         android:gravity="center"
-        android:marqueeRepeatLimit="marquee_forever"
+        android:marqueeRepeatLimit="3"
         android:singleLine="true"
         android:textAppearance="?attr/textAppearanceBodySmall"
         android:textColor="?attr/colorOnSurface" />
@@ -53,7 +51,7 @@
         android:layout_height="wrap_content"
         android:ellipsize="marquee"
         android:gravity="center"
-        android:marqueeRepeatLimit="marquee_forever"
+        android:marqueeRepeatLimit="3"
         android:singleLine="true"
         android:textAppearance="?attr/textAppearanceLabelSmall"
         android:textColor="?attr/colorOnSurfaceVariant" />

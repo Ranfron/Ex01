@@ -22,7 +22,12 @@
         android:paddingEnd="16dp"
         android:paddingBottom="8dp"
         android:textAppearance="?attr/textAppearanceLabelMedium"
-        android:textColor="?attr/colorOnSurfaceVariant" />
+        android:textColor="?attr/colorOnSurfaceVariant"
+        android:background="@drawable/bg_surface_card"
+        android:padding="12dp"
+        android:layout_marginStart="12dp"
+        android:layout_marginEnd="12dp"
+        android:layout_marginBottom="8dp" />
 
     <ProgressBar
         android:id="@+id/progress"
@@ -53,6 +58,9 @@
 
         <TextView
             android:id="@+id/tvEmpty"
+        android:drawableTop="@drawable/ic_empty_folder"
+        android:drawablePadding="12dp"
+        android:drawableTint="?attr/colorOnSurfaceVariant"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_gravity="center"

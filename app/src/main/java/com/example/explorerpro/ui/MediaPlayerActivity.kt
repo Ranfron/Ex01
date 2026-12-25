@@ -3,6 +3,8 @@
 
 package com.example.explorerpro.ui
 
+import androidx.core.view.updateLayoutParams
+import android.view.ViewGroup
 import android.app.PendingIntent
 import android.app.PictureInPictureParams
 import android.app.RemoteAction
@@ -128,6 +130,14 @@ class MediaPlayerActivity : AppCompatActivity() {
         binding = ActivityMediaPlayerBinding.inflate(layoutInflater)
         setContentView(binding.root)
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        val density = resources.displayMetrics.density
+        fun px(dp: Int) = (dp * density).toInt()
+        binding.ivAudio.clipToOutline = true // the cover gets the rounded corners of its background
+        binding.root.keepClearOfSystemBars { bars ->
+            binding.toolbar.updateLayoutParams<ViewGroup.MarginLayoutParams> { topMargin = bars.top }
+            binding.tvResume.updateLayoutParams<ViewGroup.MarginLayoutParams> { topMargin = bars.top + px(88) }
+            binding.controls.setPadding(px(20) + bars.left, 0, px(20) + bars.right, px(24) + bars.bottom)
+        }
         binding.toolbar.setNavigationOnClickListener { finish() }
         binding.toolbar.inflateMenu(R.menu.menu_player)
         binding.toolbar.setOnMenuItemClickListener { onMenuItem(it) }
@@ -236,9 +246,12 @@ class MediaPlayerActivity : AppCompatActivity() {
             if (paths.getOrNull(index) != file.path) return@launch
             if (cover != null) {
                 binding.ivAudio.imageTintList = null
+                binding.ivAudio.setPadding(0, 0, 0, 0)
                 binding.ivAudio.setImageBitmap(cover)
             } else {
                 binding.ivAudio.imageTintList = ColorStateList.valueOf(Color.WHITE)
+                val room = (resources.displayMetrics.density * 56).toInt() // the note sits inside the panel, not edge to edge
+                binding.ivAudio.setPadding(room, room, room, room)
                 binding.ivAudio.setImageResource(R.drawable.ic_audio)
             }
         }
@@ -281,6 +294,7 @@ class MediaPlayerActivity : AppCompatActivity() {
         binding.controls.showIf(show)
         binding.scrimTop.showIf(show)
         binding.scrimBottom.showIf(show)
+        showSystemBars(show)
     }
 
     /** The controls go away only while the video plays, and never while the person drags the seek bar. */

@@ -47,6 +47,13 @@
         <item name="shapeAppearanceCornerMedium">@style/ShapeAppearance.App.Medium</item>
         <item name="shapeAppearanceCornerLarge">@style/ShapeAppearance.App.Large</item>
 
+        <!-- The same menus, progress bars and switches on every screen -->
+        <item name="popupMenuStyle">@style/Widget.App.PopupMenu</item>
+        <item name="actionOverflowMenuStyle">@style/Widget.App.PopupMenu.Overflow</item>
+        <item name="linearProgressIndicatorStyle">@style/Widget.App.Progress</item>
+        <item name="materialSwitchStyle">@style/Widget.App.Switch</item>
+        <item name="textInputStyle">@style/Widget.App.TextInput</item>
+
         <!-- Poppins -->
         <item name="android:fontFamily">@font/poppins_regular</item>
         <item name="textAppearanceDisplayLarge">@style/TextAppearance.App.DisplayLarge</item>

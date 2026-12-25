@@ -37,6 +37,7 @@ import androidx.lifecycle.repeatOnLifecycle
 import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import androidx.recyclerview.widget.SimpleItemAnimator
 import com.example.explorerpro.R
 import com.example.explorerpro.databinding.ActivityMainBinding
 import com.example.explorerpro.fs.ArchivePasswordRequired
@@ -121,6 +122,9 @@ class MainActivity : AppCompatActivity() {
         setupGridPinch()
         setupFastScroll()
         binding.rvFiles.adapter = adapter
+        binding.rvFiles.setHasFixedSize(true)
+        binding.rvFiles.setItemViewCacheSize(16)
+        (binding.rvFiles.itemAnimator as? SimpleItemAnimator)?.supportsChangeAnimations = false // selecting must not flash
         binding.rvFiles.itemAnimator = null // rows only change their check mark or thumbnail: no flicker wanted
 
         setupToolbar()
@@ -193,6 +197,7 @@ class MainActivity : AppCompatActivity() {
     override fun onResume() {
         super.onResume()
         vm.syncPrefs() // the settings screen may have changed something
+        adapter.labels = FileLabels.all(this) // another screen may have given or removed a colour
         checkAccess()
         renderDrawer()
         runPendingTool()
@@ -395,9 +400,15 @@ class MainActivity : AppCompatActivity() {
     // ───────────────────────────── drawing the state ─────────────────────────────
 
     private fun render(s: MainViewModel.State) {
-        adapter.labels = FileLabels.all(this)
         val prev = last
         last = s
+        // a copy or a scan reports several times a second: when nothing else changed, only the card at the bottom is redrawn
+        if (prev != null && prev.progress != s.progress && prev.copy(progress = s.progress) == s) {
+            renderProgress(s)
+            return
+        }
+        // read again only when the rows may differ
+        if (prev == null || prev.entries !== s.entries || prev.selected != s.selected) adapter.labels = FileLabels.all(this)
         // a new order starts at the top; the sorted rows arrive with a later state, so remember it until then
         if (prev != null && (prev.sortBy != s.sortBy || prev.desc != s.desc || prev.foldersFirst != s.foldersFirst)) {
             resortPending = true
@@ -416,7 +427,9 @@ class MainActivity : AppCompatActivity() {
         if (gridApplied != s.grid) {
             gridApplied = s.grid
             adapter.grid = s.grid
-            binding.rvFiles.layoutManager = if (s.grid) GridLayoutManager(this, gridSpan()) else LinearLayoutManager(this)
+            val span = gridSpan()
+            adapter.tilePx = tilePx(span)
+            binding.rvFiles.layoutManager = if (s.grid) GridLayoutManager(this, span) else LinearLayoutManager(this)
             binding.rvFiles.adapter = adapter // rows are created again for the other layout
             binding.rvFiles.post { updateScroller() }
         }
@@ -432,9 +445,14 @@ class MainActivity : AppCompatActivity() {
             // a list that was at the top stays there: otherwise the rows follow the first one as it moves down
             val toTop = newPlace || resortPending || !binding.rvFiles.canScrollVertically(-1)
             resortPending = false
+            val appearing = prev?.entries?.isEmpty() == true && s.entries.isNotEmpty()
             adapter.submitList(s.entries) {
                 if (toTop) binding.rvFiles.scrollToPosition(0)
                 updateScroller()
+                if (appearing) { // a folder's content fades in instead of popping up
+                    binding.rvFiles.alpha = 0f
+                    binding.rvFiles.animate().alpha(1f).setDuration(120L).start()
+                }
             }
         }
 
@@ -458,7 +476,14 @@ class MainActivity : AppCompatActivity() {
         binding.bannerAccess.showIf(!s.allFiles)
         binding.fabNew.showIf(inFolder && !selecting && !searching)
 
-        // running operation / paste bar
+        renderProgress(s)
+        binding.btnPaste.isEnabled = inFolder
+
+        if (prev?.bookmarks != s.bookmarks) renderDrawer()
+    }
+
+    /** The card of the running operation, and the paste bar that it hides. */
+    private fun renderProgress(s: MainViewModel.State) {
         val progress = s.progress
         binding.opCard.showIf(progress != null)
         if (progress != null) {
@@ -477,9 +502,6 @@ class MainActivity : AppCompatActivity() {
         if (hasClipboard) {
             binding.tvPaste.text = getString(if (s.cut) R.string.paste_move else R.string.paste_copy, s.clipboard.size)
         }
-        binding.btnPaste.isEnabled = inFolder
-
-        if (prev?.bookmarks != s.bookmarks) renderDrawer()
     }
 
     private fun renderToolbar(s: MainViewModel.State, selecting: Boolean) {
@@ -1110,6 +1132,9 @@ class MainActivity : AppCompatActivity() {
     }
 
     /** The columns of the grid: the number set by pinching, or as many as fit the screen. */
+    /** The width of one grid column, capped so previews stay light on memory. */
+    private fun tilePx(span: Int): Int = (resources.displayMetrics.widthPixels / span.coerceAtLeast(1)).coerceAtMost(360)
+
     private fun gridSpan(): Int {
         val saved = Prefs.gridSpan(this)
         if (saved > 0) return saved
@@ -1183,6 +1208,8 @@ class MainActivity : AppCompatActivity() {
                 if (next != manager.spanCount) {
                     manager.spanCount = next
                     Prefs.setGridSpan(this@MainActivity, next)
+                    adapter.tilePx = tilePx(next)
+                    adapter.notifyItemRangeChanged(0, adapter.itemCount) // previews at the new size
                     updateScroller()
                     factor = 1f // the next step needs a new pinch of the same size
                 }

@@ -32,6 +32,12 @@ class FileAdapter(
 ) : ListAdapter<Entry, FileAdapter.Holder>(DIFF) {
 
     var grid: Boolean = false
+
+    /** Smaller rows, for the narrow panes of the dual-pane screen. */
+    var compact: Boolean = false
+
+    /** Width of a grid tile in pixels: previews are decoded at this size. */
+    var tilePx: Int = 0
     var thumbs: Boolean = true
 
     /** Search results and category lists mix folders, so each row shows where the file is. */
@@ -69,10 +75,14 @@ class FileAdapter(
         notifyItemRangeChanged(0, itemCount, SELECTION)
     }
 
-    override fun getItemViewType(position: Int): Int = if (grid) 1 else 0
+    override fun getItemViewType(position: Int): Int = if (grid) 1 else if (compact) 2 else 0
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): Holder {
-        val layout = if (viewType == 1) R.layout.item_file_grid else R.layout.item_file
+        val layout = when (viewType) {
+            1 -> R.layout.item_file_grid
+            2 -> R.layout.item_file_compact
+            else -> R.layout.item_file
+        }
         val holder = Holder(LayoutInflater.from(parent.context).inflate(layout, parent, false))
         holder.itemView.setOnClickListener {
             val index = holder.bindingAdapterPosition
@@ -136,9 +146,14 @@ class FileAdapter(
     private fun bindIcon(holder: Holder, e: Entry) {
         val context = holder.itemView.context
         val icon = holder.icon
-        val pad = holder.iconPadding
-        icon.setPadding(pad, pad, pad, pad)
-        icon.scaleType = ImageView.ScaleType.CENTER_INSIDE
+        if (icon is SquareImageView) {
+            icon.inset = 0.27f // a grid tile: the icon grows with the tile
+            icon.scaleType = ImageView.ScaleType.FIT_CENTER
+        } else {
+            val pad = holder.iconPadding
+            icon.setPadding(pad, pad, pad, pad)
+            icon.scaleType = ImageView.ScaleType.CENTER_INSIDE
+        }
         icon.setImageResource(Icons.icon(e.kind))
         val kindColor = ContextCompat.getColor(context, Icons.color(e.kind))
         ImageViewCompat.setImageTintList(icon, ColorStateList.valueOf(kindColor))
@@ -150,7 +165,7 @@ class FileAdapter(
         ViewCompat.setBackgroundTintList(icon, ColorStateList.valueOf(ColorUtils.setAlphaComponent(badge, strength)))
         if (!thumbs || e.virtual || !e.isLocal || !Thumbs.supports(e.kind)) return
 
-        val px = (context.resources.displayMetrics.density * (if (grid) 72 else 48)).toInt()
+        val px = if (grid && tilePx > 0) tilePx else (context.resources.displayMetrics.density * (if (grid) 72 else 48)).toInt()
         val key = Thumbs.key(e, px)
         val cached = Thumbs.cached(key)
         if (cached != null) {
@@ -163,8 +178,9 @@ class FileAdapter(
     }
 
     private fun showThumb(holder: Holder, bitmap: android.graphics.Bitmap) {
-        holder.icon.setPadding(0, 0, 0, 0)
-        holder.icon.scaleType = ImageView.ScaleType.CENTER_CROP
+        val icon = holder.icon
+        if (icon is SquareImageView) icon.inset = 0f else icon.setPadding(0, 0, 0, 0)
+        icon.scaleType = ImageView.ScaleType.CENTER_CROP
         ImageViewCompat.setImageTintList(holder.icon, null)
         holder.icon.setImageBitmap(bitmap)
     }

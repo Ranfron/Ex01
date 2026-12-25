@@ -15,6 +15,10 @@
 
     <TextView
         android:id="@+id/tvEmpty"
+        android:drawableTop="@drawable/ic_empty_folder"
+        android:drawablePadding="12dp"
+        android:drawableTint="?attr/colorOnSurfaceVariant"
+        android:gravity="center"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:padding="24dp"

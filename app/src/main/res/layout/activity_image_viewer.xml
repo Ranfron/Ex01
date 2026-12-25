@@ -15,9 +15,10 @@
     <com.google.android.material.appbar.MaterialToolbar
         android:id="@+id/toolbar"
         android:layout_width="match_parent"
-        android:layout_height="?attr/actionBarSize"
+        android:layout_height="wrap_content"
         android:layout_gravity="top"
-        android:background="#66000000"
+        android:background="@drawable/bg_scrim_top"
+        android:minHeight="?attr/actionBarSize"
         android:theme="@style/ThemeOverlay.App.Viewer"
         app:navigationContentDescription="@string/close"
         app:navigationIcon="@drawable/ic_arrow_back"

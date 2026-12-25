@@ -194,7 +194,7 @@ class DualPaneActivity : AppCompatActivity() {
         var items: List<FileItem> = emptyList()
         val selected = LinkedHashSet<String>()
         private var token = 0
-        val adapter = FileAdapter({ e -> onTap(this, e) }, { e -> onLongPress(this, e.path) })
+        val adapter = FileAdapter({ e -> onTap(this, e) }, { e -> onLongPress(this, e.path) }).apply { compact = true }
 
         init {
             ui.list.layoutManager = LinearLayoutManager(this@DualPaneActivity)

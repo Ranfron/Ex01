@@ -3,6 +3,37 @@
 Versions 1.7.0 to 1.16.0 were written and checked in this project's working files. Since 1.20.1 the code compiles
 on GitHub Actions (the `build-apk` job); 2.0.0 is the first version in which the release build goes all the way through.
 
+## 3.30.0
+- **Contacts, call log and text messages backup and restore** (menu: "Contacts, calls and messages"). Contacts as vCard,
+  call log and text messages as CSV, in "ExplorerPro/PersonalBackup". Restore adds only what is not on the phone yet.
+  Messages can be restored only while ExplorerPro is the default SMS app (Android's rule); the previous app is offered
+  back afterwards. MMS pictures are not included. Nothing is encrypted and nothing is sent anywhere.
+- Needs sensitive permissions: on Android 13 and newer allow "restricted settings" first (App info, then the three dots).
+
+## 3.29.0
+- **App data backup and restore** (App list, the app's menu): saves an app's private data (`/data/data/<app>`) as a
+  gzipped tar into "ExplorerPro/AppData", through Shizuku or root. Restore lists that app's backups, then asks before
+  replacing the data. The current data is saved first as a "before-restore" copy; if that copy cannot be made, nothing
+  is changed. Ported from Ghost Files (ownership, cache groups and SELinux labels are fixed after the restore).
+
+## 3.28.0
+- **Shizuku file service**: the Shizuku profile now lists, reads, writes and makes folders through a service that Shizuku
+  runs as the shell user (ported from Voyager: `shizuku/`). No shell command has to be quoted for these. Delete and rename,
+  and any case where Shizuku cannot be reached, still use the shell launcher as before.
+
+## 3.27.0
+- **Encrypted FTP (FTPS, AUTH TLS)** on the Wi-Fi server: in FileZilla choose "Explicit FTP over TLS". A self-signed
+  certificate is made once on the phone; the client asks to accept it the first time. Plain FTP keeps working.
+- **Bulk rename** is backed by a stricter engine (ported from Wize): `#` counters, `%n %N %E %D %B %T %S` tokens,
+  duplicate and already-taken names are reported and left unchanged. Old patterns ({name}, {date}, {n:3}) still work.
+- **Ask AI about a file** (selection menu, text files up to 2 MB): uses a chat service the person sets (OpenAI-compatible
+  address and key). The key is encrypted with the Android Keystore. Nothing is sent before Ask.
+
+## 3.26.0
+- **Wi-Fi server search** (Network dialog) is better: it now also names the computers (NetBIOS and mDNS), finds FTP
+  servers (ports 21 and 2121) and SFTP servers (22 and 2222, checked by their banner), and offers WebDAV only where the
+  server really answers as WebDAV. HTTPS WebDAV (443, 5001) is now filled in with https://. Ideas from Ghost Files.
+
 ## 3.25.0
 **Written without a compiler** (no Kotlin or Android SDK was available): check the `build-apk` and `test` jobs, then try on a
 phone. Package name, SDK levels and signing key are unchanged.

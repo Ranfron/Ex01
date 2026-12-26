@@ -76,3 +76,7 @@
 -dontwarn org.luaj.**
 -dontwarn javax.script.**
 -dontwarn org.apache.bcel.**
+
+# Shizuku's service: Shizuku starts it by class name and calls it through AIDL stubs.
+-keep class com.example.explorerpro.shizuku.** { *; }
+-keep class * extends android.os.IInterface { *; }

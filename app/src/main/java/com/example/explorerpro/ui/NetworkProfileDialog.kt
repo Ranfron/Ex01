@@ -192,6 +192,7 @@ object NetworkProfileDialog {
         activity.lifecycleScope.launch {
             val found = withContext(Dispatchers.IO) {
                 LanScanner.scan(
+                    activity.applicationContext,
                     progress = { percent, _ ->
                         activity.runOnUiThread { message.text = activity.getString(R.string.lan_progress, percent) }
                     },
@@ -205,7 +206,12 @@ object NetworkProfileDialog {
                 return@launch
             }
             val labels = found.map { hit ->
-                activity.getString(R.string.lan_item, hit.address, hit.port, hit.protocol.label)
+                activity.getString(
+                    R.string.lan_item,
+                    hit.name?.let { "$it (${hit.address})" } ?: hit.address,
+                    hit.port,
+                    hit.protocol.label
+                )
             }
             MaterialAlertDialogBuilder(activity)
                 .setTitle(R.string.lan_found_title)
@@ -213,7 +219,12 @@ object NetworkProfileDialog {
                     val pick = found[which]
                     spProtocol.setSelection(protocols.indexOf(pick.protocol))
                     etHost.setText(
-                        if (pick.protocol == Protocol.WEBDAV) "http://${pick.address}:${pick.port}/" else pick.address
+                        if (pick.protocol == Protocol.WEBDAV) {
+                            val scheme = if (pick.tls) "https" else "http"
+                            "$scheme://${pick.address}:${pick.port}/"
+                        } else {
+                            pick.address
+                        }
                     )
                     etPort.setText(pick.port.toString())
                 }

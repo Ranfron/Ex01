@@ -185,4 +185,8 @@
         android:id="@+id/actProps"
         android:title="@string/properties"
         app:showAsAction="never" />
+    <item
+        android:id="@+id/actAiAsk"
+        android:title="@string/ai_ask"
+        android:showAsAction="never" />
 </menu>

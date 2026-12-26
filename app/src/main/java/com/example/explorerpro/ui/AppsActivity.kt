@@ -33,6 +33,7 @@ import com.example.explorerpro.databinding.ActivityAppsBinding
 import com.example.explorerpro.fs.FileOps
 import com.example.explorerpro.fs.Formatters
 import com.example.explorerpro.fs.Volumes
+import com.example.explorerpro.fs.root.AppData
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -244,6 +245,8 @@ class AppsActivity : AppCompatActivity() {
             getString(R.string.app_open),
             getString(R.string.app_info),
             getString(R.string.app_backup),
+            getString(R.string.app_data_backup),
+            getString(R.string.app_data_restore),
             getString(R.string.app_share),
             getString(R.string.app_uninstall)
         )
@@ -254,11 +257,72 @@ class AppsActivity : AppCompatActivity() {
                     0 -> openApp(app)
                     1 -> safeStart(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + app.pkg)))
                     2 -> backup(app)
-                    3 -> shareApk(app)
-                    4 -> safeStart(Intent(Intent.ACTION_DELETE, Uri.parse("package:" + app.pkg)))
+                    3 -> backupData(app)
+                    4 -> restoreData(app)
+                    5 -> shareApk(app)
+                    6 -> safeStart(Intent(Intent.ACTION_DELETE, Uri.parse("package:" + app.pkg)))
                 }
             }
             .show()
+    }
+
+    /** Where app data backups are kept: "ExplorerPro/AppData" on the internal storage. */
+    private fun appDataFolder(): File = File(Volumes.primaryRoot(), "ExplorerPro/AppData")
+
+    /** Saves the private data of the app with root or Shizuku. */
+    private fun backupData(app: AppItem) {
+        val folder = appDataFolder()
+        Toast.makeText(this, R.string.app_data_working, Toast.LENGTH_SHORT).show()
+        runDataTask(R.string.app_data_backup_done) {
+            val launcher = AppData.launcher(this) ?: throw AppData.Failure(getString(R.string.app_data_needs_root))
+            AppData.backup(launcher, app.pkg, folder).name
+        }
+    }
+
+    /** Lists the backups of the app, newest first; one of them is restored after a confirmation. */
+    private fun restoreData(app: AppItem) {
+        val folder = appDataFolder()
+        val archives = AppData.archivesOf(folder, app.pkg)
+        if (archives.isEmpty()) {
+            Toast.makeText(this, R.string.app_data_none, Toast.LENGTH_LONG).show()
+            return
+        }
+        MaterialAlertDialogBuilder(this)
+            .setTitle(R.string.app_data_pick)
+            .setItems(archives.map { it.name }.toTypedArray()) { _, which ->
+                confirmRestore(app, archives[which], folder)
+            }
+            .setNegativeButton(R.string.cancel, null)
+            .show()
+    }
+
+    private fun confirmRestore(app: AppItem, archive: File, folder: File) {
+        MaterialAlertDialogBuilder(this)
+            .setTitle(getString(R.string.app_data_restore_title, app.label))
+            .setMessage(R.string.app_data_restore_warning)
+            .setNegativeButton(R.string.cancel, null)
+            .setPositiveButton(R.string.app_data_restore_go) { _, _ ->
+                Toast.makeText(this, R.string.app_data_working, Toast.LENGTH_SHORT).show()
+                runDataTask(R.string.app_data_restored) {
+                    val launcher = AppData.launcher(this) ?: throw AppData.Failure(getString(R.string.app_data_needs_root))
+                    AppData.restore(launcher, app.pkg, archive, folder)?.name ?: getString(R.string.app_data_nothing_saved)
+                }
+            }
+            .show()
+    }
+
+    /** Runs [task] off the main thread and reports its result; the text it returns fills the message. */
+    private fun runDataTask(doneRes: Int, task: () -> String) {
+        lifecycleScope.launch {
+            try {
+                val text = withContext(Dispatchers.IO) { task() }
+                Toast.makeText(this@AppsActivity, getString(doneRes, text), Toast.LENGTH_LONG).show()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Toast.makeText(this@AppsActivity, getString(R.string.error_fmt, e.message ?: ""), Toast.LENGTH_LONG).show()
+            }
+        }
     }
 
     private fun safeStart(intent: Intent) {

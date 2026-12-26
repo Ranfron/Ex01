@@ -15,8 +15,8 @@ android {
         applicationId = "com.example.explorerpro"
         minSdk = 26
         targetSdk = 36
-        versionCode = 72
-        versionName = "3.25.0"
+        versionCode = 77
+        versionName = "3.30.0"
         vectorDrawables {
             useSupportLibrary = true
         }
@@ -58,6 +58,9 @@ android {
     }
     buildFeatures {
         viewBinding = true
+        // Shizuku's service is an AIDL interface; the service reports the app version to Shizuku
+        aidl = true
+        buildConfig = true
     }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_21

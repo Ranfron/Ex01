@@ -84,7 +84,7 @@ class ServerService : Service() {
             val root = if (chosen.isDirectory && chosen.path != "/") chosen else Volumes.primaryRoot()
             Thread {
                 try {
-                    ServerHub.start(root, upload, withFtp, sftpKey)
+                    ServerHub.start(root, upload, withFtp, sftpKey, if (withFtp) FtpTls.context(filesDir) else null)
                 } finally {
                     starting = false
                 }

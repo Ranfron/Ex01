@@ -580,6 +580,7 @@ class MainActivity : AppCompatActivity() {
             vis(R.id.actPlayBg, normal && chosen.isNotEmpty() && chosen.all { !it.dir && it.kind == Kind.AUDIO })
             vis(R.id.actImageTools, editable && chosen.isNotEmpty() && chosen.all { !it.dir && it.kind == Kind.IMAGE && FileKinds.ext(it.name) != "gif" })
             vis(R.id.actHex, normal && one != null && !one.dir)
+            vis(R.id.actAiAsk, normal && one != null && !one.dir && one.size <= AiAssistantActivity.MAX_BYTES)
             vis(R.id.actShred, editable && chosen.isNotEmpty())
             vis(R.id.actEncrypt, editable && chosen.isNotEmpty() && chosen.none { Vault.isEncrypted(it.name) })
             vis(R.id.actDecrypt, editable && chosen.isNotEmpty() && chosen.all { !it.dir && Vault.isEncrypted(it.name) })
@@ -846,7 +847,7 @@ class MainActivity : AppCompatActivity() {
         R.id.actRestore, R.id.actCompress, R.id.actCompressPw, R.id.actCompressSplit, R.id.actExtract, R.id.actOpenWith, R.id.actBookmarkSel,
         R.id.actBulkRename, R.id.actCopyPath, R.id.actBrowseArchive, R.id.actCompare, R.id.actPlayBg,
         R.id.actImageTools, R.id.actHex, R.id.actShred, R.id.actEncrypt, R.id.actDecrypt, R.id.actProps,
-        R.id.actPinHome
+        R.id.actPinHome, R.id.actAiAsk
     )
 
     private fun onMenuItem(item: MenuItem): Boolean = runAction(item.itemId)
@@ -903,6 +904,8 @@ class MainActivity : AppCompatActivity() {
             R.id.actShare -> FileOpener.share(this, vm.selectedFiles())
             R.id.actSelectAll -> vm.selectAll()
             R.id.actInvert -> vm.invertSelection()
+            R.id.actPersonalData -> PersonalDataActivity.start(this)
+            R.id.actAiAsk -> vm.selectedEntries().singleOrNull()?.let { AiAssistantActivity.start(this, it.path) }
             R.id.actRename -> vm.selectedEntries().singleOrNull()?.let { e ->
                 Dialogs.input(this, R.string.rename_title, e.name) { vm.rename(e.path, it) }
             }

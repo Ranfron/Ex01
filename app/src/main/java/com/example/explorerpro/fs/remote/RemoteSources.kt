@@ -6,6 +6,7 @@ package com.example.explorerpro.fs.remote
 import android.content.Context
 import com.example.explorerpro.fs.root.RootFileSource
 import com.example.explorerpro.fs.root.ShizukuLauncher
+import com.example.explorerpro.shizuku.ShizukuFileSource
 import org.bouncycastle.jce.provider.BouncyCastleProvider
 import java.security.Security
 
@@ -26,7 +27,7 @@ object RemoteSources {
             ProfileStore.pinFingerprint(context.applicationContext, profile.id, fingerprint)
         }
         Protocol.ROOT -> RootFileSource(writable = !profile.readOnly)
-        Protocol.SHIZUKU -> RootFileSource(writable = !profile.readOnly, launcher = ShizukuLauncher)
+        Protocol.SHIZUKU -> ShizukuFileSource(context, writable = !profile.readOnly)
         Protocol.DROPBOX -> DropboxFileSource(profile)
         Protocol.GOOGLE_DRIVE -> GoogleDriveFileSource(profile) { token ->
             ProfileStore.updateSecret(context.applicationContext, profile.id, token)

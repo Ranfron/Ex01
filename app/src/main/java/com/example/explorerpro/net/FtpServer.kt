@@ -25,6 +25,8 @@ import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.Executors
 import java.util.concurrent.atomic.AtomicInteger
 import java.util.concurrent.atomic.AtomicLong
+import javax.net.ssl.SSLContext
+import javax.net.ssl.SSLSocket
 
 /**
  * A small FTP server for file managers and PC programs (Windows Explorer, FileZilla...).
@@ -35,6 +37,8 @@ class FtpServer(
     private val root: File,
     private val pin: String,
     private val allowWrite: Boolean,
+    /** Enables encrypted FTP (AUTH TLS) when given; plain FTP keeps working either way. */
+    private val tls: SSLContext? = null,
     private val onStats: (clients: Int, sent: Long, received: Long) -> Unit
 ) {
     private val rootPath: String = root.canonicalPath
@@ -159,9 +163,10 @@ class FtpServer(
     }
 
     /** One logged-in (or not yet logged-in) client. */
-    private inner class Session(private val control: Socket) {
-        private val reader = BufferedReader(InputStreamReader(control.getInputStream(), Charsets.UTF_8))
-        private val writer = BufferedWriter(OutputStreamWriter(control.getOutputStream(), Charsets.UTF_8))
+    private inner class Session(private var control: Socket) {
+        private var reader = BufferedReader(InputStreamReader(control.getInputStream(), Charsets.UTF_8))
+        private var writer = BufferedWriter(OutputStreamWriter(control.getOutputStream(), Charsets.UTF_8))
+        private var protectData = false
         private val ip = control.inetAddress?.hostAddress ?: "?"
         private var cwd = "/"
         private var user = ""
@@ -201,6 +206,72 @@ class FtpServer(
             writer.flush()
         }
 
+        /** The FEAT list; the TLS lines appear only when encryption is available. */
+        private fun features(): String {
+            val tlsLines = if (tls != null) " AUTH TLS\r\n PBSZ\r\n PROT\r\n" else ""
+            return "211-Features:\r\n UTF8\r\n SIZE\r\n MDTM\r\n REST STREAM\r\n${tlsLines}211 End\r\n"
+        }
+
+        /** AUTH TLS: from here on the control connection is encrypted. The 234 answer is sent in clear text first. */
+        private fun authTls(argument: String) {
+            val context = tls
+            if (context == null) {
+                reply("502 Encryption is not available on this server")
+                return
+            }
+            if (control is SSLSocket) {
+                reply("503 Encryption is already on")
+                return
+            }
+            if (!argument.equals("TLS", ignoreCase = true)) {
+                reply("504 Only AUTH TLS is supported")
+                return
+            }
+            reply("234 Starting encryption")
+            val raw = control
+            val ssl = context.socketFactory.createSocket(raw, raw.inetAddress.hostAddress, raw.port, true) as SSLSocket
+            ssl.useClientMode = false
+            ssl.soTimeout = raw.soTimeout
+            ssl.startHandshake()
+            control = ssl
+            reader = BufferedReader(InputStreamReader(ssl.getInputStream(), Charsets.UTF_8))
+            writer = BufferedWriter(OutputStreamWriter(ssl.getOutputStream(), Charsets.UTF_8))
+        }
+
+        /** PROT P encrypts the file transfers too; PROT C turns that off again. */
+        private fun protect(argument: String) {
+            if (control !is SSLSocket) {
+                reply("534 Turn on AUTH TLS first")
+                return
+            }
+            when (argument.uppercase()) {
+                "P" -> {
+                    protectData = true
+                    reply("200 File transfers will be encrypted")
+                }
+                "C" -> {
+                    protectData = false
+                    reply("200 File transfers will not be encrypted")
+                }
+                else -> reply("504 Only PROT P and PROT C are supported")
+            }
+        }
+
+        /** Encrypts one data connection (server side of the TLS handshake). */
+        private fun wrapData(raw: Socket): Socket {
+            val context = tls ?: throw IOException("Encryption is not available")
+            try {
+                val ssl = context.socketFactory.createSocket(raw, raw.inetAddress.hostAddress, raw.port, true) as SSLSocket
+                ssl.useClientMode = false
+                ssl.soTimeout = 15_000
+                ssl.startHandshake()
+                return ssl
+            } catch (e: IOException) {
+                raw.close()
+                throw e
+            }
+        }
+
         private fun closePassive() {
             try {
                 passive?.close()
@@ -213,7 +284,8 @@ class FtpServer(
         /** Returns false when the session is over. */
         private fun handle(command: String, argument: String): Boolean {
             val free = command == "USER" || command == "PASS" || command == "QUIT" || command == "FEAT" ||
-                command == "SYST" || command == "OPTS" || command == "NOOP"
+                command == "SYST" || command == "OPTS" || command == "NOOP" ||
+                command == "AUTH" || command == "PBSZ" || command == "PROT"
             if (!loggedIn && !free) {
                 reply("530 Please log in first")
                 return true
@@ -251,9 +323,12 @@ class FtpServer(
                     }
                 }
 
+                "AUTH" -> authTls(argument)
+                "PBSZ" -> reply("200 PBSZ=0")
+                "PROT" -> protect(argument)
                 "SYST" -> reply("215 UNIX Type: L8")
                 "FEAT" -> {
-                    writer.write("211-Features:\r\n UTF8\r\n SIZE\r\n MDTM\r\n REST STREAM\r\n211 End\r\n")
+                    writer.write(features())
                     writer.flush()
                 }
 
@@ -400,7 +475,8 @@ class FtpServer(
             val server = passive ?: return null
             return try {
                 server.soTimeout = 15_000
-                server.accept()
+                val raw = server.accept()
+                if (protectData) wrapData(raw) else raw
             } catch (_: IOException) {
                 null
             } finally {

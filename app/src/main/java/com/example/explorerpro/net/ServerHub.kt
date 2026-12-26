@@ -43,7 +43,7 @@ object ServerHub {
 
     /** Blocking (opens sockets): call from a background thread. */
     @Synchronized
-    fun start(root: File, allowUpload: Boolean, withFtp: Boolean, sftpKey: File? = null) {
+    fun start(root: File, allowUpload: Boolean, withFtp: Boolean, sftpKey: File? = null, ftpTls: javax.net.ssl.SSLContext? = null) {
         if (http != null) return
         val pin = (100000 + SecureRandom().nextInt(900000)).toString()
         httpStats.fill(0L)
@@ -60,7 +60,7 @@ object ServerHub {
             http = web
             var ftpPort = 0
             if (withFtp) {
-                val created = FtpServer(root, pin, allowUpload) { clients, sent, received ->
+                val created = FtpServer(root, pin, allowUpload, ftpTls) { clients, sent, received ->
                     ftpStats[0] = clients.toLong()
                     ftpStats[1] = sent
                     ftpStats[2] = received

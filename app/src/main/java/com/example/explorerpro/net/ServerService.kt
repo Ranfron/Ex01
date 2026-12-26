@@ -77,11 +77,14 @@ class ServerService : Service() {
             val path = intent?.getStringExtra(EXTRA_ROOT)
             val upload = intent?.getBooleanExtra(EXTRA_UPLOAD, true) ?: true
             val withFtp = intent?.getBooleanExtra(EXTRA_FTP, false) ?: false
+            val withSftp = intent?.getBooleanExtra(EXTRA_SFTP, false) ?: false
+            // kept between runs, so a computer recognises the phone again
+            val sftpKey = if (withSftp) File(filesDir, "sftp_host.key") else null
             val chosen = File(path ?: Volumes.primaryRoot().path)
             val root = if (chosen.isDirectory && chosen.path != "/") chosen else Volumes.primaryRoot()
             Thread {
                 try {
-                    ServerHub.start(root, upload, withFtp)
+                    ServerHub.start(root, upload, withFtp, sftpKey)
                 } finally {
                     starting = false
                 }
@@ -196,6 +199,7 @@ class ServerService : Service() {
         const val EXTRA_ROOT = "root"
         const val EXTRA_UPLOAD = "upload"
         const val EXTRA_FTP = "ftp"
+        const val EXTRA_SFTP = "sftp"
         private const val CHANNEL_ID = "wifi_server"
         private const val NOTIFICATION_ID = 2001
         private const val WAKE_LOCK_TIMEOUT_MS = 6 * 60 * 60 * 1000L

@@ -44,6 +44,7 @@ import com.example.explorerpro.fs.ArchivePasswordRequired
 import com.example.explorerpro.fs.ArchivePasswords
 import com.example.explorerpro.fs.Archives
 import com.example.explorerpro.fs.Category
+import com.example.explorerpro.fs.Conflict
 import com.example.explorerpro.fs.Entry
 import com.example.explorerpro.fs.FileKinds
 import com.example.explorerpro.fs.Formatters
@@ -172,6 +173,13 @@ class MainActivity : AppCompatActivity() {
             intent.removeExtra(EXTRA_OPEN_GRANT)
             vm.openGrant(treeUri)
         }
+        // Another app asked to open a folder or an archive (see ExternalActivity).
+        intent.getStringExtra(EXTRA_OPEN_IN_TAB)?.let { path ->
+            intent.removeExtra(EXTRA_OPEN_IN_TAB)
+            val file = File(path)
+            if (file.isDirectory) vm.openInNewTab(path)
+            else if (file.isFile && Archives.canBrowse(file.name)) vm.openInNewTab(Location.Arc(path, ""))
+        }
         val key = intent.getStringExtra("open") ?: return
         intent.removeExtra("open")
         when (key) {
@@ -260,8 +268,30 @@ class MainActivity : AppCompatActivity() {
         binding.fabNew.setOnClickListener { showNewDialog() }
         binding.btnNewTab.setOnClickListener { vm.newTab() }
         binding.btnOpCancel.setOnClickListener { vm.cancelOp() }
-        binding.btnPaste.setOnClickListener { vm.paste() }
+        binding.btnPaste.setOnClickListener { requestPaste() }
         binding.btnPasteCancel.setOnClickListener { vm.clearClipboard() }
+    }
+
+    /** Asks what to do about existing names before anything is written; without any, pastes straight away. */
+    private fun requestPaste() {
+        val clashes = vm.pasteClashes()
+        if (clashes == 0) {
+            vm.paste()
+            return
+        }
+        val policies = arrayOf(Conflict.KEEP_BOTH, Conflict.REPLACE, Conflict.SKIP)
+        val labels = arrayOf(
+            getString(R.string.conflict_keep),
+            getString(R.string.conflict_replace),
+            getString(R.string.conflict_skip)
+        )
+        var picked = Prefs.conflict(this).coerceIn(0, 2) // the setting is the suggested answer
+        MaterialAlertDialogBuilder(this)
+            .setTitle(getString(R.string.paste_conflict_title, clashes))
+            .setSingleChoiceItems(labels, picked) { _, which -> picked = which }
+            .setNegativeButton(R.string.cancel, null)
+            .setPositiveButton(R.string.ok) { _, _ -> vm.paste(policies[picked]) }
+            .show()
     }
 
     private fun setupDrawer() {
@@ -363,7 +393,7 @@ class MainActivity : AppCompatActivity() {
             KeyShortcuts.Shortcut.SELECT_ALL -> runAction(R.id.actSelectAll)
             KeyShortcuts.Shortcut.COPY -> if (hasSelection) runAction(R.id.actCopy)
             KeyShortcuts.Shortcut.CUT -> if (hasSelection) runAction(R.id.actCut)
-            KeyShortcuts.Shortcut.PASTE -> vm.paste()
+            KeyShortcuts.Shortcut.PASTE -> requestPaste()
             KeyShortcuts.Shortcut.UNDO -> vm.undo()
             KeyShortcuts.Shortcut.FIND -> vm.startSearch()
             KeyShortcuts.Shortcut.HIDDEN -> runAction(R.id.actHidden)
@@ -1129,6 +1159,7 @@ class MainActivity : AppCompatActivity() {
         /** Intent extra: a folder path that the main screen should open. */
         const val EXTRA_OPEN_PATH = "openPath"
         const val EXTRA_OPEN_GRANT = "openGrant"
+        const val EXTRA_OPEN_IN_TAB = "openInTab"
     }
 
     /** The columns of the grid: the number set by pinching, or as many as fit the screen. */

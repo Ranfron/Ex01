@@ -4,6 +4,6 @@
     <string name="dual_drop_title">%1$d selected: what now?</string>
     <string name="dual_drop_copy">Copy here</string>
     <string name="dual_drop_move">Move here</string>
-    <string name="dual_archive_remove">The files are taken out of the ZIP. This cannot be undone.</string>
+    <string name="dual_archive_remove">The files are taken out of the archive. This cannot be undone.</string>
     <string name="subs_toggle">Subtitles on / off</string>
 </resources>

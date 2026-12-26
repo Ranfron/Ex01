@@ -301,16 +301,33 @@ class HttpFileServer(
 
     private fun route(request: Request, socket: Socket, input: InputStream, out: OutputStream) {
         val ip = socket.inetAddress?.hostAddress ?: "?"
-        if (blocked(ip)) {
+        // checked and counted in one step: many parallel requests must not all get a guess before the first is counted
+        val status = synchronized(failures) {
+            when {
+                blocked(ip) -> 429
+                !authorized(request) -> {
+                    if (request.headers.containsKey("authorization")) noteFailure(ip)
+                    401
+                }
+                else -> {
+                    failures.remove(ip)
+                    200
+                }
+            }
+        }
+        if (status == 429) {
             send(out, 429, "Too Many Requests", "Too many wrong passwords. Try again in a minute.")
             return
         }
-        if (!authorized(request)) {
-            if (request.headers.containsKey("authorization")) noteFailure(ip)
+        if (status == 401) {
             send(out, 401, "Unauthorized", "Password needed", mapOf("WWW-Authenticate" to "Basic realm=\"Explorer Pro\""))
             return
         }
-        failures.remove(ip)
+        // a browser sends the saved password along with a form on any web page, so a POST from another site is refused
+        if (request.method == "POST" && !RequestOrigin.isSameSite(request.headers["origin"], request.headers["host"])) {
+            send(out, 403, "Forbidden", "Cross-site request refused")
+            return
+        }
 
         if (WebDav.isDavMethod(request.method)) {
             handleDav(request, input, out)
@@ -689,6 +706,8 @@ class HttpFileServer(
             isRoot(source) || isRoot(dest) -> send(out, 403, "Forbidden", "The shared folder itself cannot be moved or replaced")
             source.path == dest.path -> send(out, 403, "Forbidden", "Source and destination are the same")
             dest.path.startsWith(source.path + File.separator) -> send(out, 403, "Forbidden", "A folder cannot go into itself")
+            // overwriting a folder that holds the source would delete the source first
+            source.path.startsWith(dest.path + File.separator) -> send(out, 403, "Forbidden", "The destination holds the source")
             dest.parentFile?.isDirectory != true -> send(out, 409, "Conflict", "The destination folder does not exist")
             else -> {
                 val existed = dest.exists()

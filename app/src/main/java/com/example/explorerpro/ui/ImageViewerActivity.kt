@@ -159,6 +159,7 @@ class ImageViewerActivity : AppCompatActivity() {
             R.id.actOpenWith -> FileOpener.view(this, file, true)
             R.id.actInfo -> InfoDialogs.image(this, file)
             R.id.actSlideshow -> toggleSlideshow()
+            R.id.actCast -> CastActivity.start(this, file)
             else -> return false
         }
         return true

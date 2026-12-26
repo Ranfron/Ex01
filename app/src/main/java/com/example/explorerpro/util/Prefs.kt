@@ -191,6 +191,12 @@ object Prefs {
         sp(context).edit().putBoolean("server_ftp", value).apply()
     }
 
+    fun serverSftp(context: Context): Boolean = sp(context).getBoolean("server_sftp", false)
+
+    fun setServerSftp(context: Context, value: Boolean) {
+        sp(context).edit().putBoolean("server_sftp", value).apply()
+    }
+
     fun bookmarks(context: Context): List<String> = readList(context, "bookmarks")
 
     fun setBookmarks(context: Context, list: List<String>) = writeList(context, "bookmarks", list)
@@ -214,6 +220,13 @@ object Prefs {
 
     /** The accent the user picked: sapphire (default), monsoon, saffron, lotus, peepal, graphite, ruby, ember, gold, lime, ocean, indigo, orchid, cocoa or dynamic. */
     fun accent(context: Context): String = sp(context).getString("accent", "sapphire") ?: "sapphire"
+
+    /** The source colour of the "custom" accent. */
+    fun customAccent(context: Context): Int = sp(context).getInt("customAccent", 0xFF1E88E5.toInt())
+
+    fun setCustomAccent(context: Context, color: Int) {
+        sp(context).edit().putInt("customAccent", color).apply()
+    }
 
     fun setAccent(context: Context, id: String) {
         sp(context).edit().putString("accent", id).apply()

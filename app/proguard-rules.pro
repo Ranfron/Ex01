@@ -65,3 +65,14 @@
 # zstd-jni is called from native code, which looks up its classes and fields by name.
 -keep class com.github.luben.zstd.** { *; }
 -keepattributes *Annotation*,Signature,InnerClasses,EnclosingMethod,Exceptions
+# The terminal's callback interfaces are answered by method name (see PtyActivity).
+-keep class com.termux.** { *; }
+# Apache MINA SSHD (SFTP server) loads parts of itself by name.
+-keep class org.apache.sshd.** { *; }
+-dontwarn org.apache.sshd.**
+-dontwarn org.slf4j.**
+# LuaJ looks up its libraries by name; parts for desktop Java are not in the app.
+-keep class org.luaj.** { *; }
+-dontwarn org.luaj.**
+-dontwarn javax.script.**
+-dontwarn org.apache.bcel.**

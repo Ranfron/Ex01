@@ -129,6 +129,7 @@ class NetworkActivity : AppCompatActivity() {
                 R.id.actShizuku -> openShizuku()
                 R.id.actDropbox -> DropboxSignInActivity.start(this)
                 R.id.actOneDrive -> OneDriveSignInActivity.start(this)
+                R.id.actGoogleDrive -> GoogleDriveSignInActivity.start(this)
             }
             true
         }
@@ -246,6 +247,7 @@ class NetworkActivity : AppCompatActivity() {
             Protocol.SHIZUKU -> R.color.kind_pdf
             Protocol.DROPBOX -> R.color.kind_doc
             Protocol.ONEDRIVE -> R.color.kind_doc
+            Protocol.GOOGLE_DRIVE -> R.color.kind_doc
         }
     )
 
@@ -401,7 +403,8 @@ class NetworkActivity : AppCompatActivity() {
     private fun connectionMenu(p: RemoteProfile) {
         // A signed-in cloud account has nothing to type in: the form does not offer its kind, so it is only deleted here
         // (and added again with a new sign-in).
-        val signedIn = p.protocol == Protocol.DROPBOX || p.protocol == Protocol.ONEDRIVE
+        val signedIn = p.protocol == Protocol.DROPBOX || p.protocol == Protocol.ONEDRIVE ||
+            p.protocol == Protocol.GOOGLE_DRIVE
         val items = if (signedIn) arrayOf(getString(R.string.net_delete))
         else arrayOf(getString(R.string.net_edit), getString(R.string.net_delete))
         MaterialAlertDialogBuilder(this)

@@ -12,6 +12,7 @@ import android.os.Bundle
 import android.os.SystemClock
 import android.view.WindowManager
 import com.example.explorerpro.R
+import com.example.explorerpro.ui.ExternalActivity
 import com.example.explorerpro.ui.MainActivity
 
 /**
@@ -48,7 +49,10 @@ object AppLock {
                 }
                 // A viewer or settings screen that comes back while locked is closed: the main screen
                 // below it then asks for the lock.
-                if (lockOn && !unlocked && !asking && activity !is MainActivity) activity.finish()
+                // (the screen for other apps asks for the lock itself, like the main screen)
+                if (lockOn && !unlocked && !asking && activity !is MainActivity && activity !is ExternalActivity) {
+                    activity.finish()
+                }
             }
 
             override fun onActivityStopped(activity: Activity) {

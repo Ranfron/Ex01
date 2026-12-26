@@ -329,6 +329,7 @@ class MediaPlayerActivity : AppCompatActivity() {
             R.id.actSleep -> chooseSleep()
             R.id.actInfo -> InfoDialogs.media(this, File(paths[index]))
             R.id.actEq -> EqualizerDialog.show(this)
+            R.id.actCast -> CastActivity.start(this, File(paths[index]))
             else -> return false
         }
         return true

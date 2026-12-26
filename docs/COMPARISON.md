@@ -71,6 +71,14 @@ Search inside Word / Excel / PowerPoint / OpenDocument / EPUB files; file type d
 plain-language network errors; two-way sync with a preview and a conflict folder; compare two folders; similar-photo finder;
 checksum-file verify; QR-code reading from pictures; crash screen with a copyable report; Hindi and Hinglish interface.
 
+## Missed earlier, added in 3.24.0 (from the manifests of the nine)
+
+| Feature | Seen in (manifest) | Where |
+|---|---|---|
+| Receive shared files | Voyager, Ordo, Fossify, Ghost, FreeFile, Amaze, Wize, Material Files | `ui/ExternalActivity` |
+| "Open with" for files / folders | Amaze, Material Files, Fossify, Ordo, Ghost, FreeFile, Wize, Root Files | `ui/ExternalActivity` |
+| File picker for other apps (`GET_CONTENT`) | Amaze, Material Files, Fossify, Ordo, Root Files | `ui/ExternalActivity` |
+
 ## ExplorerPro weak spots found in this review
 
 | # | Finding | Evidence | Status |

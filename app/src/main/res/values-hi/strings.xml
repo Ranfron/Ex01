@@ -369,4 +369,42 @@
     <string name="archive_password_title">%1$s पासवर्ड से सुरक्षित है</string>
     <string name="archive_password_wrong">गलत पासवर्ड। फिर कोशिश करें।</string>
     <string name="pip_menu">पिक्चर-इन-पिक्चर</string>
+
+    <!-- 3.24: other apps (share, open with, choose a file) and paste conflicts -->
+    <string name="ext_save_label">Explorer Pro में सेव करें</string>
+    <string name="ext_save_title">%1$d फ़ाइल यहाँ सेव करें</string>
+    <string name="ext_save_here">यहाँ सेव करें</string>
+    <string name="ext_save_first">यह फ़ाइल किसी दूसरे ऐप के अंदर है। पहले इसे सेव करें, फिर यह खुलेगी।</string>
+    <string name="ext_pick_title">फ़ाइल चुनें</string>
+    <string name="ext_select">चुनें (%1$d)</string>
+    <string name="ext_saved">%1$d फ़ाइल सेव हुई</string>
+    <string name="ext_nothing">खोलने या सेव करने के लिए कुछ नहीं मिला</string>
+    <string name="ext_no_access">पहले Explorer Pro को आपकी फ़ाइलों तक पहुँच चाहिए</string>
+    <string name="ext_allow">अनुमति दें</string>
+    <string name="ext_no_room">खाली जगह कम है</string>
+    <string name="paste_conflict_title">%1$d आइटम यहाँ पहले से मौजूद हैं</string>
+    <string name="accent_custom">अपना रंग</string>
+    <string name="gdrive_title">Google Drive</string>
+    <string name="gdrive_intro">ब्राउज़र में अपने Google खाते से साइन इन करें। ऐप आपकी Drive फ़ाइलों तक पहुँच माँगता है, और पासवर्ड की जगह एक रिफ़्रेश टोकन इस फ़ोन पर एन्क्रिप्ट करके रखता है।</string>
+    <string name="gdrive_not_configured">इस बिल्ड में Google Drive अभी सेट अप नहीं है। ऐप के मालिक को Google में एक OAuth क्लाइंट बनाकर उसकी ID GoogleDriveApi.kt में जोड़नी होगी।</string>
+    <string name="gdrive_sign_in">Google से साइन इन करें</string>
+    <string name="gdrive_connected">Google Drive खाता जुड़ गया। इसे नेटवर्क से खोलें।</string>
+    <string name="cast_menu">TV पर कास्ट करें</string>
+    <string name="cast_searching">इस Wi-Fi पर Chromecast खोज रहे हैं। चलाने के लिए एक चुनें।</string>
+    <string name="cast_connecting">%1$s से जुड़ रहे हैं</string>
+    <string name="cast_playing">%1$s पर चल रहा है। यह स्क्रीन खुली रखें।</string>
+    <string name="cast_failed">TV यह फ़ाइल नहीं चला सका</string>
+    <string name="cast_lost">TV से कनेक्शन टूट गया</string>
+    <string name="cast_play">चलाएँ</string>
+    <string name="cast_pause">रोकें</string>
+    <string name="cast_stop">बंद करें</string>
+    <string name="term_full">पूरा टर्मिनल</string>
+    <string name="term_ended">शेल बंद हो गया</string>
+    <string name="term_paste">पेस्ट</string>
+    <string name="server_sftp">SFTP भी (एन्क्रिप्टेड, पढ़ना और लिखना)</string>
+    <string name="server_sftp_info">SFTP (कोई भी यूज़र नाम, पासवर्ड की जगह PIN):\n%1$s</string>
+    <string name="script_title">स्क्रिप्ट (Lua)</string>
+    <string name="script_examples">उदाहरण</string>
+    <string name="script_done">पूरा हुआ</string>
+    <string name="script_hint">fs.list, read, write, mkdir, copy, move, rename, delete (ट्रैश में)</string>
 </resources>

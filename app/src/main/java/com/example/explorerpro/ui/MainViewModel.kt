@@ -236,6 +236,7 @@ class MainViewModel(private val app: Application) : AndroidViewModel(app) {
             } else {
                 val list = ArrayList<Entry>(files.size)
                 for (f in files) {
+                    ensureActive()
                     if (!s.hidden && f.name.startsWith(".")) continue
                     list.add(Entry.of(f))
                 }
@@ -567,12 +568,19 @@ class MainViewModel(private val app: Application) : AndroidViewModel(app) {
         return s.entries.filter { it.path in s.selected }
     }
 
+    /** The row picked last: a long press on another row selects everything from here to there. */
+    private var anchor: String? = null
+
     fun toggle(path: String) {
+        if (path !in _state.value.selected) anchor = path
         _state.update { s -> s.copy(selected = if (path in s.selected) s.selected - path else s.selected + path) }
     }
 
+    /** Long press: starts a selection; with one already open, selects the whole range up to this row. */
     fun startSelection(path: String) {
-        _state.update { it.copy(selected = it.selected + path) }
+        val from = anchor
+        _state.update { s -> s.copy(selected = SelectionRange.extend(s.entries.map { it.path }, s.selected, from, path)) }
+        anchor = path
     }
 
     fun selectAll() {
@@ -754,13 +762,37 @@ class MainViewModel(private val app: Application) : AndroidViewModel(app) {
             val s = _state.value
             val loc = s.location
             _state.update { it.copy(loading = true) }
-            val found = withContext(Dispatchers.IO) { runSearch(loc, q.trim(), s) }
+            val found = try {
+                withContext(Dispatchers.IO) {
+                    runSearch(loc, q.trim(), s) { rows ->
+                        _state.update { cur ->
+                            if (cur.query != q || cur.location != loc) cur else cur.copy(entries = rows, loaded = true)
+                        }
+                    }
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: ArchivePasswordRequired) {
+                _passwordRequests.trySend(PasswordRequest(e.archive, e.wrong) { reload() })
+                emptyList()
+            } catch (e: Exception) {
+                // a damaged archive or a refused media query must end the search, not the app
+                emit(R.string.error_fmt, e.message ?: e.javaClass.simpleName)
+                emptyList()
+            }
             _state.update { cur -> if (cur.query != q) cur else cur.copy(entries = found, loaded = true, loading = false) }
         }
     }
 
-    private fun CoroutineScope.runSearch(loc: Location, q: String, s: State): List<Entry> {
+    private fun CoroutineScope.runSearch(
+        loc: Location,
+        q: String,
+        s: State,
+        onPartial: (List<Entry>) -> Unit
+    ): List<Entry> {
         val out = ArrayList<Entry>()
+        var shown = 0
+        var shownAt = SystemClock.elapsedRealtime()
         val match = NameMatch.of(q) // plain text, wildcards (*.jpg) or re:regex
         val filter = s.filter
         // "search inside files": the typed words are looked for in the text files, and the first match is shown
@@ -775,6 +807,12 @@ class MainViewModel(private val app: Application) : AndroidViewModel(app) {
                 }
                 for (f in walk) {
                     ensureActive()
+                    // matches appear while a big tree is still being walked, a few times a second at most
+                    if (out.size > shown && SystemClock.elapsedRealtime() - shownAt >= 400) {
+                        shown = out.size
+                        shownAt = SystemClock.elapsedRealtime()
+                        onPartial(sortEntries(ArrayList(out), s.sortBy, s.desc, s.foldersFirst))
+                    }
                     if (f == root) continue
                     if (!s.hidden && f.name.startsWith(".")) continue
                     if (inside != null) {
@@ -918,24 +956,42 @@ class MainViewModel(private val app: Application) : AndroidViewModel(app) {
         else -> Conflict.KEEP_BOTH
     }
 
-    fun paste() {
+    /** How many clipboard items have a namesake in the open folder (pasting a file into its own folder is not one). */
+    fun pasteClashes(): Int {
+        val s = _state.value
+        val dir = (s.location as? Location.Dir)?.let { File(it.path) } ?: return 0
+        return s.clipboard.count { it.parentFile != dir && File(dir, it.name).exists() }
+    }
+
+    /** [choice] is the answer to the "already exists" question; without one the setting applies. */
+    fun paste(choice: Conflict? = null) {
         if (refuseGranted()) return
         val s = _state.value
         val dir = (s.location as? Location.Dir)?.let { File(it.path) } ?: return
         val files = s.clipboard
         val move = s.cut
         if (files.isEmpty()) return
+        if (opJob?.isActive == true) {
+            emit(R.string.busy) // and the clipboard stays, so the move can be pasted later
+            return
+        }
         if (move) _state.update { it.copy(clipboard = emptyList()) }
-        val policy = conflictPolicy()
+        val policy = choice ?: conflictPolicy()
         launchOp(
             labelRes = if (move) R.string.moving else R.string.copying,
             announce = true,
             total = { files.sumOf { FileOps.size(it) } }
         ) { ticker ->
+            var incomplete: FileOps.IncompleteCopy? = null
             for (f in files) {
                 ticker.label(f.name)
-                if (move) FileOps.move(f, dir, ticker, policy) else FileOps.copy(f, dir, ticker, policy)
+                try {
+                    if (move) FileOps.move(f, dir, ticker, policy) else FileOps.copy(f, dir, ticker, policy)
+                } catch (e: FileOps.IncompleteCopy) {
+                    incomplete = e // the other items are still pasted; this is reported at the end
+                }
             }
+            incomplete?.let { throw it }
         }
     }
 
@@ -1297,9 +1353,13 @@ class MainViewModel(private val app: Application) : AndroidViewModel(app) {
     }
 
     fun openInNewTab(path: String) {
+        openInNewTab(Location.Dir(path))
+    }
+
+    fun openInNewTab(loc: Location) {
         _state.update { s ->
             s.copy(
-                tabs = s.tabs + Location.Dir(path),
+                tabs = s.tabs + loc,
                 active = s.tabs.size,
                 selected = emptySet(),
                 query = null,

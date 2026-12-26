@@ -3,6 +3,9 @@
 
 package com.example.explorerpro.fs
 
+import org.apache.commons.compress.archivers.tar.TarArchiveEntry
+import org.apache.commons.compress.archivers.tar.TarArchiveInputStream
+import org.apache.commons.compress.archivers.tar.TarArchiveOutputStream
 import java.io.BufferedInputStream
 import java.io.BufferedOutputStream
 import java.io.File
@@ -429,16 +432,7 @@ object Tar {
     /** Packs [files] (folders with everything in them) into [out]. A half-written archive is the caller's to delete. */
     fun create(files: List<File>, out: File, packing: Packing, t: FileOps.Ticker) {
         val outPath = out.canonicalPath
-        val raw = BufferedOutputStream(FileOutputStream(out), 64 * 1024)
-        val stream: OutputStream = when (packing) {
-            Packing.NONE -> raw
-            Packing.GZIP -> GZIPOutputStream(raw, 64 * 1024)
-            Packing.BZIP2 -> org.apache.commons.compress.compressors.bzip2.BZip2CompressorOutputStream(raw)
-            Packing.XZ -> org.apache.commons.compress.compressors.xz.XZCompressorOutputStream(raw)
-            Packing.LZ4 -> org.apache.commons.compress.compressors.lz4.FramedLZ4CompressorOutputStream(raw)
-            Packing.ZSTD -> org.apache.commons.compress.compressors.zstandard.ZstdCompressorOutputStream(raw)
-        }
-        stream.use { w ->
+        packed(out, packing).use { w ->
             val buf = ByteArray(64 * 1024)
 
             fun add(f: File, entry: String) {
@@ -477,6 +471,68 @@ object Tar {
                 add(f, f.name)
             }
             w.write(ByteArray(BLOCK * 2)) // the end marker
+        }
+    }
+
+    private fun packed(out: File, packing: Packing): OutputStream {
+        val raw = BufferedOutputStream(FileOutputStream(out), 64 * 1024)
+        return when (packing) {
+            Packing.NONE -> raw
+            Packing.GZIP -> GZIPOutputStream(raw, 64 * 1024)
+            Packing.BZIP2 -> org.apache.commons.compress.compressors.bzip2.BZip2CompressorOutputStream(raw)
+            Packing.XZ -> org.apache.commons.compress.compressors.xz.XZCompressorOutputStream(raw)
+            Packing.LZ4 -> org.apache.commons.compress.compressors.lz4.FramedLZ4CompressorOutputStream(raw)
+            Packing.ZSTD -> org.apache.commons.compress.compressors.zstandard.ZstdCompressorOutputStream(raw)
+        }
+    }
+
+    /**
+     * Writes [out] from [source]: the entries that [keep] accepts, with their links, modes and owners as they were,
+     * then [added] (entry name to file; folder names end with "/"). Used by [ArchiveEdit].
+     */
+    fun rewrite(
+        source: File,
+        out: File,
+        packing: Packing,
+        keep: (String) -> Boolean,
+        added: Map<String, File>,
+        t: FileOps.Ticker
+    ) {
+        TarArchiveInputStream(open(source), "UTF-8").use { input ->
+            TarArchiveOutputStream(packed(out, packing), "UTF-8").use { w ->
+                w.setLongFileMode(TarArchiveOutputStream.LONGFILE_POSIX)
+                w.setBigNumberMode(TarArchiveOutputStream.BIGNUMBER_POSIX)
+                w.setAddPaxHeadersForNonAsciiNames(true)
+                val buf = ByteArray(64 * 1024)
+                fun copy(from: InputStream) {
+                    while (true) {
+                        val n = from.read(buf)
+                        if (n < 0) break
+                        w.write(buf, 0, n)
+                        t.tick(n.toLong())
+                    }
+                }
+                while (true) {
+                    val e = input.nextEntry ?: break
+                    t.tick(0)
+                    if (!keep(e.name.removePrefix("./").trimStart('/'))) continue
+                    if (e.isSparse) throw IOException("${source.name} holds sparse files and cannot be rewritten")
+                    w.putArchiveEntry(e)
+                    copy(input)
+                    w.closeArchiveEntry()
+                }
+                for ((name, file) in added) {
+                    t.label(file.name)
+                    t.tick(0)
+                    val e = TarArchiveEntry(name)
+                    e.setModTime(file.lastModified())
+                    val folder = name.endsWith("/")
+                    if (!folder) e.size = file.length()
+                    w.putArchiveEntry(e)
+                    if (!folder) file.inputStream().use { copy(it) }
+                    w.closeArchiveEntry()
+                }
+            }
         }
     }
 

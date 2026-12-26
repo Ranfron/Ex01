@@ -250,6 +250,14 @@
                     android:button="@null"
                     android:contentDescription="@string/accent_dynamic"
                     android:tooltipText="@string/accent_dynamic" />
+
+                <RadioButton
+                    android:id="@+id/rbAccCustom"
+                    android:layout_width="52dp"
+                    android:layout_height="52dp"
+                    android:button="@null"
+                    android:contentDescription="@string/accent_custom"
+                    android:tooltipText="@string/accent_custom" />
             </RadioGroup>
             </HorizontalScrollView>
 

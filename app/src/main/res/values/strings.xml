@@ -374,4 +374,42 @@
     <string name="archive_password_title">%1$s is password protected</string>
     <string name="archive_password_wrong">Wrong password. Try again.</string>
     <string name="pip_menu">Picture-in-picture</string>
+
+    <!-- 3.24: other apps (share, open with, choose a file) and paste conflicts -->
+    <string name="ext_save_label">Save to Explorer Pro</string>
+    <string name="ext_save_title">Save %1$d file(s) here</string>
+    <string name="ext_save_here">Save here</string>
+    <string name="ext_save_first">This file is inside another app. Save it first, then it opens.</string>
+    <string name="ext_pick_title">Choose a file</string>
+    <string name="ext_select">Select (%1$d)</string>
+    <string name="ext_saved">Saved %1$d file(s)</string>
+    <string name="ext_nothing">Nothing here can be opened or saved</string>
+    <string name="ext_no_access">Explorer Pro needs access to your files first</string>
+    <string name="ext_allow">Allow access</string>
+    <string name="ext_no_room">Not enough free space</string>
+    <string name="paste_conflict_title">%1$d item(s) already exist here</string>
+    <string name="accent_custom">Custom colour</string>
+    <string name="gdrive_title">Google Drive</string>
+    <string name="gdrive_intro">Sign in with your Google account in the browser. The app asks for access to your Drive files, and keeps a refresh token, encrypted on this phone, instead of your password.</string>
+    <string name="gdrive_not_configured">Google Drive is not set up in this build yet. The owner of the app has to create an OAuth client with Google and add its ID in GoogleDriveApi.kt.</string>
+    <string name="gdrive_sign_in">Sign in with Google</string>
+    <string name="gdrive_connected">Google Drive account added. Open it from Network.</string>
+    <string name="cast_menu">Cast to TV</string>
+    <string name="cast_searching">Looking for Chromecast devices on this Wi-Fi. Tap one to play.</string>
+    <string name="cast_connecting">Connecting to %1$s</string>
+    <string name="cast_playing">Playing on %1$s. Keep this screen open.</string>
+    <string name="cast_failed">The TV could not play this file</string>
+    <string name="cast_lost">The connection to the TV was lost</string>
+    <string name="cast_play">Play</string>
+    <string name="cast_pause">Pause</string>
+    <string name="cast_stop">Stop</string>
+    <string name="term_full">Full terminal</string>
+    <string name="term_ended">The shell ended</string>
+    <string name="term_paste">Paste</string>
+    <string name="server_sftp">SFTP as well (encrypted, full read and write)</string>
+    <string name="server_sftp_info">SFTP (any user name, the PIN as password):\n%1$s</string>
+    <string name="script_title">Scripts (Lua)</string>
+    <string name="script_examples">Examples</string>
+    <string name="script_done">Finished</string>
+    <string name="script_hint">fs.list, read, write, mkdir, copy, move, rename, delete (to trash)</string>
 </resources>

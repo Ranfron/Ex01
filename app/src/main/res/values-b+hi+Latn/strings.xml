@@ -369,4 +369,42 @@
     <string name="archive_password_title">%1$s password se protected hai</string>
     <string name="archive_password_wrong">Galat password. Dobara koshish karein.</string>
     <string name="pip_menu">Picture-in-picture</string>
+
+    <!-- 3.24: other apps (share, open with, choose a file) and paste conflicts -->
+    <string name="ext_save_label">Explorer Pro mein save karein</string>
+    <string name="ext_save_title">%1$d file yahan save karein</string>
+    <string name="ext_save_here">Yahan save karein</string>
+    <string name="ext_save_first">Yeh file kisi doosre app ke andar hai. Pehle save karein, phir khulegi.</string>
+    <string name="ext_pick_title">File chunein</string>
+    <string name="ext_select">Chunein (%1$d)</string>
+    <string name="ext_saved">%1$d file save hui</string>
+    <string name="ext_nothing">Kholne ya save karne ke liye kuch nahi mila</string>
+    <string name="ext_no_access">Pehle Explorer Pro ko aapki files ka access chahiye</string>
+    <string name="ext_allow">Access dein</string>
+    <string name="ext_no_room">Khaali jagah kam hai</string>
+    <string name="paste_conflict_title">%1$d item yahan pehle se maujood hain</string>
+    <string name="accent_custom">Apna colour</string>
+    <string name="gdrive_title">Google Drive</string>
+    <string name="gdrive_intro">Browser mein apne Google account se sign in karein. App aapki Drive files ka access maangta hai, aur password ki jagah ek refresh token is phone par encrypt karke rakhta hai.</string>
+    <string name="gdrive_not_configured">Is build mein Google Drive abhi set up nahi hai. App ke owner ko Google mein ek OAuth client banakar uski ID GoogleDriveApi.kt mein jodni hogi.</string>
+    <string name="gdrive_sign_in">Google se sign in karein</string>
+    <string name="gdrive_connected">Google Drive account jud gaya. Ise Network se kholein.</string>
+    <string name="cast_menu">TV par cast karein</string>
+    <string name="cast_searching">Is Wi-Fi par Chromecast dhoondh rahe hain. Chalane ke liye ek chunein.</string>
+    <string name="cast_connecting">%1$s se jud rahe hain</string>
+    <string name="cast_playing">%1$s par chal raha hai. Yeh screen khuli rakhein.</string>
+    <string name="cast_failed">TV yeh file nahi chala saka</string>
+    <string name="cast_lost">TV se connection toot gaya</string>
+    <string name="cast_play">Chalayein</string>
+    <string name="cast_pause">Pause</string>
+    <string name="cast_stop">Band karein</string>
+    <string name="term_full">Poora terminal</string>
+    <string name="term_ended">Shell band ho gaya</string>
+    <string name="term_paste">Paste</string>
+    <string name="server_sftp">SFTP bhi (encrypted, padhna aur likhna)</string>
+    <string name="server_sftp_info">SFTP (koi bhi user name, password ki jagah PIN):\n%1$s</string>
+    <string name="script_title">Scripts (Lua)</string>
+    <string name="script_examples">Examples</string>
+    <string name="script_done">Poora hua</string>
+    <string name="script_hint">fs.list, read, write, mkdir, copy, move, rename, delete (trash mein)</string>
 </resources>

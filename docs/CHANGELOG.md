@@ -3,6 +3,37 @@
 Versions 1.7.0 to 1.16.0 were written and checked in this project's working files. Since 1.20.1 the code compiles
 on GitHub Actions (the `build-apk` job); 2.0.0 is the first version in which the release build goes all the way through.
 
+## 3.25.0
+**Written without a compiler** (no Kotlin or Android SDK was available): check the `build-apk` and `test` jobs, then try on a
+phone. Package name, SDK levels and signing key are unchanged.
+- **7z and tar** (gz, bz2, xz, lz4, zst) can be changed: add and remove entries in the dual pane. Fixed: moving an archive,
+  or the folder holding it, into itself could delete it.
+- **Google Drive** (sign in with your own OAuth client; see `GoogleDriveApi.kt`). Google's own documents are not listed;
+  delete goes to the Drive trash.
+- **Chromecast**: "Cast to TV" in the picture viewer and the media player. Protocol code ported from Ordo (GPL-3.0-or-later);
+  the screen must stay open while playing.
+- **Full terminal** on a real pseudo terminal (Termux libraries, Apache 2.0, from JitPack).
+- **SFTP server** next to HTTP and FTP (Apache MINA SSHD), only when uploads are allowed.
+- **Lua scripts** with a sandboxed `fs` table (LuaJ).
+- **Custom accent colour** (Android 12 and newer).
+- New dependencies: termux terminal-emulator/view, sshd-core, sshd-sftp, luaj-jse.
+
+## 3.24.0
+**Written without a compiler** (no Kotlin or Android SDK was available): check the `build-apk` and `test` jobs, then try on a
+phone. Package name, API levels and signing key are unchanged. No code was copied from the nine reference projects.
+- Fixed (data loss): **Replace deleted the old item before the new one was written**; a full disk or Cancel lost it. The new
+  copy is now written beside it and swapped in (this needs room for both for a moment).
+- Fixed (data loss): Replace could delete the folder that held the item being moved (`x/x` into its grandparent), and merging
+  three nested folders of one name could destroy their content. Also in the WebDAV server's MOVE / COPY.
+- Fixed: a folder that cannot be listed was copied as empty and reported as done; the copy now names it and fails.
+- Fixed: a cut was forgotten when pasting while another operation ran; an item whose trash record could not be written
+  vanished from sight; compressing two files of one name (category lists) failed; an error during search closed the app.
+- Security: the Wi-Fi server refuses uploads sent by another web site's page; wrong-PIN counting is atomic (HTTP and FTP).
+- New: **Share to Explorer Pro**, **Open with Explorer Pro** (archives, PDF, EPUB, text, folders) and **choose a file** for other
+  apps (`ui/ExternalActivity`, app lock respected).
+- New: pasting onto existing names **asks** Keep both / Replace / Skip (the setting is pre-selected). Long press selects a range.
+  Search results appear while the folders are still being searched.
+
 ## 3.23.0
 The long lists and full-screen viewers, each in the style that suits it (Material list metrics; Android's immersive-content
 guidance: controls on tap, a scrim behind them). Written without a compiler; push and check the three jobs.

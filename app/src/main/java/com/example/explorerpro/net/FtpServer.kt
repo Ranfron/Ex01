@@ -225,16 +225,28 @@ class FtpServer(
                 }
 
                 "PASS" -> {
-                    if (blocked(ip)) {
+                    // one step, so parallel connections cannot all guess before the first failure is counted
+                    val result = synchronized(failures) {
+                        when {
+                            blocked(ip) -> 421
+                            same(argument, pin) || same(user, pin) -> {
+                                failures.remove(ip)
+                                230
+                            }
+                            else -> {
+                                noteFailure(ip)
+                                530
+                            }
+                        }
+                    }
+                    if (result == 421) {
                         reply("421 Too many wrong passwords, try again in a minute")
                         return false
                     }
-                    if (same(argument, pin) || same(user, pin)) {
+                    if (result == 230) {
                         loggedIn = true
-                        failures.remove(ip)
                         reply("230 Logged in")
                     } else {
-                        noteFailure(ip)
                         reply("530 Wrong password")
                     }
                 }

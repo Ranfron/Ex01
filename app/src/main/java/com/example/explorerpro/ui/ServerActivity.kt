@@ -65,9 +65,14 @@ class ServerActivity : AppCompatActivity() {
         binding.toolbar.setNavigationOnClickListener { finish() }
 
         binding.swUpload.isChecked = Prefs.serverUpload(this)
-        binding.swUpload.setOnCheckedChangeListener { _, checked -> Prefs.setServerUpload(this, checked) }
+        binding.swUpload.setOnCheckedChangeListener { _, checked ->
+            Prefs.setServerUpload(this, checked)
+            render(ServerHub.state.value) // SFTP needs uploads
+        }
         binding.swFtp.isChecked = Prefs.serverFtp(this)
         binding.swFtp.setOnCheckedChangeListener { _, checked -> Prefs.setServerFtp(this, checked) }
+        binding.swSftp.isChecked = Prefs.serverSftp(this)
+        binding.swSftp.setOnCheckedChangeListener { _, checked -> Prefs.setServerSftp(this, checked) }
         binding.btnServerToggle.setOnClickListener { toggle() }
 
         lifecycleScope.launch {
@@ -106,6 +111,7 @@ class ServerActivity : AppCompatActivity() {
             .putExtra(ServerService.EXTRA_ROOT, root)
             .putExtra(ServerService.EXTRA_UPLOAD, binding.swUpload.isChecked)
             .putExtra(ServerService.EXTRA_FTP, binding.swFtp.isChecked)
+            .putExtra(ServerService.EXTRA_SFTP, binding.swSftp.isChecked && binding.swUpload.isChecked)
         try {
             ContextCompat.startForegroundService(this, intent)
         } catch (e: Exception) {
@@ -129,6 +135,7 @@ class ServerActivity : AppCompatActivity() {
         binding.btnServerToggle.setText(if (on || starting) R.string.server_stop else R.string.server_start)
         binding.swUpload.isEnabled = !on && !starting
         binding.swFtp.isEnabled = !on && !starting
+        binding.swSftp.isEnabled = !on && !starting && binding.swUpload.isChecked
         binding.cardAddress.showIf(on)
         binding.tvServerError.showIf(s.error != null)
         if (s.error != null) binding.tvServerError.text = getString(R.string.server_failed, s.error)
@@ -142,6 +149,8 @@ class ServerActivity : AppCompatActivity() {
                 showQr(first)
             }
             binding.tvPin.text = getString(R.string.server_pin, s.pin)
+            binding.tvSftp.showIf(s.sftpUrls.isNotEmpty())
+            if (s.sftpUrls.isNotEmpty()) binding.tvSftp.text = getString(R.string.server_sftp_info, s.sftpUrls.joinToString("\n"))
             binding.tvFtp.showIf(s.ftpUrls.isNotEmpty())
             if (s.ftpUrls.isNotEmpty()) binding.tvFtp.text = getString(R.string.server_ftp_info, s.ftpUrls.joinToString("\n"))
             binding.tvServerStats.text =

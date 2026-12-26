@@ -25,7 +25,9 @@ data class ServerState(
     val clients: Int = 0,
     val sent: Long = 0L,
     val received: Long = 0L,
-    val error: String? = null
+    val error: String? = null,
+    val sftpPort: Int = 0,
+    val sftpUrls: List<String> = emptyList()
 )
 
 /** The Wi-Fi servers of the app (web and, if wanted, FTP). The service starts and stops them, the screens only watch [state]. */
@@ -35,12 +37,13 @@ object ServerHub {
 
     private var http: HttpFileServer? = null
     private var ftp: FtpServer? = null
+    private var sftp: SftpHostServer? = null
     private val httpStats = LongArray(3) // clients, sent, received
     private val ftpStats = LongArray(3)
 
     /** Blocking (opens sockets): call from a background thread. */
     @Synchronized
-    fun start(root: File, allowUpload: Boolean, withFtp: Boolean) {
+    fun start(root: File, allowUpload: Boolean, withFtp: Boolean, sftpKey: File? = null) {
         if (http != null) return
         val pin = (100000 + SecureRandom().nextInt(900000)).toString()
         httpStats.fill(0L)
@@ -67,6 +70,13 @@ object ServerHub {
                 ftpPort = created.start(2121)
                 ftp = created
             }
+            var sftpPort = 0
+            // read and write, so never when uploads are switched off
+            if (sftpKey != null && allowUpload) {
+                val secure = SftpHostServer(root, pin, sftpKey)
+                sftpPort = secure.start(2222)
+                sftp = secure
+            }
             val addresses = addresses()
             _state.value = ServerState(
                 running = true,
@@ -75,14 +85,18 @@ object ServerHub {
                 pin = pin,
                 urls = addresses.map { "http://$it:$port" },
                 ftpUrls = if (ftpPort > 0) addresses.map { "ftp://$it:$ftpPort" } else emptyList(),
+                sftpPort = sftpPort,
+                sftpUrls = if (sftpPort > 0) addresses.map { "sftp://$it:$sftpPort" } else emptyList(),
                 root = root.path,
                 allowUpload = allowUpload
             )
         } catch (e: Exception) {
             web.stop()
             files?.stop()
+            sftp?.stop()
             http = null
             ftp = null
+            sftp = null
             _state.value = ServerState(error = e.message ?: e.javaClass.simpleName)
         }
     }
@@ -91,8 +105,10 @@ object ServerHub {
     fun stop() {
         http?.stop()
         ftp?.stop()
+        sftp?.stop()
         http = null
         ftp = null
+        sftp = null
         _state.value = ServerState()
     }
 
@@ -113,7 +129,8 @@ object ServerHub {
         val addresses = addresses()
         _state.value = s.copy(
             urls = addresses.map { "http://$it:${s.port}" },
-            ftpUrls = if (s.ftpPort > 0) addresses.map { "ftp://$it:${s.ftpPort}" } else emptyList()
+            ftpUrls = if (s.ftpPort > 0) addresses.map { "ftp://$it:${s.ftpPort}" } else emptyList(),
+            sftpUrls = if (s.sftpPort > 0) addresses.map { "sftp://$it:${s.sftpPort}" } else emptyList()
         )
     }
 

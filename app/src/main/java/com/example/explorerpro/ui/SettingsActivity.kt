@@ -18,6 +18,14 @@ import androidx.core.os.LocaleListCompat
 import com.example.explorerpro.R
 import com.example.explorerpro.databinding.ActivitySettingsBinding
 import android.content.Intent
+import android.text.Editable
+import android.text.TextWatcher
+import android.view.Gravity
+import android.widget.EditText
+import android.widget.LinearLayout
+import android.widget.SeekBar
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import java.util.Locale
 import android.graphics.drawable.GradientDrawable
 import android.os.Build
 import android.view.View
@@ -165,8 +173,19 @@ class SettingsActivity : AppCompatActivity() {
         binding.rbAccDynamic.visibility =
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) View.VISIBLE else View.GONE
 
+        // a colour of the user's own, also Android 12 and newer
+        binding.rbAccCustom.visibility = binding.rbAccDynamic.visibility
+        binding.rbAccCustom.background = swatch {
+            GradientDrawable().apply {
+                shape = GradientDrawable.OVAL
+                setColor(Prefs.customAccent(this@SettingsActivity))
+                setStroke((3 * density).toInt(), Color.WHITE, 4 * density, 3 * density) // dashed: "pick your own"
+            }
+        }
+
         binding.rgAccent.check(
             when (Prefs.accent(this)) {
+                "custom" -> R.id.rbAccCustom
                 "monsoon" -> R.id.rbAccMonsoon
                 "saffron" -> R.id.rbAccSaffron
                 "lotus" -> R.id.rbAccLotus
@@ -193,17 +212,91 @@ class SettingsActivity : AppCompatActivity() {
                 binding.svAccent.scrollTo(x.coerceAtLeast(0), 0)
             }
         }
+        val idBefore = binding.rgAccent.checkedRadioButtonId
+        // the custom swatch opens its dialog on every tap, also when it is already the one in use
+        binding.rbAccCustom.setOnClickListener { pickCustomAccent(idBefore) }
         binding.rgAccent.setOnCheckedChangeListener { _, checkedId ->
             val picked = accentFor(checkedId)
-            if (picked != Prefs.accent(this)) {
+            if (picked != "custom" && picked != Prefs.accent(this)) {
                 Prefs.setAccent(this, picked)
-                // Start again from the main screen, so no open screen keeps the old colours.
-                startActivity(
-                    Intent(this, MainActivity::class.java)
-                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
-                )
+                restartForColours()
             }
         }
+    }
+
+    /** Start again from the main screen, so no open screen keeps the old colours. */
+    private fun restartForColours() {
+        startActivity(
+            Intent(this, MainActivity::class.java)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
+        )
+    }
+
+    /** A hue slider and a hex field; either one is enough to choose a colour. */
+    private fun pickCustomAccent(idBefore: Int) {
+        val density = resources.displayMetrics.density
+        fun px(dp: Int) = (dp * density).toInt()
+        fun hexOf(color: Int) = String.format(Locale.US, "#%06X", color and 0xFFFFFF)
+        val start = Prefs.customAccent(this)
+        val preview = View(this)
+        fun paint(color: Int) {
+            preview.background = GradientDrawable().apply {
+                shape = GradientDrawable.OVAL
+                setColor(color)
+            }
+        }
+        paint(start)
+        val hex = EditText(this).apply {
+            setText(hexOf(start))
+            isSingleLine = true
+            gravity = Gravity.CENTER
+        }
+        hex.addTextChangedListener(object : TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, from: Int, count: Int, after: Int) {}
+            override fun onTextChanged(s: CharSequence?, from: Int, before: Int, count: Int) {}
+            override fun afterTextChanged(s: Editable?) {
+                AccentTheme.parseHex(s?.toString().orEmpty())?.let { paint(it) }
+            }
+        })
+        val hsv = FloatArray(3)
+        Color.colorToHSV(start, hsv)
+        val hue = SeekBar(this).apply {
+            max = 359
+            progress = hsv[0].toInt()
+        }
+        hue.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+            override fun onProgressChanged(bar: SeekBar?, value: Int, fromUser: Boolean) {
+                if (fromUser) hex.setText(hexOf(Color.HSVToColor(floatArrayOf(value.toFloat(), 0.75f, 0.85f))))
+            }
+
+            override fun onStartTrackingTouch(bar: SeekBar?) {}
+            override fun onStopTrackingTouch(bar: SeekBar?) {}
+        })
+        val box = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER_HORIZONTAL
+            setPadding(px(24), px(16), px(24), 0)
+            addView(preview, LinearLayout.LayoutParams(px(64), px(64)))
+            addView(hue, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, px(48)))
+            addView(hex, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT))
+        }
+        val back = { binding.rgAccent.check(idBefore) }
+        MaterialAlertDialogBuilder(this)
+            .setTitle(R.string.accent_custom)
+            .setView(box)
+            .setNegativeButton(R.string.cancel) { _, _ -> back() }
+            .setOnCancelListener { back() }
+            .setPositiveButton(R.string.ok) { _, _ ->
+                val color = AccentTheme.parseHex(hex.text.toString())
+                if (color == null) {
+                    back()
+                } else {
+                    Prefs.setCustomAccent(this, color)
+                    Prefs.setAccent(this, "custom")
+                    restartForColours()
+                }
+            }
+            .show()
     }
 
     /** Pure black in dark mode. Like the accent picker, a change starts the app again so no open screen keeps the old look. */
@@ -237,6 +330,7 @@ class SettingsActivity : AppCompatActivity() {
     }
 
     private fun accentFor(checkedId: Int): String = when (checkedId) {
+        R.id.rbAccCustom -> "custom"
         R.id.rbAccMonsoon -> "monsoon"
         R.id.rbAccSaffron -> "saffron"
         R.id.rbAccLotus -> "lotus"

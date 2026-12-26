@@ -161,7 +161,7 @@
     <string name="dual_connect">Connect to a saved connection…</string>
     <string name="dual_this_phone">Back to this phone</string>
     <string name="dual_no_connections">There is no saved connection yet. Add one in Network first.</string>
-    <string name="dual_read_only">An archive is read-only: files can only be taken out of it.</string>
+    <string name="dual_read_only">This archive is read-only: files can only be taken out of it.</string>
     <string name="dual_not_supported">That combination is not supported.</string>
     <string name="dual_uploading">Uploading</string>
     <string name="dual_downloading">Downloading</string>

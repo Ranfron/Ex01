@@ -19,4 +19,5 @@
         app:showAsAction="never" />
     <item android:id="@+id/actInfo" android:title="@string/info_menu" app:showAsAction="never" />
     <item android:id="@+id/actSlideshow" android:title="@string/slideshow_menu" app:showAsAction="never" />
+    <item android:id="@+id/actCast" android:title="@string/cast_menu" app:showAsAction="never" />
 </menu>

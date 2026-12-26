@@ -76,6 +76,7 @@ object DropboxApi {
         is Boolean -> v.toString()
         is Number -> v.toString()
         is Map<*, *> -> nested(v)
+        is List<*> -> v.joinToString(",", "[", "]") { value(it) }
         else -> throw IllegalArgumentException("Not a JSON value: $v")
     }
 

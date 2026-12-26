@@ -26,6 +26,18 @@ Artifacts se `ExplorerPro-release-apk` download karo -> unzip -> APK install kar
 
 First start: tap **Allow** on the banner and switch on **All files access** for the app.
 
+## New in 3.25
+
+- Change 7z and tar archives (dual pane), Google Drive, Cast to TV, a full terminal, an SFTP server, Lua scripts and a
+  custom accent colour. Google Drive needs your own OAuth client ID (`fs/remote/GoogleDriveApi.kt`).
+
+## New in 3.24
+
+- **Other apps:** Share to Explorer Pro (save into any folder), "Open with" for archives, PDF, EPUB, text and folders,
+  and "Choose a file" for uploads. The app lock applies.
+- **Safer paste:** asks Keep both / Replace / Skip when names exist; Replace keeps the old item until the new copy is complete.
+- Long press selects a range; search results appear while searching.
+
 ## Features
 
 **Browsing**

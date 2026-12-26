@@ -16,6 +16,10 @@
         android:title="@string/net_onedrive_menu"
         app:showAsAction="never" />
     <item
+        android:id="@+id/actGoogleDrive"
+        android:title="@string/gdrive_title"
+        app:showAsAction="never" />
+    <item
         android:id="@+id/actShizuku"
         android:title="@string/net_shizuku_menu"
         app:showAsAction="never" />

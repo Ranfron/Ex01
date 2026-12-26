@@ -12,6 +12,10 @@ Third-party software and fonts
 Libraries (the versions are those in app/build.gradle.kts):
 - AndroidX libraries 1.12.3 — Apache License 2.0
 - Material Components for Android 1.13.0 — Apache License 2.0
+- Chromecast protocol code (app/src/main/java/com/example/explorerpro/cast) from Ordo — GPL-3.0-or-later
+- Termux terminal-emulator and terminal-view v0.118.0 — Apache License 2.0
+- Apache MINA SSHD (sshd-core, sshd-sftp) 2.13.2 — Apache License 2.0
+- LuaJ 3.0.1 (luaj-jse) — MIT License
 - ZXing core 3.5.4 — Apache License 2.0
 - SMBJ 0.13.0 — Apache License 2.0
 - sshj 0.38.0 — Apache License 2.0

@@ -15,7 +15,8 @@ enum class Protocol(val label: String, val defaultPort: Int) {
     ROOT("This phone, with root access", 0),
     SHIZUKU("This phone, with Shizuku (no root)", 0),
     DROPBOX("Dropbox · your account (sign in)", 443),
-    ONEDRIVE("OneDrive · your Microsoft account (sign in)", 443)
+    ONEDRIVE("OneDrive · your Microsoft account (sign in)", 443),
+    GOOGLE_DRIVE("Google Drive · your Google account (sign in)", 443)
 }
 
 /** A saved connection. [password] is stored encrypted on disk (see [ProfileStore]). */

@@ -17,6 +17,11 @@ dependencyResolutionManagement {
     repositories {
         google()
         mavenCentral()
+        // only for Termux's terminal libraries, which are published here
+        maven {
+            url = uri("https://jitpack.io")
+            content { includeGroup("com.github.termux.termux-app") }
+        }
     }
 }
 

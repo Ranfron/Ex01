@@ -4,6 +4,6 @@
     <string name="dual_drop_title">%1$d चुनी गईं: अब क्या करें?</string>
     <string name="dual_drop_copy">यहाँ कॉपी करें</string>
     <string name="dual_drop_move">यहाँ मूव करें</string>
-    <string name="dual_archive_remove">फ़ाइलें ZIP से निकाल दी जाएँगी। इसे वापस नहीं किया जा सकता।</string>
+    <string name="dual_archive_remove">फ़ाइलें आर्काइव से निकाल दी जाएँगी। इसे वापस नहीं किया जा सकता।</string>
     <string name="subs_toggle">सबटाइटल चालू / बंद</string>
 </resources>

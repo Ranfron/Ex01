@@ -15,8 +15,8 @@ android {
         applicationId = "com.example.explorerpro"
         minSdk = 26
         targetSdk = 36
-        versionCode = 70
-        versionName = "3.23.0"
+        versionCode = 72
+        versionName = "3.25.0"
         vectorDrawables {
             useSupportLibrary = true
         }
@@ -85,6 +85,11 @@ android {
                 "**/**/*.properties",
                 "META-INF/{AL2.0,LGPL2.1}",
                 "META-INF/CHANGES",
+                // several SSH jars carry these under the same names
+                "META-INF/DEPENDENCIES",
+                "META-INF/LICENSE*",
+                "META-INF/NOTICE*",
+                "META-INF/INDEX.LIST",
                 // every BouncyCastle jar carries this OSGi file under the same name; Android does not use it
                 "META-INF/versions/9/OSGI-INF/MANIFEST.MF",
                 "DebugProbesKt.bin",
@@ -136,6 +141,14 @@ dependencies {
     // Shizuku: shell rights without root (Android/data of other apps). The same version Ghost Files builds with.
     implementation("dev.rikka.shizuku:api:13.1.5")
     implementation("dev.rikka.shizuku:provider:13.1.5")
+    // The real terminal: Termux's terminal emulator and view (Apache 2.0), prebuilt with their native PTY code
+    implementation("com.github.termux.termux-app:terminal-emulator:v0.118.0")
+    implementation("com.github.termux.termux-app:terminal-view:v0.118.0")
+    // SFTP server: Apache MINA SSHD (Apache 2.0), the version Ghost Files builds with
+    implementation("org.apache.sshd:sshd-core:2.13.2")
+    implementation("org.apache.sshd:sshd-sftp:2.13.2")
+    // Lua for the script screen (pure Java, MIT licence), the version FreeFile builds with
+    implementation("org.luaj:luaj-jse:3.0.1")
     // Unit tests for the pure logic (run on the JVM, no phone needed)
     testImplementation("junit:junit:4.13.2")
 }

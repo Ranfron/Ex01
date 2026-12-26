@@ -5,6 +5,7 @@ package com.example.explorerpro.ui
 
 import android.app.Activity
 import android.content.ActivityNotFoundException
+import android.content.ComponentName
 import android.content.Intent
 import android.net.Uri
 import android.provider.Settings
@@ -86,11 +87,16 @@ object FileOpener {
             .setDataAndType(uriFor(activity, file), mime ?: FileKinds.mime(file.name))
             .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
         try {
-            activity.startActivity(if (chooser) Intent.createChooser(intent, file.name) else intent)
+            activity.startActivity(if (chooser) chooserWithoutUs(activity, intent, file.name) else intent)
         } catch (_: ActivityNotFoundException) {
             Toast.makeText(activity, R.string.no_app, Toast.LENGTH_SHORT).show()
         }
     }
+
+    /** "Open with" and "Share" from our own screens never offer Explorer Pro itself. */
+    private fun chooserWithoutUs(activity: Activity, intent: Intent, title: String?): Intent =
+        Intent.createChooser(intent, title)
+            .putExtra(Intent.EXTRA_EXCLUDE_COMPONENTS, arrayOf(ComponentName(activity, ExternalActivity::class.java)))
 
     private fun install(activity: Activity, file: File) {
         if (!activity.packageManager.canRequestPackageInstalls()) {
@@ -125,6 +131,6 @@ object FileOpener {
             intent.putParcelableArrayListExtra(Intent.EXTRA_STREAM, uris)
         }
         intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-        activity.startActivity(Intent.createChooser(intent, null))
+        activity.startActivity(chooserWithoutUs(activity, intent, null))
     }
 }

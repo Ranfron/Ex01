@@ -34,7 +34,7 @@ import com.example.explorerpro.fs.PaneRules
 import com.example.explorerpro.fs.SortBy
 import com.example.explorerpro.fs.TrashBin
 import com.example.explorerpro.fs.Volumes
-import com.example.explorerpro.fs.ZipEdit
+import com.example.explorerpro.fs.ArchiveEdit
 import com.example.explorerpro.fs.remote.FileItem
 import com.example.explorerpro.fs.remote.FileSource
 import com.example.explorerpro.fs.remote.LocalFileSource
@@ -556,14 +556,14 @@ class DualPaneActivity : AppCompatActivity() {
         }
     }
 
-    /** Files dropped on a ZIP are added to it (a move also removes the originals once they are in). Other archives are read-only. */
+    /** Files dropped on a ZIP, tar or 7z are added to it (a move also removes the originals once they are in). RAR is read-only. */
     private fun addToZip(files: List<File>, dst: Place.Archive, move: Boolean) {
-        if (!ZipEdit.canEdit(dst.file)) {
+        if (!ArchiveEdit.canAdd(dst.file)) {
             toast(getString(R.string.dual_read_only))
             return
         }
         runOp(if (move) R.string.dual_moving else R.string.dual_copying) { op ->
-            ZipEdit.add(dst.file, files, dst.inner, op.ticker)
+            ArchiveEdit.add(dst.file, files, dst.inner, op.ticker)
             if (move) for (f in files) FileOps.delete(f, op.ticker)
         }
     }
@@ -631,10 +631,10 @@ class DualPaneActivity : AppCompatActivity() {
         when (val p = from.place) {
             is Place.Folder -> deleteLocal(from.selectedFiles())
             is Place.Archive ->
-                if (p.file.name.endsWith(".zip", ignoreCase = true) && p.file.canWrite()) {
+                if (ArchiveEdit.canRemove(p.file)) {
                     val inners = from.selectedEntries().map { Archives.innerOf(p.file.path, it.path) }
                     confirmDelete(inners.size, R.string.dual_archive_remove) {
-                        runOp(R.string.dual_deleting) { ZipEdit.remove(p.file, inners) }
+                        runOp(R.string.dual_deleting) { op -> ArchiveEdit.remove(p.file, inners, op.ticker) }
                     }
                 } else {
                     toast(getString(R.string.dual_archive_delete))

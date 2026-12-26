@@ -46,7 +46,7 @@ object NetworkProfileDialog {
         val etBase: EditText = view.findViewById(R.id.etBase)
         val spProtocol: Spinner = view.findViewById(R.id.spProtocol)
         // Root is not something to type in: it opens from the Network screen, so it is left out of the list.
-        val protocols = Protocol.entries.filter { it != Protocol.ROOT && it != Protocol.SHIZUKU && it != Protocol.DROPBOX && it != Protocol.ONEDRIVE }
+        val protocols = Protocol.entries.filter { it != Protocol.ROOT && it != Protocol.SHIZUKU && it != Protocol.DROPBOX && it != Protocol.ONEDRIVE && it != Protocol.GOOGLE_DRIVE }
 
         spProtocol.adapter = ArrayAdapter(activity, android.R.layout.simple_spinner_item, protocols.map { it.label })
             .also { it.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item) }
@@ -76,7 +76,7 @@ object NetworkProfileDialog {
                     Protocol.WEBDAV -> R.string.net_hint_host_webdav
                     Protocol.FTP, Protocol.FTPS -> R.string.net_hint_host_ftp
                     Protocol.S3 -> R.string.net_hint_host_s3
-                    Protocol.ROOT, Protocol.SHIZUKU, Protocol.DROPBOX, Protocol.ONEDRIVE -> R.string.net_hint_root
+                    Protocol.ROOT, Protocol.SHIZUKU, Protocol.DROPBOX, Protocol.ONEDRIVE, Protocol.GOOGLE_DRIVE -> R.string.net_hint_root
                 }
             )
             tilShare.visibility = if (proto == Protocol.SMB || proto == Protocol.S3) View.VISIBLE else View.GONE

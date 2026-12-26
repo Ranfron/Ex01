@@ -39,29 +39,15 @@ object TrashBin {
             File(root, "$id.path").writeText(file.path)
             File(holder, file.name)
         } catch (_: Exception) {
+            // without its marker the item would be invisible in the trash: put it back where it was
+            File(root, "$id.path").delete()
+            if (File(holder, file.name).renameTo(file)) holder.delete()
             null
         }
     }
 
     /** Moves [file] into the trash of its own volume. Returns false when that is not possible. */
-    fun moveToTrash(volumes: List<Volume>, file: File): Boolean {
-        val root = rootFor(volumes, file)
-        val id = System.currentTimeMillis().toString() + "-" + counter.incrementAndGet()
-        val holder = File(root, id)
-        if (!holder.mkdirs()) return false
-        val nomedia = File(root, ".nomedia")
-        if (!nomedia.exists()) runCatching { nomedia.createNewFile() }
-        if (!file.renameTo(File(holder, file.name))) {
-            holder.delete()
-            return false
-        }
-        return try {
-            File(root, "$id.path").writeText(file.path)
-            true
-        } catch (_: Exception) {
-            false
-        }
-    }
+    fun moveToTrash(volumes: List<Volume>, file: File): Boolean = moveToTrashAt(volumes, file) != null
 
     /** Rows for the trash list; the second line tells where each item came from. */
     fun list(volumes: List<Volume>): List<Entry> {
@@ -115,17 +101,7 @@ object TrashBin {
     }
 
     /** Puts a trashed item back where it came from (with a new name if that name is taken). */
-    fun restore(item: File): Boolean {
-        val marker = markerOf(item) ?: return false
-        val original = runCatching { File(marker.readText()) }.getOrNull() ?: return false
-        val folder = original.parentFile ?: return false
-        if (!folder.isDirectory && !folder.mkdirs()) return false
-        val target = FileOps.uniqueTarget(folder, item.name)
-        if (!item.renameTo(target)) return false
-        marker.delete()
-        item.parentFile?.delete()
-        return true
-    }
+    fun restore(item: File): Boolean = restoreTo(item) != null
 
     /** Deletes a trashed item for good. */
     fun deleteForever(item: File, t: FileOps.Ticker): Boolean {

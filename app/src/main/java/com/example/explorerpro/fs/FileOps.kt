@@ -82,7 +82,23 @@ object FileOps {
         }
     }
 
+    /**
+     * Copies [src] into [dstDir]. A folder that cannot be listed does not stop the rest of the copy, but the call
+     * then fails with its name, so an incomplete copy is never reported as done (and [move] keeps the original).
+     */
     fun copy(src: File, dstDir: File, t: Ticker, policy: Conflict = Conflict.KEEP_BOTH) {
+        val unreadable = ArrayList<String>()
+        copyInto(src, dstDir, t, policy, unreadable)
+        if (unreadable.isNotEmpty()) {
+            val more = if (unreadable.size > 3) " (+${unreadable.size - 3})" else ""
+            throw IncompleteCopy("Could not read: " + unreadable.take(3).joinToString(", ") + more)
+        }
+    }
+
+    /** Some folders could not be listed; everything else was copied. */
+    class IncompleteCopy(message: String) : IOException(message)
+
+    private fun copyInto(src: File, dstDir: File, t: Ticker, policy: Conflict, unreadable: MutableList<String>) {
         if (isSymlink(src)) return // skipped on purpose: avoids symlink loops
         t.tick(0)
         val srcPath = src.canonicalPath
@@ -99,18 +115,69 @@ object FileOps {
                 return
             } else {
                 if (src.isDirectory && dst.isDirectory) { // two folders with one name are merged
-                    src.listFiles()?.forEach { copy(it, dst, t, policy) }
-                    return
+                    val children = src.listFiles()
+                    if (children == null) unreadable.add(src.name)
+                    else children.forEach { copyInto(it, dst, t, policy, unreadable) }
+                } else {
+                    replace(src, dst, t, unreadable)
                 }
-                if (!delete(dst, t)) throw IOException("Cannot replace ${dst.name}")
+                return
             }
         }
+        writeNew(src, dst, t, policy, unreadable)
+    }
+
+    private fun writeNew(src: File, dst: File, t: Ticker, policy: Conflict, unreadable: MutableList<String>) {
         if (src.isDirectory) {
             if (!dst.mkdirs()) throw IOException("Cannot create ${dst.name}")
-            src.listFiles()?.forEach { copy(it, dst, t, policy) }
+            val children = src.listFiles()
+            if (children == null) unreadable.add(src.name)
+            else children.forEach { copyInto(it, dst, t, policy, unreadable) }
         } else {
             copyFile(src, dst, t)
         }
+    }
+
+    /**
+     * Puts a copy of [src] where [dst] is. The old item is touched only after the new one is completely written, so
+     * a full disk, a read error or Cancel leaves it as it was.
+     */
+    private fun replace(src: File, dst: File, t: Ticker, unreadable: MutableList<String>) {
+        requireNotInside(src, dst)
+        val fresh = scratch(dst, "part")
+        val problemsBefore = unreadable.size
+        try {
+            writeNew(src, fresh, t, Conflict.KEEP_BOTH, unreadable)
+            // an incomplete copy never takes the place of the old item
+            if (unreadable.size == problemsBefore && !swapIn(fresh, dst)) {
+                throw IOException("Cannot replace ${dst.name}")
+            }
+        } finally {
+            if (fresh.exists()) delete(fresh, NoTicker)
+        }
+    }
+
+    /** Replacing a folder with something from inside it would delete the source together with the folder. */
+    private fun requireNotInside(src: File, target: File) {
+        if (src.canonicalPath.startsWith(target.canonicalPath + File.separator)) {
+            throw IOException("Cannot replace ${target.name}: the item being moved or copied is inside it")
+        }
+    }
+
+    /** A hidden, unused name next to [near], short enough for any file system. */
+    private fun scratch(near: File, tag: String): File = File(near.parentFile, ".ep-${System.nanoTime()}.$tag")
+
+    /** Renames [fresh] to [dst], which exists. False means nothing changed. */
+    private fun swapIn(fresh: File, dst: File): Boolean {
+        if (fresh.isFile && dst.isFile && fresh.renameTo(dst)) return true // one atomic step
+        val old = scratch(dst, "old")
+        if (!dst.renameTo(old)) return false
+        if (fresh.renameTo(dst)) {
+            delete(old, NoTicker)
+            return true
+        }
+        old.renameTo(dst)
+        return false
     }
 
     fun move(src: File, dstDir: File, t: Ticker, policy: Conflict = Conflict.KEEP_BOTH) {
@@ -126,11 +193,18 @@ object FileOps {
             if (policy == Conflict.SKIP) return
             if (policy == Conflict.REPLACE) {
                 if (src.isDirectory && existing.isDirectory) { // merge: move the content, then drop the empty folder
-                    src.listFiles()?.forEach { move(it, existing, t, policy) }
-                    delete(src, t)
+                    val children = src.listFiles() ?: throw IOException("Could not read: ${src.name}")
+                    children.forEach { move(it, existing, t, policy) }
+                    // only an empty folder is removed: with a folder nested in one of the same name, the merged
+                    // content can end up inside src, and a recursive delete would destroy it
+                    src.delete()
                     return
                 }
-                if (!delete(existing, t)) throw IOException("Cannot replace ${existing.name}")
+                requireNotInside(src, existing)
+                if (swapIn(src, existing)) return // same volume
+                copy(src, dstDir, t, Conflict.REPLACE)
+                if (!delete(src, t)) throw IOException("Copied, but could not remove ${src.name}")
+                return
             }
         }
         val dst = uniqueTarget(dstDir, src.name)
@@ -165,10 +239,25 @@ object FileOps {
                     zos.closeEntry()
                 }
             }
+            val used = HashSet<String>()
             files.forEach {
                 t.label(it.name)
-                add(it, it.name)
+                add(it, freeEntryName(it.name, used))
             }
+        }
+    }
+
+    /** Files picked from different folders can share a name; a ZIP cannot hold the same entry twice. */
+    private fun freeEntryName(name: String, used: MutableSet<String>): String {
+        if (used.add(name)) return name
+        val dot = name.lastIndexOf('.')
+        val base = if (dot > 0) name.substring(0, dot) else name
+        val ext = if (dot > 0) name.substring(dot) else ""
+        var i = 1
+        while (true) {
+            val candidate = "$base ($i)$ext"
+            if (used.add(candidate)) return candidate
+            i++
         }
     }
 

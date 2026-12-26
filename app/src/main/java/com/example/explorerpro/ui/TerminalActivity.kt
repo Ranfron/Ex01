@@ -6,6 +6,7 @@ package com.example.explorerpro.ui
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
+import android.view.MenuItem
 import android.view.View
 import android.view.inputmethod.EditorInfo
 import android.widget.TextView
@@ -56,6 +57,19 @@ class TerminalActivity : AppCompatActivity() {
         setContentView(b.root)
         b.root.applySystemBarPadding()
         b.toolbar.setNavigationOnClickListener { finish() }
+        // the real terminal (editors, Ctrl+C, colours) starts in the folder this screen is in
+        val full = b.toolbar.menu.add(R.string.term_full)
+        full.setShowAsAction(MenuItem.SHOW_AS_ACTION_ALWAYS)
+        full.setOnMenuItemClickListener {
+            PtyActivity.start(this, folder)
+            true
+        }
+        val scripts = b.toolbar.menu.add(R.string.script_title)
+        scripts.setShowAsAction(MenuItem.SHOW_AS_ACTION_IF_ROOM)
+        scripts.setOnMenuItemClickListener {
+            ScriptActivity.start(this, folder)
+            true
+        }
 
         folder = intent.getStringExtra(EXTRA_FOLDER)?.takeIf { File(it).isDirectory } ?: home
         showFolder()

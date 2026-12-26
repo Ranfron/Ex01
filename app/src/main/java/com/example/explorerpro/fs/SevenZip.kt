@@ -97,6 +97,55 @@ object SevenZip {
         }
     }
 
+    /**
+     * Writes [out] from [source]: the entries that [keep] accepts, then [added] (entry name to file; folder names end
+     * with "/"). Everything is compressed again. Used by [ArchiveEdit]. A protected archive is refused, because
+     * writing it again would leave its files unprotected.
+     */
+    @Suppress("DEPRECATION")
+    fun rewrite(source: File, out: File, keep: (String) -> Boolean, added: Map<String, File>, t: FileOps.Ticker) {
+        try {
+            SevenZFile(source).use { sz ->
+                SevenZOutputFile(out).use { w ->
+                    val buf = ByteArray(64 * 1024)
+                    fun copy(input: java.io.InputStream) {
+                        while (true) {
+                            val n = input.read(buf)
+                            if (n < 0) break
+                            w.write(buf, 0, n)
+                            t.tick(n.toLong())
+                        }
+                    }
+                    var entry = sz.nextEntry
+                    while (entry != null) {
+                        t.tick(0)
+                        if (keep(normalized(entry))) {
+                            val same = SevenZArchiveEntry()
+                            same.name = entry.name
+                            same.isDirectory = entry.isDirectory
+                            if (entry.hasLastModifiedDate) same.setLastModifiedDate(entry.lastModifiedDate)
+                            w.putArchiveEntry(same)
+                            if (!entry.isDirectory) sz.getInputStream(entry).use { copy(it) }
+                            w.closeArchiveEntry()
+                        }
+                        entry = sz.nextEntry
+                    }
+                    for ((name, file) in added) {
+                        t.label(file.name)
+                        t.tick(0)
+                        val fresh = w.createArchiveEntry(file, name.trimEnd('/'))
+                        w.putArchiveEntry(fresh)
+                        if (!file.isDirectory) file.inputStream().use { copy(it) }
+                        w.closeArchiveEntry()
+                    }
+                    w.finish()
+                }
+            }
+        } catch (e: PasswordRequiredException) {
+            throw IOException("A password-protected 7z cannot be changed")
+        }
+    }
+
     /** Writes one file of the archive to [out]. */
     fun readTo(file: File, inner: String, out: File) {
         guarded(file) {

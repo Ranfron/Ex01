@@ -485,7 +485,7 @@
     <string name="tag_problem_track_total">Track is above the track total</string>
     <string name="apk_menu">Check or sign APK</string>
     <string name="apk_title">APK signature</string>
-    <string name="apk_notice">Re-signing changes the app's signature. Android installs an update only when it is signed with the same key as the installed app. A copy signed with ExplorerPro's key cannot update the original app, and the original cannot update the copy.</string>
+    <string name="apk_notice">Re-signing changes the app\'s signature. Android installs an update only when it is signed with the same key as the installed app. A copy signed with ExplorerPro\'s key cannot update the original app, and the original cannot update the copy.</string>
     <string name="apk_verify">Check signatures</string>
     <string name="apk_sign">Sign a copy</string>
     <string name="apk_not_apk">This is not an APK file.</string>

@@ -3,6 +3,69 @@
 Versions 1.7.0 to 1.16.0 were written and checked in this project's working files. Since 1.20.1 the code compiles
 on GitHub Actions (the `build-apk` job); 2.0.0 is the first version in which the release build goes all the way through.
 
+## 3.39.0
+- **Remote audio and video play as a stream** from the remote folder (SFTP, SMB, WebDAV, Google Drive, ...): seekable,
+  no full download first. Other files still download as before.
+- **Tags of several songs at once**: a field that differs shows empty with "Different in the selected songs"; a value typed
+  there goes to every song. Saving is all-or-nothing: if one song fails, the ones already written are put back.
+- **File assistant, more tools**: search text inside files, file info, copy, delete (for good, with a question first),
+  write a text file (asks before replacing), list an archive, extract an archive. Every change asks first.
+- **Bundle install copies the OBB files with checks**: the checked copy (size and CRC, rollback on failure) is used first;
+  unusual names fall back to the manifest's targets as before.
+
+## 3.38.0
+- **Audio and video inside an archive play from the archive, and can be sought.** They are served by a small HTTP server on
+  127.0.0.1 (one random token per stream; Range requests answered, so the player can jump). Nothing is extracted in full any
+  more for media in an archive. Other entries still open from a cache copy. Info and Cast say that the item must be on the phone.
+- The same server can serve any file source (remote or archive) to the player; remote profiles are not wired to it yet.
+
+## 3.37.0
+- **Archives as a working folder**: inside an archive (ZIP, TAR, 7z) you can now paste (copy or move) files in, delete,
+  rename and create files and folders. Copy and move run on the job screen with progress and can be cancelled. The
+  archive is rewritten once for a whole paste. RAR stays read-only, and the app says so.
+- A clash in an archive replaces the old entry (an archive cannot hold two names); Skip leaves the clashing items out.
+
+## 3.36.0
+- **Archives as folders, for ZIP, TAR, 7z and RAR**: browse, read, add, make folders, delete and rename inside an archive
+  through the same file interface as the remote sources. Stored ZIP and uncompressed TAR entries are read with a real seek;
+  other entries are extracted once to a cache and removed when the source is closed. Writes go through the archive editor
+  and report progress to the job's ticker. RAR is read-only.
+
+## 3.35.0
+- **Vault: fingerprint or face unlock** (Wize's vault unlock, with androidx.biometric). Turn it on in the vault menu after one
+  check; the vault then asks for a strong biometric each time, and the PIN, pattern or password stays as the fallback. The
+  biometric key is lost when the enrolled fingerprints or face change, and the unlock then has to be turned on again.
+- **Archive as a folder (read-only)**: a ZIP file can be browsed as a folder tree through the same file interface as the
+  remote sources (folders, sizes, dates, reading, cached index). Changing an archive still goes through Archive edit.
+
+## 3.34.0
+- **XAPK, APKS and APKM signing** (Wize's bundle signing): every APK inside is re-signed with ExplorerPro's key; the manifest,
+  OBB files and other payload are copied byte for byte; the result is checked again before it is kept.
+- **OBB (data) install**: copies the expansion files of a bundle into Android/obb/<package> with size and CRC checks, and a
+  rollback if anything fails. Android may refuse that folder on newer versions; then nothing is changed.
+- **Music tags: cover art** can be chosen (up to 4 MB) and removed, and is verified after writing. Ordo Music's approach.
+- **File assistant** (menu "AI file assistant"): an AI service (the one set in Settings) can look at folders, read small text
+  files, find names, and create folders, move and rename items. Every change asks first; the last move or rename can be undone.
+  The assistant cannot leave the shared storage, and cannot change other apps' folders (Android/data, Android/obb).
+- Fixed: the music tag import path for jaudiotagger's ID3 version (tag.reference), taken from Ordo's code.
+
+## 3.33.0
+- **Vault keys with Argon2id**: new encrypted files (EPR2) use Argon2id (32 MB, 3 passes), a memory-hard key
+  derivation as Wize's vault uses. Files encrypted before (EPR1, PBKDF2) still open and are never changed.
+  Each file is still encrypted in 64 KB pieces with AES-256-GCM.
+
+## 3.32.0
+- **APK signing and checking** (selection menu "Check or sign APK", single .apk files). "Check signatures" shows the
+  schemes (v1, v2, v3), the signer fingerprint and any errors. "Sign a copy" signs with ExplorerPro's own key and checks
+  the result before keeping it as "<name>-signed.apk". The key is made on first use; its password is stored encrypted with
+  the Android Keystore. Uses apksig-android 4.4.0 (AOSP apksig port), the version Wize uses.
+
+## 3.31.0
+- **Music tag editor** (selection menu "Edit tags", for mp3, flac, ogg, m4a, m4b, mp4 files): title, artist, album, album
+  artist, track, track total, disc, year, genre and lyrics. Only changed fields are written, numbers and years are checked
+  before saving, the new tags are read back and verified, and Undo is offered after a save. Ported from Ordo Music
+  (jaudiotagger, LGPL-2.1+). Cover art is not edited yet.
+
 ## 3.30.0
 - **Contacts, call log and text messages backup and restore** (menu: "Contacts, calls and messages"). Contacts as vCard,
   call log and text messages as CSV, in "ExplorerPro/PersonalBackup". Restore adds only what is not on the phone yet.

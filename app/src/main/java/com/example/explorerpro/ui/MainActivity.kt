@@ -581,6 +581,8 @@ class MainActivity : AppCompatActivity() {
             vis(R.id.actImageTools, editable && chosen.isNotEmpty() && chosen.all { !it.dir && it.kind == Kind.IMAGE && FileKinds.ext(it.name) != "gif" })
             vis(R.id.actHex, normal && one != null && !one.dir)
             vis(R.id.actAiAsk, normal && one != null && !one.dir && one.size <= AiAssistantActivity.MAX_BYTES)
+            vis(R.id.actApkSign, normal && one != null && !one.dir && (one.name.endsWith(".apk", ignoreCase = true) || com.example.explorerpro.apk.ArchiveSigning.isArchive(one.name)))
+            vis(R.id.actEditTags, normal && vm.selectedEntries().let { sel -> sel.isNotEmpty() && sel.all { !it.dir && com.example.explorerpro.tags.TagEditRules.isEditableFormat(it.name.substringAfterLast('.', "")) } })
             vis(R.id.actShred, editable && chosen.isNotEmpty())
             vis(R.id.actEncrypt, editable && chosen.isNotEmpty() && chosen.none { Vault.isEncrypted(it.name) })
             vis(R.id.actDecrypt, editable && chosen.isNotEmpty() && chosen.all { !it.dir && Vault.isEncrypted(it.name) })
@@ -798,12 +800,38 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    private fun isMediaName(name: String): Boolean =
+        FileKinds.of(name, false).let { it.name == "AUDIO" || it.name == "VIDEO" }
+
+    /** Audio and video inside an archive play from the archive itself, through the stream server, so they can be sought. */
+    private fun openArchiveMedia(loc: Location.Arc, e: Entry) {
+        val archive = File(loc.archive)
+        val source = com.example.explorerpro.fs.archive.ArchiveFileSource(
+            archive,
+            File(cacheDir, "archive-media"),
+            com.example.explorerpro.fs.FileOps.NoTicker,
+        )
+        val media = vm.state.value.entries.filter { !it.dir && isMediaName(it.name) }
+        val files = media.map { entry ->
+            val inner = Archives.innerOf(loc.archive, entry.path)
+            val virtual = Archives.virtualFile(archive, inner)
+            com.example.explorerpro.net.MediaStreams.register(virtual.path, source, "/$inner", entry.name)
+            virtual
+        }
+        val chosen = Archives.virtualFile(archive, Archives.innerOf(loc.archive, e.path))
+        MediaPlayerActivity.start(this, chosen, files)
+    }
+
     /** A folder inside an archive opens; a file is unpacked into the cache and then opened. */
     private fun openArchiveRow(e: Entry) {
         val loc = vm.state.value.location as? Location.Arc ?: return
         val inner = Archives.innerOf(loc.archive, e.path)
         if (e.dir) {
             vm.openLocation(Location.Arc(loc.archive, inner))
+            return
+        }
+        if (isMediaName(e.name)) {
+            openArchiveMedia(loc, e)
             return
         }
         lifecycleScope.launch {
@@ -847,7 +875,7 @@ class MainActivity : AppCompatActivity() {
         R.id.actRestore, R.id.actCompress, R.id.actCompressPw, R.id.actCompressSplit, R.id.actExtract, R.id.actOpenWith, R.id.actBookmarkSel,
         R.id.actBulkRename, R.id.actCopyPath, R.id.actBrowseArchive, R.id.actCompare, R.id.actPlayBg,
         R.id.actImageTools, R.id.actHex, R.id.actShred, R.id.actEncrypt, R.id.actDecrypt, R.id.actProps,
-        R.id.actPinHome, R.id.actAiAsk
+        R.id.actPinHome, R.id.actAiAsk, R.id.actEditTags, R.id.actApkSign
     )
 
     private fun onMenuItem(item: MenuItem): Boolean = runAction(item.itemId)
@@ -905,6 +933,9 @@ class MainActivity : AppCompatActivity() {
             R.id.actSelectAll -> vm.selectAll()
             R.id.actInvert -> vm.invertSelection()
             R.id.actPersonalData -> PersonalDataActivity.start(this)
+            R.id.actAiAgent -> AgentActivity.start(this)
+            R.id.actEditTags -> vm.selectedEntries().takeIf { it.isNotEmpty() }?.let { sel -> MusicTagEditorActivity.start(this, sel.map { java.io.File(it.path) }) }
+            R.id.actApkSign -> vm.selectedEntries().singleOrNull()?.let { ApkSignActivity.start(this, java.io.File(it.path)) }
             R.id.actAiAsk -> vm.selectedEntries().singleOrNull()?.let { AiAssistantActivity.start(this, it.path) }
             R.id.actRename -> vm.selectedEntries().singleOrNull()?.let { e ->
                 Dialogs.input(this, R.string.rename_title, e.name) { vm.rename(e.path, it) }

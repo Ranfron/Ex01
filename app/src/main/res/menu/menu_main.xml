@@ -148,4 +148,8 @@
         android:id="@+id/actPersonalData"
         android:title="@string/personal_menu"
         android:showAsAction="never" />
+    <item
+        android:id="@+id/actAiAgent"
+        android:title="@string/agent_menu"
+        android:showAsAction="never" />
 </menu>

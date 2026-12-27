@@ -11,6 +11,7 @@ import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
+import com.example.explorerpro.apk.ObbInstaller
 import com.example.explorerpro.R
 import com.example.explorerpro.databinding.ActivityBundleInstallBinding
 import com.example.explorerpro.fs.ApkBundle
@@ -158,6 +159,17 @@ class BundleInstallActivity : AppCompatActivity() {
         return withContext(Dispatchers.IO) {
             try {
                 val root = Environment.getExternalStorageDirectory()
+                // the checked copy first: size and CRC verified, everything rolled back on a failure
+                val archive = intent.getStringExtra(EXTRA_PATH)?.let { File(it) }
+                val installed = archive?.let {
+                    try {
+                        com.example.explorerpro.apk.ObbInstaller.install(it, root)
+                    } catch (e: com.example.explorerpro.apk.ObbInstaller.Failure) {
+                        return@withContext "\n" + getString(R.string.bundle_obb_failed, e.message ?: "")
+                    }
+                } ?: 0
+                if (installed > 0) return@withContext "\n" + getString(R.string.bundle_obb_done, installed)
+                // names that are not standard expansion names: the manifest's own targets, as before
                 val rootPath = root.canonicalPath
                 var copied = 0
                 for (obb in read.obbs) {

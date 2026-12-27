@@ -23,7 +23,7 @@ class VaultTest {
         File(folder.root, name).also { f -> f.writeBytes(ByteArray(size) { (it * 131 + size).toByte() }) }
 
     private fun encrypt(src: File, name: String = src.name + ".epro"): File =
-        File(folder.root, name).also { Vault.encrypt(src, it, password.copyOf(), quiet) }
+        File(folder.root, name).also { Vault.encrypt(src, it, password.copyOf(), quiet, kdf = Vault.Kdf.PBKDF2) }
 
     private inline fun <reified T : Throwable> fails(block: () -> Unit) {
         try {

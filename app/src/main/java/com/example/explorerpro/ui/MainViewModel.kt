@@ -9,6 +9,8 @@ import android.os.SystemClock
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.explorerpro.R
+import com.example.explorerpro.fs.ArchiveEdit
+import com.example.explorerpro.fs.archive.ArchiveFileSource
 import com.example.explorerpro.fs.ArchivePasswordRequired
 import com.example.explorerpro.fs.Archives
 import com.example.explorerpro.fs.EncryptedZip
@@ -967,10 +969,15 @@ class MainViewModel(private val app: Application) : AndroidViewModel(app) {
     fun paste(choice: Conflict? = null) {
         if (refuseGranted()) return
         val s = _state.value
-        val dir = (s.location as? Location.Dir)?.let { File(it.path) } ?: return
         val files = s.clipboard
         val move = s.cut
         if (files.isEmpty()) return
+        val here = s.location
+        if (here is Location.Arc) {
+            pasteIntoArchive(here, files, move, choice ?: conflictPolicy())
+            return
+        }
+        val dir = (s.location as? Location.Dir)?.let { File(it.path) } ?: return
         if (opJob?.isActive == true) {
             emit(R.string.busy) // and the clipboard stays, so the move can be pasted later
             return
@@ -995,10 +1002,117 @@ class MainViewModel(private val app: Application) : AndroidViewModel(app) {
         }
     }
 
+    /**
+     * Copies or moves items into an archive. The archive is rewritten once for all of them (the archive editor), with progress
+     * on the job screen; a move then removes the originals. An archive cannot hold two entries with one name, so a clash
+     * replaces the old entry, or is skipped when the answer is Skip.
+     */
+    private fun pasteIntoArchive(loc: Location.Arc, files: List<File>, move: Boolean, policy: Conflict) {
+        if (opJob?.isActive == true) {
+            emit(R.string.busy)
+            return
+        }
+        val archive = File(loc.archive)
+        if (!ArchiveEdit.canAdd(archive)) {
+            emit(R.string.archive_read_only)
+            return
+        }
+        val inner = loc.inner.trim('/')
+        val existing = Archives.list(archive, inner).map { it.name }.toSet()
+        val chosen = if (policy == Conflict.SKIP) files.filter { it.name !in existing } else files
+        if (move) _state.update { it.copy(clipboard = emptyList()) }
+        if (chosen.isEmpty()) {
+            emit(R.string.done)
+            return
+        }
+        launchOp(
+            labelRes = if (move) R.string.moving else R.string.copying,
+            announce = true,
+            total = { chosen.sumOf { FileOps.size(it) } }
+        ) { ticker ->
+            ArchiveEdit.add(archive, chosen, inner, ticker)
+            if (move) {
+                for (f in chosen) {
+                    ticker.label(f.name)
+                    if (!FileOps.delete(f, ticker)) throw java.io.IOException("Copied, but could not remove ${f.name}")
+                }
+            }
+        }
+    }
+
+    /** Removes the selected entries of the archive (a folder takes everything inside it). */
+    private fun deleteFromArchive(loc: Location.Arc) {
+        val archive = File(loc.archive)
+        val inners = _state.value.selected.map { Archives.innerOf(loc.archive, it) }
+        if (inners.isEmpty()) return
+        if (!ArchiveEdit.canRemove(archive)) {
+            emit(R.string.archive_read_only)
+            return
+        }
+        _state.update { it.copy(selected = emptySet()) }
+        launchOp(R.string.deleting, false, { 0L }) { ticker ->
+            ArchiveEdit.remove(archive, inners, ticker)
+        }
+    }
+
+    /** Renames an entry inside its folder of the archive, through the archive file source (add the new name, remove the old). */
+    private fun renameInArchive(loc: Location.Arc, path: String, newName: String) {
+        val n = newName.trim()
+        if (n.isEmpty() || n.contains('/') || n == "." || n == "..") {
+            emit(R.string.name_invalid)
+            return
+        }
+        val from = Archives.innerOf(loc.archive, path)
+        val parent = from.substringBeforeLast('/', "")
+        val to = if (parent.isEmpty()) n else "$parent/$n"
+        if (to == from) return
+        if (!ArchiveEdit.canRemove(File(loc.archive))) {
+            emit(R.string.archive_read_only)
+            return
+        }
+        launchOp(R.string.moving, true, { 0L }) { ticker ->
+            val source = ArchiveFileSource(File(loc.archive), File(app.cacheDir, "archive-work"), ticker)
+            try {
+                source.rename("/$from", "/$to")
+            } finally {
+                source.close()
+            }
+        }
+    }
+
+    /** A new file (empty) or folder inside the archive's open folder. */
+    private fun createInArchive(loc: Location.Arc, name: String, folder: Boolean) {
+        val archive = File(loc.archive)
+        if (!ArchiveEdit.canAdd(archive)) {
+            emit(R.string.archive_read_only)
+            return
+        }
+        val parent = loc.inner.trim('/')
+        val target = if (parent.isEmpty()) name else "$parent/$name"
+        launchOp(R.string.archive_creating, false, { 0L }) { ticker ->
+            val source = ArchiveFileSource(archive, File(app.cacheDir, "archive-work"), ticker)
+            try {
+                if (source.stat("/$target") != null) throw java.io.IOException("$name already exists")
+                if (folder) {
+                    source.mkdir("/$target")
+                } else {
+                    source.write("/$target", java.io.ByteArrayInputStream(ByteArray(0)), 0L)
+                }
+            } finally {
+                source.close()
+            }
+        }
+    }
+
     /** Moves the chosen rows to the trash (when it is on) or deletes them for good. */
     fun deleteSelected() {
         if (_state.value.location is Location.Saf) {
             deleteGranted()
+            return
+        }
+        val inArchive = _state.value.location
+        if (inArchive is Location.Arc) {
+            deleteFromArchive(inArchive)
             return
         }
         if (refuseGranted()) return
@@ -1032,6 +1146,16 @@ class MainViewModel(private val app: Application) : AndroidViewModel(app) {
     }
 
     fun create(name: String, folder: Boolean) {
+        val here = _state.value.location
+        if (here is Location.Arc) {
+            val n = name.trim()
+            if (n.isEmpty() || n.contains('/') || n == "." || n == "..") {
+                emit(R.string.name_invalid)
+                return
+            }
+            createInArchive(here, n, folder)
+            return
+        }
         val dir = (_state.value.location as? Location.Dir)?.let { File(it.path) } ?: return
         val n = name.trim()
         if (n.isEmpty() || n.contains('/') || n == "." || n == "..") {
@@ -1053,6 +1177,11 @@ class MainViewModel(private val app: Application) : AndroidViewModel(app) {
     }
 
     fun rename(path: String, newName: String) {
+        val inArchive = _state.value.location
+        if (inArchive is Location.Arc) {
+            renameInArchive(inArchive, path, newName)
+            return
+        }
         if (path.startsWith("saf|")) {
             renameGranted(path, newName)
             return

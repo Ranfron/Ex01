@@ -189,4 +189,12 @@
         android:id="@+id/actAiAsk"
         android:title="@string/ai_ask"
         android:showAsAction="never" />
+    <item
+        android:id="@+id/actEditTags"
+        android:title="@string/tag_menu"
+        android:showAsAction="never" />
+    <item
+        android:id="@+id/actApkSign"
+        android:title="@string/apk_menu"
+        android:showAsAction="never" />
 </menu>

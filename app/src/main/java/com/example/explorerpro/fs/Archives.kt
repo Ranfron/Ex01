@@ -47,9 +47,9 @@ object Archives {
     private fun time(t: Long): Long = if (t < 0) 0L else t
 
     /** What every archive format gives us for each entry. A folder name ends with "/". */
-    private class Item(val name: String, val dir: Boolean, val size: Long, val time: Long)
+    internal class Item(val name: String, val dir: Boolean, val size: Long, val time: Long)
 
-    private fun items(archive: File): List<Item> {
+    internal fun items(archive: File): List<Item> {
         if (SevenZip.handles(archive.name)) return SevenZip.index(archive).map { Item(it.name, it.dir, it.size, it.time) }
         if (Rar.handles(archive.name)) return Rar.index(archive).map { Item(it.name, it.dir, it.size, it.time) }
         if (Tar.handles(archive.name)) return Tar.index(archive).map { Item(it.name, it.dir, it.size, it.time) }

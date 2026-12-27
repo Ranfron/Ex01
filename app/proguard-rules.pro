@@ -80,3 +80,11 @@
 # Shizuku's service: Shizuku starts it by class name and calls it through AIDL stubs.
 -keep class com.example.explorerpro.shizuku.** { *; }
 -keep class * extends android.os.IInterface { *; }
+
+# jaudiotagger finds its readers and writers by name
+-keep class org.jaudiotagger.** { *; }
+-dontwarn org.jaudiotagger.**
+
+# apksig loads its parsers by name
+-keep class com.android.apksig.** { *; }
+-dontwarn com.android.apksig.**

@@ -31,6 +31,7 @@ import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
+import com.example.explorerpro.net.MediaStreams
 import com.example.explorerpro.R
 import com.example.explorerpro.databinding.ActivityMediaPlayerBinding
 import com.example.explorerpro.fs.FileKinds
@@ -206,7 +207,7 @@ class MediaPlayerActivity : AppCompatActivity() {
         binding.btnPrev.isEnabled = target > 0
         binding.btnNext.isEnabled = target + 1 < paths.size
         if (MusicHub.state.value.active) MusicService.stop(this) // never two players at once
-        binding.video.setVideoPath(file.path)
+        binding.video.setVideoPath(MediaStreams.playable(file.path) ?: file.path)
         binding.video.start()
         setControls(true)
         scheduleHide()
@@ -327,9 +328,17 @@ class MediaPlayerActivity : AppCompatActivity() {
             }
             R.id.actSpeed -> chooseSpeed()
             R.id.actSleep -> chooseSleep()
-            R.id.actInfo -> InfoDialogs.media(this, File(paths[index]))
+            R.id.actInfo -> if (MediaStreams.isStreamed(paths[index])) {
+                android.widget.Toast.makeText(this, R.string.stream_only, android.widget.Toast.LENGTH_LONG).show()
+            } else {
+                InfoDialogs.media(this, File(paths[index]))
+            }
             R.id.actEq -> EqualizerDialog.show(this)
-            R.id.actCast -> CastActivity.start(this, File(paths[index]))
+            R.id.actCast -> if (MediaStreams.isStreamed(paths[index])) {
+                android.widget.Toast.makeText(this, R.string.stream_only, android.widget.Toast.LENGTH_LONG).show()
+            } else {
+                CastActivity.start(this, File(paths[index]))
+            }
             else -> return false
         }
         return true
@@ -512,6 +521,7 @@ class MediaPlayerActivity : AppCompatActivity() {
     }
 
     override fun onDestroy() {
+        paths.filter { MediaStreams.isStreamed(it) }.forEach(MediaStreams::release)
         stopPipReceiver()
         main.removeCallbacksAndMessages(null)
         if (::binding.isInitialized) binding.video.stopPlayback()

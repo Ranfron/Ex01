@@ -216,7 +216,7 @@ class NetworkActivity : AppCompatActivity() {
                     icon = R.drawable.ic_file,
                     title = item.name,
                     subtitle = "${Formatters.size(item.size)} • $date",
-                    onTap = { download(item) },
+                    onTap = { if (isMediaName(item.name)) playRemote(item) else download(item) },
                     onLong = { itemMenu(item) }
                 )
             }
@@ -435,6 +435,30 @@ class NetworkActivity : AppCompatActivity() {
     }
 
     // ---- copying -----------------------------------------------------------------------------
+
+    private fun isMediaName(name: String): Boolean =
+        com.example.explorerpro.fs.FileKinds.of(name, false).let { it.name == "AUDIO" || it.name == "VIDEO" }
+
+    /**
+     * Plays a remote audio or video file as a stream (seekable), instead of downloading it first. The stream has its own
+     * connection, so closing this screen does not stop it; the connection closes when the player does.
+     */
+    private fun playRemote(item: FileItem) {
+        val p = active ?: return
+        lifecycleScope.launch {
+            try {
+                val source = withContext(io) { RemoteSources.open(applicationContext, p) }
+                val key = "remote:${p.id}:${item.path}"
+                withContext(io) { com.example.explorerpro.net.MediaStreams.register(key, source, item.path, item.name) }
+                val file = File(key)
+                MediaPlayerActivity.start(this@NetworkActivity, file, listOf(file))
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                toast(getString(R.string.error_fmt, e.message ?: e.javaClass.simpleName))
+            }
+        }
+    }
 
     /** Downloads go through the transfer queue: they keep going when this screen closes and continue after a dropped connection. */
     private fun download(item: FileItem) {

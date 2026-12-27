@@ -30,6 +30,7 @@ import com.example.explorerpro.fs.FileOps
 import com.example.explorerpro.fs.Formatters
 import com.example.explorerpro.fs.VaultBox
 import com.example.explorerpro.fs.VaultItem
+import com.example.explorerpro.util.VaultBiometric
 import com.example.explorerpro.util.AppLock
 import com.example.explorerpro.util.KeystoreVaultKeys
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
@@ -53,6 +54,7 @@ class VaultActivity : AppCompatActivity() {
         private const val EXTRA_PATHS = "paths"
         private const val SESSION_MS = 5 * 60 * 1000L
         private const val MENU_LOCK = 1
+        private const val MENU_BIO = 2
         private var unlockedUntil = 0L
 
         /** Opens the vault. When [paths] is not empty, those files are moved in as soon as the vault is unlocked. */
@@ -96,8 +98,17 @@ class VaultActivity : AppCompatActivity() {
         pending = intent.getStringArrayListExtra(EXTRA_PATHS).orEmpty()
         File(cacheDir, "vault_open").deleteRecursively() // plain copies of files opened in an earlier visit
         b.toolbar.menu.add(Menu.NONE, MENU_LOCK, Menu.NONE, R.string.vault_lock).setShowAsAction(MenuItem.SHOW_AS_ACTION_NEVER)
+        b.toolbar.menu.add(
+            Menu.NONE,
+            MENU_BIO,
+            Menu.NONE,
+            if (VaultBiometric.enabled(this)) R.string.vault_bio_turn_off else R.string.vault_bio_turn_on,
+        ).setShowAsAction(MenuItem.SHOW_AS_ACTION_NEVER)
         b.toolbar.setOnMenuItemClickListener { item ->
-            if (item.itemId == MENU_LOCK) {
+            if (item.itemId == MENU_BIO) {
+                toggleBiometric(item)
+                true
+            } else if (item.itemId == MENU_LOCK) {
                 unlockedUntil = 0L
                 finish()
                 true
@@ -120,6 +131,52 @@ class VaultActivity : AppCompatActivity() {
     // ───────────────────────── unlocking ─────────────────────────
 
     private fun askCredential() {
+        if (asking) return
+        if (VaultBiometric.enabled(this) && VaultBiometric.available(this)) {
+            asking = true
+            VaultBiometric.unlock(
+                this,
+                title = getString(R.string.vault_bio_title),
+                negative = getString(R.string.vault_bio_use_pin),
+                onUnlocked = {
+                    asking = false
+                    unlockedUntil = SystemClock.elapsedRealtime() + SESSION_MS
+                    unlocked()
+                },
+                onFallback = { invalidated ->
+                    asking = false
+                    if (invalidated) android.widget.Toast.makeText(this, R.string.vault_bio_invalidated, android.widget.Toast.LENGTH_LONG).show()
+                    askSystemCredential()
+                },
+            )
+        } else {
+            askSystemCredential()
+        }
+    }
+
+    /** Turns the fingerprint or face unlock on (after one check) or off. */
+    private fun toggleBiometric(item: MenuItem) {
+        if (VaultBiometric.enabled(this)) {
+            VaultBiometric.disable(this)
+            item.setTitle(R.string.vault_bio_turn_on)
+            android.widget.Toast.makeText(this, R.string.vault_bio_disabled, android.widget.Toast.LENGTH_SHORT).show()
+        } else if (!VaultBiometric.available(this)) {
+            android.widget.Toast.makeText(this, R.string.vault_bio_unavailable, android.widget.Toast.LENGTH_LONG).show()
+        } else {
+            VaultBiometric.enable(
+                this,
+                title = getString(R.string.vault_bio_enable_title),
+                negative = getString(R.string.vault_bio_cancel),
+            ) { on ->
+                if (on) {
+                    item.setTitle(R.string.vault_bio_turn_off)
+                    android.widget.Toast.makeText(this, R.string.vault_bio_enabled, android.widget.Toast.LENGTH_SHORT).show()
+                }
+            }
+        }
+    }
+
+    private fun askSystemCredential() {
         if (asking) return
         if (!AppLock.deviceHasLock(this)) {
             b.tvInfo.setText(R.string.vault_no_lock)

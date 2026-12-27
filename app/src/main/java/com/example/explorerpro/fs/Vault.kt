@@ -3,6 +3,8 @@
 
 package com.example.explorerpro.fs
 
+import org.bouncycastle.crypto.generators.Argon2BytesGenerator
+import org.bouncycastle.crypto.params.Argon2Parameters
 import java.io.BufferedInputStream
 import java.io.BufferedOutputStream
 import java.io.File
@@ -19,48 +21,50 @@ import javax.crypto.spec.PBEKeySpec
 import javax.crypto.spec.SecretKeySpec
 
 /**
- * Password-protected files (".epro"). AES-256-GCM, the key comes from the password with PBKDF2-HMAC-SHA256.
- * The data is cut into 64 KB pieces and every piece is encrypted and checked on its own, so even a
- * multi-gigabyte file needs only a little memory, a changed byte is noticed, and so is a file that was
- * cut short (the last piece is marked as the last one).
+ * Encrypted files of the vault. The file is cut into 64 KB pieces, each sealed with AES-256-GCM; a piece's header and
+ * its "last piece" flag are authenticated, so a changed, cut or extended file is detected.
  *
- * File layout: "EPR1" | salt (16) | nonce prefix (4) | piece size (4) | PBKDF2 rounds (4) | pieces...
- * A piece is its ciphertext plus the 16-byte GCM tag. Nonce = prefix + piece number (8 bytes).
- * The header and the "last piece" flag are part of what every piece authenticates.
+ * Two formats: EPR1 (PBKDF2-SHA256, files made before 3.33) and EPR2 (Argon2id, memory-hard, used for new files, the
+ * same approach as Wize's vault). Both decrypt; only EPR2 is written by default.
  */
 object Vault {
-
     const val EXT = "epro"
 
-    /** The password is wrong (or this is not one of our files): the first piece did not open. */
     class WrongPasswordException : IOException("Wrong password")
-
-    /** A later piece did not open, or the file ends too early: it was damaged or changed. */
     class DamagedException : IOException("The file is damaged")
 
-    private val MAGIC = byteArrayOf('E'.code.toByte(), 'P'.code.toByte(), 'R'.code.toByte(), '1'.code.toByte())
+    /** How the key is made from the password. */
+    enum class Kdf { PBKDF2, ARGON2ID }
+
+    private val MAGIC1 = byteArrayOf('E'.code.toByte(), 'P'.code.toByte(), 'R'.code.toByte(), '1'.code.toByte())
+    private val MAGIC2 = byteArrayOf('E'.code.toByte(), 'P'.code.toByte(), 'R'.code.toByte(), '2'.code.toByte())
     private const val SALT_LEN = 16
     private const val PREFIX_LEN = 4
-    private const val HEADER_LEN = 4 + SALT_LEN + PREFIX_LEN + 4 + 4
+    private const val HEADER_LEN_1 = 4 + SALT_LEN + PREFIX_LEN + 4 + 4
+    private const val HEADER_LEN_2 = 4 + SALT_LEN + PREFIX_LEN + 4 + 4 + 4 + 4
     private const val PIECE = 64 * 1024
     private const val TAG_BYTES = 16
-    /**
-     * PBKDF2 rounds for a password a person types (600,000 is the current OWASP advice for PBKDF2-HMAC-SHA256; it was 150,000
-     * before 3.17). The count is written in the file header, so older files still open with the count they were made with.
-     */
-    const val ROUNDS = 600_000
+    private const val KEY_BYTES = 32
 
-    /** Rounds for a key that is already 256 random bits (the vault's key in the Keystore): slowing it down would add no safety. */
+    const val ROUNDS = 600_000
     const val KEY_ROUNDS = 150_000
     private const val MAX_ROUNDS = 5_000_000 // a header asking for more is not from us (and would freeze the phone)
 
+    /** Argon2id settings for new files: 32 MB, 3 passes, one lane (about a second on a phone). */
+    const val ARGON_MEMORY_KIB = 32 * 1024
+    const val ARGON_ITERATIONS = 3
+    const val ARGON_PARALLELISM = 1
+    private const val MIN_MEMORY_KIB = 8 * 1024
+    private const val MAX_MEMORY_KIB = 64 * 1024 // more than this could fail on a low-memory phone
+    private const val MAX_ITERATIONS = 10
+    private const val MAX_PARALLELISM = 4
+
     fun isEncrypted(name: String): Boolean = name.lowercase().endsWith(".$EXT") && name.length > EXT.length + 1
 
-    /** "notes.txt.epro" -> "notes.txt" */
     fun plainName(name: String): String =
         if (isEncrypted(name)) name.substring(0, name.length - EXT.length - 1) else "$name.decrypted"
 
-    private fun deriveKey(password: CharArray, salt: ByteArray, rounds: Int): SecretKeySpec {
+    private fun deriveKeyPbkdf2(password: CharArray, salt: ByteArray, rounds: Int): SecretKeySpec {
         val spec = PBEKeySpec(password, salt, rounds, 256)
         try {
             val bytes = SecretKeyFactory.getInstance("PBKDF2WithHmacSHA256").generateSecret(spec).encoded
@@ -68,6 +72,20 @@ object Vault {
         } finally {
             spec.clearPassword()
         }
+    }
+
+    private fun deriveKeyArgon2(password: CharArray, salt: ByteArray, memoryKib: Int, iterations: Int, parallelism: Int): SecretKeySpec {
+        val params = Argon2Parameters.Builder(Argon2Parameters.ARGON2_id)
+            .withSalt(salt)
+            .withMemoryAsKB(memoryKib)
+            .withIterations(iterations)
+            .withParallelism(parallelism)
+            .build()
+        val generator = Argon2BytesGenerator()
+        generator.init(params)
+        val out = ByteArray(KEY_BYTES)
+        generator.generateBytes(password, out)
+        return SecretKeySpec(out, "AES")
     }
 
     private fun nonce(prefix: ByteArray, counter: Long): ByteArray {
@@ -79,7 +97,6 @@ object Vault {
 
     private fun aad(header: ByteArray, last: Boolean): ByteArray = header + byteArrayOf(if (last) 1 else 0)
 
-    /** Reads up to [len] bytes; fewer only at the end of the stream. */
     private fun readUpTo(input: InputStream, buf: ByteArray, len: Int): Int {
         var got = 0
         while (got < len) {
@@ -90,20 +107,43 @@ object Vault {
         return got
     }
 
-    /** Writes the encrypted copy of [src] to [dst]. A failed or cancelled run leaves no [dst] behind. */
-    fun encrypt(src: File, dst: File, password: CharArray, t: FileOps.Ticker, rounds: Int = ROUNDS) {
-        require(rounds in 1..MAX_ROUNDS) { "rounds out of range" }
+    fun encrypt(
+        src: File,
+        dst: File,
+        password: CharArray,
+        t: FileOps.Ticker,
+        rounds: Int = ROUNDS,
+        kdf: Kdf = Kdf.ARGON2ID,
+    ) {
         val random = SecureRandom()
         val salt = ByteArray(SALT_LEN).also { random.nextBytes(it) }
         val prefix = ByteArray(PREFIX_LEN).also { random.nextBytes(it) }
-        val header = ByteArray(HEADER_LEN)
-        System.arraycopy(MAGIC, 0, header, 0, 4)
-        System.arraycopy(salt, 0, header, 4, SALT_LEN)
-        System.arraycopy(prefix, 0, header, 4 + SALT_LEN, PREFIX_LEN)
-        putInt(header, 4 + SALT_LEN + PREFIX_LEN, PIECE)
-        putInt(header, 4 + SALT_LEN + PREFIX_LEN + 4, rounds)
-
-        val key = deriveKey(password, salt, rounds)
+        val header: ByteArray
+        val key: SecretKeySpec
+        when (kdf) {
+            Kdf.PBKDF2 -> {
+                require(rounds in 1..MAX_ROUNDS) { "rounds out of range" }
+                header = ByteArray(HEADER_LEN_1)
+                System.arraycopy(MAGIC1, 0, header, 0, 4)
+                System.arraycopy(salt, 0, header, 4, SALT_LEN)
+                System.arraycopy(prefix, 0, header, 4 + SALT_LEN, PREFIX_LEN)
+                putInt(header, 4 + SALT_LEN + PREFIX_LEN, PIECE)
+                putInt(header, 4 + SALT_LEN + PREFIX_LEN + 4, rounds)
+                key = deriveKeyPbkdf2(password, salt, rounds)
+            }
+            Kdf.ARGON2ID -> {
+                header = ByteArray(HEADER_LEN_2)
+                System.arraycopy(MAGIC2, 0, header, 0, 4)
+                System.arraycopy(salt, 0, header, 4, SALT_LEN)
+                System.arraycopy(prefix, 0, header, 4 + SALT_LEN, PREFIX_LEN)
+                var at = 4 + SALT_LEN + PREFIX_LEN
+                putInt(header, at, PIECE); at += 4
+                putInt(header, at, ARGON_MEMORY_KIB); at += 4
+                putInt(header, at, ARGON_ITERATIONS); at += 4
+                putInt(header, at, ARGON_PARALLELISM)
+                key = deriveKeyArgon2(password, salt, ARGON_MEMORY_KIB, ARGON_ITERATIONS, ARGON_PARALLELISM)
+            }
+        }
         val tmp = File(dst.parentFile, dst.name + ".part")
         try {
             BufferedInputStream(FileInputStream(src), PIECE).use { input ->
@@ -138,25 +178,48 @@ object Vault {
         }
     }
 
-    /**
-     * Writes the decrypted copy of [src] to [dst]. Throws [WrongPasswordException] when the first piece does
-     * not open and [DamagedException] when a later one does not. Nothing is left behind on failure.
-     */
     fun decrypt(src: File, dst: File, password: CharArray, t: FileOps.Ticker) {
         val tmp = File(dst.parentFile, dst.name + ".part")
         try {
             BufferedInputStream(FileInputStream(src), PIECE + TAG_BYTES).use { input ->
-                val header = ByteArray(HEADER_LEN)
-                if (readUpTo(input, header, HEADER_LEN) < HEADER_LEN || !header.copyOfRange(0, 4).contentEquals(MAGIC)) {
-                    throw WrongPasswordException() // not one of our files
+                val magic = ByteArray(4)
+                if (readUpTo(input, magic, 4) < 4) throw WrongPasswordException() // not one of our files
+                val header: ByteArray
+                val key: SecretKeySpec
+                when {
+                    magic.contentEquals(MAGIC1) -> {
+                        header = ByteArray(HEADER_LEN_1)
+                        System.arraycopy(magic, 0, header, 0, 4)
+                        if (readUpTo(input, header, HEADER_LEN_1, 4) < HEADER_LEN_1 - 4) throw WrongPasswordException()
+                        val salt = header.copyOfRange(4, 4 + SALT_LEN)
+                        val piece = getInt(header, 4 + SALT_LEN + PREFIX_LEN)
+                        val rounds = getInt(header, 4 + SALT_LEN + PREFIX_LEN + 4)
+                        if (piece < 1024 || piece > 16 * 1024 * 1024 || rounds < 1 || rounds > MAX_ROUNDS) throw WrongPasswordException()
+                        key = deriveKeyPbkdf2(password, salt, rounds)
+                    }
+                    magic.contentEquals(MAGIC2) -> {
+                        header = ByteArray(HEADER_LEN_2)
+                        System.arraycopy(magic, 0, header, 0, 4)
+                        if (readUpTo(input, header, HEADER_LEN_2, 4) < HEADER_LEN_2 - 4) throw WrongPasswordException()
+                        val salt = header.copyOfRange(4, 4 + SALT_LEN)
+                        var at = 4 + SALT_LEN + PREFIX_LEN
+                        val piece = getInt(header, at); at += 4
+                        val memoryKib = getInt(header, at); at += 4
+                        val iterations = getInt(header, at); at += 4
+                        val parallelism = getInt(header, at)
+                        if (piece < 1024 || piece > 16 * 1024 * 1024 ||
+                            memoryKib !in MIN_MEMORY_KIB..MAX_MEMORY_KIB ||
+                            iterations !in 1..MAX_ITERATIONS ||
+                            parallelism !in 1..MAX_PARALLELISM
+                        ) {
+                            throw WrongPasswordException()
+                        }
+                        key = deriveKeyArgon2(password, salt, memoryKib, iterations, parallelism)
+                    }
+                    else -> throw WrongPasswordException() // not one of our files
                 }
-                val salt = header.copyOfRange(4, 4 + SALT_LEN)
                 val prefix = header.copyOfRange(4 + SALT_LEN, 4 + SALT_LEN + PREFIX_LEN)
                 val piece = getInt(header, 4 + SALT_LEN + PREFIX_LEN)
-                val rounds = getInt(header, 4 + SALT_LEN + PREFIX_LEN + 4)
-                if (piece < 1024 || piece > 16 * 1024 * 1024 || rounds < 1 || rounds > MAX_ROUNDS) throw WrongPasswordException()
-
-                val key = deriveKey(password, salt, rounds)
                 val size = piece + TAG_BYTES
                 BufferedOutputStream(FileOutputStream(tmp), PIECE).use { output ->
                     var cur = ByteArray(size)
@@ -193,6 +256,17 @@ object Vault {
             tmp.delete() // dst is only created by the final rename, so there is nothing else to clean up
             throw e
         }
+    }
+
+    /** Reads [len] bytes into [buf] from [from]: the bytes after the magic, which is already in [buf]. */
+    private fun readUpTo(input: InputStream, buf: ByteArray, total: Int, from: Int): Int {
+        var got = from
+        while (got < total) {
+            val n = input.read(buf, got, total - got)
+            if (n < 0) break
+            got += n
+        }
+        return got
     }
 
     private fun putInt(b: ByteArray, off: Int, v: Int) {

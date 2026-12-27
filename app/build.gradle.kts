@@ -15,8 +15,8 @@ android {
         applicationId = "com.example.explorerpro"
         minSdk = 26
         targetSdk = 36
-        versionCode = 77
-        versionName = "3.30.0"
+        versionCode = 86
+        versionName = "3.39.0"
         vectorDrawables {
             useSupportLibrary = true
         }
@@ -121,6 +121,12 @@ dependencies {
     implementation("org.bouncycastle:bcprov-jdk18on:1.78.1")
     // The certificate part of the same release (PDFBox uses it too, see below); brings bcutil with it.
     implementation("org.bouncycastle:bcpkix-jdk18on:1.78.1")
+    // Music tag editor (LGPL-2.1+), the library Ordo Music uses for ID3, Vorbis and MP4 tags
+    implementation("net.jthink:jaudiotagger:3.0.1")
+    // APK signing and verification (AOSP apksig port, Apache 2.0), the version Wize uses
+    implementation("com.github.MuntashirAkon:apksig-android:4.4.0")
+    // Fingerprint or face unlock for the vault (BiometricPrompt)
+    implementation("androidx.biometric:biometric:1.1.0")
     implementation("com.squareup.okhttp3:okhttp:4.12.0")
     // Transfer queue and scheduled backups (WorkManager, Apache 2.0)
     implementation("androidx.work:work-runtime-ktx:2.10.0")

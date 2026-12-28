@@ -408,7 +408,7 @@
                 android:layout_height="wrap_content"
                 android:orientation="vertical" />
 
-            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" style="@style/Widget.App.DrawerSection" android:text="@string/quick_access" />
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" style="@style/Widget.App.DrawerSection" android:id="@+id/secQuick" android:text="@string/quick_access" />
             <TextView
                 android:id="@+id/navRecent"
                 style="@style/Widget.App.DrawerItem"
@@ -438,7 +438,7 @@
                 android:layout_height="wrap_content"
                 android:drawableStart="@drawable/ic_delete"
                 android:text="@string/tool_trash" />
-<TextView android:layout_width="match_parent" android:layout_height="wrap_content" style="@style/Widget.App.DrawerSection" android:text="@string/tools" />
+<TextView android:layout_width="match_parent" android:layout_height="wrap_content" style="@style/Widget.App.DrawerSection" android:id="@+id/secTools" android:text="@string/tools" />
             <TextView
                 android:id="@+id/navJunk"
                 style="@style/Widget.App.DrawerItem"
@@ -528,8 +528,8 @@
                 android:text="@string/tool_root" />
 </LinearLayout>
 </LinearLayout>
-            <com.google.android.material.materialswitch.MaterialSwitch android:id="@+id/swDrawerAdv" android:layout_width="match_parent" android:layout_height="56dp" android:paddingHorizontal="20dp" android:text="@string/adv_mode" />
-<com.google.android.material.materialswitch.MaterialSwitch android:id="@+id/swDark" android:layout_width="match_parent" android:layout_height="56dp" android:paddingHorizontal="20dp" android:text="@string/dark_mode" />
+            <com.google.android.material.materialswitch.MaterialSwitch android:id="@+id/swDrawerAdv" android:layout_width="match_parent" android:layout_height="56dp" android:paddingStart="60dp" android:paddingEnd="20dp" android:text="@string/adv_mode" />
+<com.google.android.material.materialswitch.MaterialSwitch android:id="@+id/swDark" android:layout_width="match_parent" android:layout_height="56dp" android:paddingStart="60dp" android:paddingEnd="20dp" android:text="@string/dark_mode" />
 <TextView
                 android:id="@+id/navSettings"
                 style="@style/Widget.App.DrawerItem"

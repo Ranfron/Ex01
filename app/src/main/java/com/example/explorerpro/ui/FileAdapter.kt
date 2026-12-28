@@ -86,6 +86,7 @@ class FileAdapter(
             else -> R.layout.item_file
         }
         val holder = Holder(LayoutInflater.from(parent.context).inflate(layout, parent, false))
+        Effects.press(holder.itemView)
         holder.itemView.setOnClickListener {
             val index = holder.bindingAdapterPosition
             if (index != RecyclerView.NO_POSITION) onClick(getItem(index))
@@ -174,7 +175,7 @@ class FileAdapter(
         } else {
             val pad = if (e.dir) holder.iconPadding / 5 else holder.iconPadding
             icon.setPadding(pad, pad, pad, pad)
-            icon.scaleType = ImageView.ScaleType.CENTER_INSIDE
+            icon.scaleType = if (e.dir) ImageView.ScaleType.FIT_CENTER else ImageView.ScaleType.CENTER_INSIDE
         }
         icon.setImageResource(Icons.icon(e.kind))
         val kindColor = ContextCompat.getColor(context, Icons.color(e.kind))

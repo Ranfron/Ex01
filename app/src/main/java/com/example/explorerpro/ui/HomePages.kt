@@ -1,6 +1,11 @@
 package com.example.explorerpro.ui
 
+import android.animation.ObjectAnimator
+import android.animation.ValueAnimator
+import androidx.core.graphics.ColorUtils
+import android.content.Context
 import android.content.res.ColorStateList
+import android.view.animation.DecelerateInterpolator
 import android.graphics.*
 import android.graphics.drawable.GradientDrawable
 import android.view.*
@@ -33,6 +38,7 @@ class HomePages(
 
     /** Back drops a selection first. */
     fun clearPicked(): Boolean {
+        if (shown == "storage") { showClean(); return true }
         if (picked.isEmpty()) return false
         refresh()
         return true
@@ -48,7 +54,7 @@ class HomePages(
             val on = e.path in picked
             if (box != null) box.isChecked = on else view.alpha = if (on) 0.4f else 1f
             bar?.visibility = if (picked.isEmpty()) View.GONE else View.VISIBLE
-            count?.text = a.getString(R.string.selected_count, picked.size)
+            count?.text = "✕   " + a.getString(R.string.selected_count, picked.size)
         }
         box?.setOnClickListener { toggle() }
         view.setOnClickListener { if (picked.isEmpty()) onEntry(e) else toggle() }
@@ -56,25 +62,40 @@ class HomePages(
     }
 
     private fun fileRow(e: Entry): View {
-        val box = CheckBox(a).apply { contentDescription = e.name }
+        val box = CheckBox(a).apply { contentDescription = e.name; setButtonDrawable(R.drawable.pick_circle); buttonTintList = null }
         val lead = icon(Icons.icon(e.kind), a.getColor(Icons.color(e.kind)), 44, false)
+        if (Prefs.thumbs(a) && Thumbs.supports(e.kind)) Thumbs.load(a, e, dp(44)) { bitmap ->
+            lead.imageTintList = null
+            lead.setPadding(0, 0, 0, 0)
+            lead.scaleType = ImageView.ScaleType.CENTER_CROP
+            lead.clipToOutline = true
+            lead.setImageBitmap(bitmap)
+        }
         return row(lead, e.name, Formatters.size(e.size), box) {}.also { selectable(it, e, box) }
     }
 
+    var onClip: ((List<File>, Boolean) -> Unit)? = null
+
     private fun selectionBar() = LinearLayout(a).apply {
-        gravity = Gravity.CENTER_VERTICAL
-        setPadding(dp(16), dp(8), dp(8), dp(8))
+        orientation = LinearLayout.VERTICAL
         setBackgroundColor(MaterialColors.getColor(host, com.google.android.material.R.attr.colorSurfaceVariant))
         isClickable = true
         visibility = View.GONE
-        val label = text("", 15f)
+        val label = text("", 15f).apply { setPadding(dp(16), dp(12), dp(16), 0); setOnClickListener { refresh() } }
         count = label
-        addView(label, LinearLayout.LayoutParams(0, -2, 1f))
-        fun button(name: Int, click: () -> Unit) = addView(
-            MaterialButton(a).apply { setText(name); setOnClickListener { click() } },
-            LinearLayout.LayoutParams(-2, -2).apply { marginStart = dp(8) })
-        button(R.string.share) { FileOpener.share(a, picked.values.map { it.file }) }
-        button(R.string.delete) { confirmDelete() }
+        addView(label)
+        val actions = LinearLayout(a)
+        fun button(name: Int, art: Int, click: () -> Unit) = actions.addView(
+            MaterialButton(a, null, androidx.appcompat.R.attr.borderlessButtonStyle).apply {
+                setText(name); textSize = 12f; setIconResource(art)
+                iconGravity = MaterialButton.ICON_GRAVITY_TEXT_TOP; iconPadding = 0
+                setOnClickListener { click() }
+            }, LinearLayout.LayoutParams(0, dp(68), 1f))
+        button(R.string.share, R.drawable.ic_share) { FileOpener.share(a, picked.values.map { it.file }) }
+        button(R.string.copy, R.drawable.ic_copy) { onClip?.invoke(picked.values.map { it.file }, false) }
+        button(R.string.cut, R.drawable.ic_cut) { onClip?.invoke(picked.values.map { it.file }, true) }
+        button(R.string.delete, R.drawable.ic_delete) { confirmDelete() }
+        addView(actions)
     }
 
     private fun confirmDelete() {
@@ -107,6 +128,7 @@ class HomePages(
             box.removeView(wait)
             if (files.isEmpty()) box.addView(text("✓  " + a.getString(R.string.all_good), 14f, true))
             files.forEach { box.addView(fileRow(it)) }
+            restore()
         }
     }
     private fun dp(v: Int) = (v * a.resources.displayMetrics.density).toInt()
@@ -125,13 +147,25 @@ class HomePages(
 
     private fun column() = LinearLayout(a).apply { orientation = LinearLayout.VERTICAL }
 
-    private fun page(): LinearLayout {
+    private val scrollAt = HashMap<String, Int>()
+    private var shown = ""
+    private var scroller: ScrollView? = null
+
+    private fun restore() {
+        val view = scroller ?: return
+        val y = scrollAt[shown] ?: return
+        view.post { view.scrollTo(0, y) }
+    }
+
+    private fun page(key: String): LinearLayout {
+        scroller?.let { scrollAt[shown] = it.scrollY }
+        shown = key
         jobs.forEach { it.cancel() }
         jobs.clear()
         picked.clear()
-        val body = column().apply { setPadding(dp(16), dp(16), dp(16), dp(24)) }
+        val body = column().apply { setPadding(dp(16), dp(16), dp(16), dp(120)); clipToPadding = false }
         host.removeAllViews()
-        host.addView(ScrollView(a).apply { addView(body) })
+        scroller = ScrollView(a).apply { addView(body) }.also { host.addView(it) }
         bar = selectionBar().also { host.addView(it, FrameLayout.LayoutParams(-1, -2, Gravity.BOTTOM)) }
         return body
     }
@@ -140,7 +174,8 @@ class HomePages(
         setImageResource(res)
         imageTintList = ColorStateList.valueOf(Color.WHITE)
         background = GradientDrawable().apply {
-            setColor(color)
+            setOrientation(GradientDrawable.Orientation.TL_BR)
+            setColors(intArrayOf(ColorUtils.blendARGB(color, Color.WHITE, 0.3f), color))
             cornerRadius = dp(if (round) size else 10).toFloat()
         }
         setPadding(dp(size / 4), dp(size / 4), dp(size / 4), dp(size / 4))
@@ -157,6 +192,7 @@ class HomePages(
         }, LinearLayout.LayoutParams(0, -2, 1f))
         addView(tail ?: text("›", 22f, true))
         setOnClickListener { click() }
+        Effects.press(this)
     }
 
     private fun stat(s: StorageSnapshot?, vararg k: Kind): String? = s?.let { snap ->
@@ -166,7 +202,7 @@ class HomePages(
     private class Cat(val label: Int, val icon: Int, val color: Long, val stat: String?, val click: () -> Unit)
 
     fun showRecent(advanced: Boolean, bookmarks: List<String>) {
-        val body = page()
+        val body = page("recent")
         refresh = { showRecent(advanced, bookmarks) }
         val s = StorageSnapshots.load(a)
         val downloads = File(Volumes.primaryRoot(), "Download").path
@@ -187,9 +223,11 @@ class HomePages(
                         gravity = Gravity.CENTER_HORIZONTAL
                         setPadding(0, dp(8), 0, dp(12))
                         addView(icon(c.icon, c.color.toInt(), 56, true))
-                        addView(text(a.getString(c.label), 13f).apply { setPadding(0, dp(8), 0, 0) })
-                        if (advanced) c.stat?.let { addView(text(it, 10f, true)) }
+                        addView(text(a.getString(c.label), 13f).apply { gravity = Gravity.CENTER; setPadding(0, dp(8), 0, 0) })
+                        if (advanced) c.stat?.let { addView(text(it, 10f, true).apply { gravity = Gravity.CENTER }) }
                         setOnClickListener { c.click() }
+                        Effects.press(this)
+                        if (scrollAt["recent"] == null) Effects.enter(this, cats.indexOf(c))
                     }, LinearLayout.LayoutParams(0, -2, 1f))
                 }
             })
@@ -198,8 +236,25 @@ class HomePages(
         Volumes.list(a).forEach { v ->
             val total = v.root.totalSpace
             if (total <= 0L) return@forEach
-            val used = a.getString(R.string.storage_used_of, Formatters.size(total - v.root.freeSpace), Formatters.size(total))
-            body.addView(row(icon(R.drawable.ic_storage, 0xFF2E9FB5.toInt(), 44, false), v.label, used) { onFolder(v.root.path) })
+            val used = total - v.root.freeSpace
+            val card = column().apply {
+                background = GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(0xFF1F7BEA.toInt(), 0xFF6A3FE0.toInt()))
+                    .apply { cornerRadius = dp(24).toFloat() }
+                setPadding(dp(20), dp(16), dp(20), dp(18))
+                addView(text(v.label + "  ›", 17f).apply { setTextColor(Color.WHITE) })
+                addView(text(a.getString(R.string.storage_used_of, Formatters.size(used), Formatters.size(total)), 13f)
+                    .apply { setTextColor(Color.WHITE); setPadding(0, dp(4), 0, dp(12)) })
+                val meter = ProgressBar(a, null, android.R.attr.progressBarStyleHorizontal).apply {
+                    max = 1000
+                    progressTintList = ColorStateList.valueOf(Color.WHITE)
+                    progressBackgroundTintList = ColorStateList.valueOf(0x66FFFFFF)
+                }
+                addView(meter, LinearLayout.LayoutParams(-1, dp(8)))
+                ObjectAnimator.ofInt(meter, "progress", (used * 1000 / total).toInt()).setDuration(900L).start()
+                setOnClickListener { onFolder(v.root.path) }
+                Effects.press(this)
+            }
+            body.addView(card, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) })
         }
         if (bookmarks.isNotEmpty()) {
             body.addView(text(a.getString(R.string.bookmarks), 14f, true))
@@ -213,10 +268,11 @@ class HomePages(
         body.addView(recent)
         jobs += a.lifecycleScope.launch {
             val files = load(Category.RECENT)
+            body.post { restore() }
             recent.removeAllViews()
             if (files.isEmpty()) recent.addView(text(a.getString(R.string.empty_folder), 14f, true))
             files.groupBy { it.file.parent ?: "" }.entries.take(6).forEach { (dir, list) ->
-                val name = File(dir).name
+                val name = if (dir == Volumes.primaryRoot().path) Volumes.list(a).firstOrNull()?.label ?: File(dir).name else File(dir).name
                 val (art, tint) = when {
                     name.contains("screenshot", true) -> R.drawable.ic_image to 0xFF00B884
                     name.contains("download", true) -> R.drawable.ic_download to 0xFF00A6E8
@@ -230,11 +286,12 @@ class HomePages(
                         list.take(4).forEach { e ->
                             val v = ImageView(a).apply {
                                 scaleType = ImageView.ScaleType.CENTER_CROP
-                                setPadding(dp(2), dp(2), dp(2), dp(2))
+                                background = GradientDrawable().apply { cornerRadius = dp(8).toFloat() }
+                                clipToOutline = true
                                 contentDescription = e.name
                                 selectable(this, e)
                             }
-                            addView(v, LinearLayout.LayoutParams(side, side))
+                            addView(v, LinearLayout.LayoutParams(side - dp(4), side - dp(4)).apply { setMargins(dp(2), dp(2), dp(2), dp(2)) })
                             Thumbs.load(a, e, side) { v.setImageBitmap(it) }
                         }
                     })
@@ -245,8 +302,105 @@ class HomePages(
         }
     }
 
+    fun showStorage(fresh: StorageSnapshot? = null) {
+        val body = page("storage")
+        refresh = { showStorage(fresh) }
+        body.setPadding(0, 0, 0, dp(32))
+        val root = Volumes.primaryRoot()
+        val total = root.totalSpace.coerceAtLeast(1L)
+        val free = root.freeSpace
+        val snap = fresh ?: StorageSnapshots.load(a)
+        fun sum(vararg k: Kind): Long = snap?.let { s -> k.sumOf { s.bytesByKind[it.ordinal] } } ?: 0L
+        val kinds = mutableListOf(
+            Triple(R.string.cat_images, sum(Kind.IMAGE), 0xFF00C192),
+            Triple(R.string.cat_videos, sum(Kind.VIDEO), 0xFFF4822D),
+            Triple(R.string.cat_audio, sum(Kind.AUDIO), 0xFFFF5590),
+            Triple(R.string.cat_docs, sum(Kind.PDF, Kind.DOC, Kind.TEXT), 0xFFFFC933),
+            Triple(R.string.cat_archives, sum(Kind.ARCHIVE), 0xFF86C12A),
+            Triple(R.string.cat_apks, sum(Kind.APK), 0xFF35D6E8))
+        val other = (total - free - kinds.sumOf { it.second }).coerceAtLeast(0L)
+        kinds.add(Triple(R.string.st_other, other, 0xFFD3D9E3))
+        fun white(t: String, size: Float) = text(t, size).apply { setTextColor(Color.WHITE); gravity = Gravity.CENTER }
+        val head = column().apply {
+            val r = dp(32).toFloat()
+            background = GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(0xFF1F7BEA.toInt(), 0xFF6A3FE0.toInt()))
+                .apply { cornerRadii = floatArrayOf(0f, 0f, 0f, 0f, r, r, r, r) }
+            setPadding(dp(16), dp(8), dp(16), dp(24))
+        }
+        head.addView(white("‹   " + a.getString(R.string.storage), 20f).apply {
+            setPadding(0, dp(12), 0, dp(16)); setOnClickListener { showClean() }
+        })
+        val ring = Donut(a, kinds.map { it.second.toFloat() / total to it.third.toInt() }, dp(22).toFloat())
+        head.addView(FrameLayout(a).apply {
+            addView(ring)
+            addView(column().apply {
+                addView(white("${(total - free) * 100 / total}%", 46f))
+                addView(white(a.getString(R.string.st_used), 16f))
+            }, FrameLayout.LayoutParams(-2, -2, Gravity.CENTER))
+        }, LinearLayout.LayoutParams(dp(230), dp(230)).apply { gravity = Gravity.CENTER_HORIZONTAL })
+        head.addView(white(a.getString(R.string.st_available_of, Formatters.size(free), Formatters.size(total)), 16f)
+            .apply { setPadding(0, dp(16), 0, 0) })
+        body.addView(head)
+        if (fresh == null) body.addView(text(a.getString(R.string.scanning), 13f, true).apply { setPadding(dp(20), dp(12), dp(20), 0) })
+        (kinds + Triple(R.string.st_free, free, 0x66888888L)).chunked(2).forEachIndexed { i, two ->
+            body.addView(LinearLayout(a).apply {
+                setPadding(dp(20), dp(20), dp(12), 0)
+                two.forEach { (label, bytes, color) ->
+                    addView(View(a).apply {
+                        background = GradientDrawable().apply { setColor(color.toInt()); cornerRadius = dp(6).toFloat() }
+                    }, LinearLayout.LayoutParams(dp(20), dp(20)))
+                    addView(text(a.getString(label) + ": " + Formatters.size(bytes), 14f).apply { setPadding(dp(10), 0, 0, 0) },
+                        LinearLayout.LayoutParams(0, -2, 1f))
+                }
+                Effects.enter(this, i * 2)
+            })
+        }
+        body.addView(MaterialButton(a).apply {
+            setText(R.string.clean_up); textSize = 17f; Effects.press(this)
+            setOnClickListener { onTool(R.id.navJunk) }
+        }, LinearLayout.LayoutParams(-1, dp(56)).apply { setMargins(dp(20), dp(28), dp(20), 0) })
+        if (fresh == null) {
+            jobs += a.lifecycleScope.launch {
+                val done = withContext(Dispatchers.IO) {
+                    runCatching {
+                        StorageSnapshots.fromScan(root, StorageScan.scan(root, 1) { _, _ -> }).also { StorageSnapshots.save(a, it) }
+                    }.getOrNull()
+                }
+                if (done != null) showStorage(done)
+            }
+        }
+    }
+
+    /** Coloured ring that sweeps in. */
+    private class Donut(context: Context, private val parts: List<Pair<Float, Int>>, private val stroke: Float) : View(context) {
+        private var grow = 0f
+        private val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = stroke }
+
+        override fun onAttachedToWindow() {
+            super.onAttachedToWindow()
+            val run = ValueAnimator.ofFloat(0f, 1f)
+            run.duration = 900L
+            run.interpolator = DecelerateInterpolator()
+            run.addUpdateListener { grow = it.animatedValue as Float; invalidate() }
+            run.start()
+        }
+
+        override fun onDraw(canvas: Canvas) {
+            val box = RectF(stroke, stroke, width - stroke, height - stroke)
+            paint.color = 0x40FFFFFF
+            canvas.drawArc(box, 0f, 360f, false, paint)
+            var at = -90f
+            for ((share, color) in parts) {
+                val sweep = 360f * share * grow
+                paint.color = color
+                canvas.drawArc(box, at, sweep, false, paint)
+                at += sweep
+            }
+        }
+    }
+
     fun showClean() {
-        val body = page()
+        val body = page("clean")
         refresh = { showClean() }
         val root = Volumes.primaryRoot()
         val total = root.totalSpace.coerceAtLeast(1L)
@@ -260,15 +414,17 @@ class HomePages(
                 p.color = blue; c.drawArc(box, -90f, 360f * part, false, p)
             }
         }
+        ring.setOnClickListener { showStorage() }
         body.addView(FrameLayout(a).apply {
             addView(ring)
             addView(column().apply {
                 gravity = Gravity.CENTER
-                addView(text("${(part * 100).toInt()}%", 40f))
-                addView(text(a.getString(R.string.storage_used_of, Formatters.size(used), Formatters.size(total)), 12f, true))
+                addView(text("${(part * 100).toInt()}%", 44f).apply { gravity = Gravity.CENTER })
+                addView(text(a.getString(R.string.storage_used_of, Formatters.size(used), Formatters.size(total)), 12f, true).apply { gravity = Gravity.CENTER })
             }, FrameLayout.LayoutParams(-2, -2, Gravity.CENTER))
         }, LinearLayout.LayoutParams(dp(220), dp(220)).apply { gravity = Gravity.CENTER_HORIZONTAL })
-        body.addView(text(a.getString(R.string.storage), 18f).apply {
+        body.addView(text(a.getString(R.string.storage) + "  ›", 18f).apply {
+            setOnClickListener { showStorage() }
             setTextColor(blue); gravity = Gravity.CENTER; setPadding(0, dp(12), 0, 0)
         })
         body.addView(MaterialButton(a).apply {

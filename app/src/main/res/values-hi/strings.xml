@@ -543,4 +543,8 @@
 <string name="pick_failed">डिलीट नहीं हुईं: %d</string>
 <string name="all_good">सब ठीक है</string>
 <string name="clean_up">सफ़ाई करें</string>
+<string name="st_available_of">%2$s में से %1$s खाली</string>
+<string name="st_used">इस्तेमाल</string>
+<string name="st_other">अन्य</string>
+<string name="st_free">खाली</string>
 </resources>

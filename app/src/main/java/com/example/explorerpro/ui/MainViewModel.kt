@@ -728,6 +728,11 @@ class MainViewModel(private val app: Application) : AndroidViewModel(app) {
         _state.update { it.copy(clipboard = files, cut = move, selected = emptySet()) }
     }
 
+    /** Files picked on the Home page use the same clipboard as a folder selection. */
+    fun toClipboard(files: List<File>, move: Boolean) {
+        _state.update { it.copy(clipboard = files, cut = move, selected = emptySet()) }
+    }
+
     fun clearClipboard() {
         _state.update { it.copy(clipboard = emptyList()) }
     }

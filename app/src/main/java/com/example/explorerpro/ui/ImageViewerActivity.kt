@@ -75,6 +75,7 @@ class ImageViewerActivity : AppCompatActivity() {
         binding.toolbar.setNavigationOnClickListener { finish() }
         binding.toolbar.setOnMenuItemClickListener { onMenuItem(it) }
         binding.zoom.onSwipe = { direction -> show(index + direction) }
+        binding.zoom.canSwipe = { direction -> index + direction in paths.indices }
         binding.zoom.onTap = { setBars(!barsVisible) }
         strip = FilmstripAdapter(paths, lifecycleScope) { target -> show(target) }
         binding.rvFilmstrip.layoutManager = LinearLayoutManager(this, LinearLayoutManager.HORIZONTAL, false)
@@ -139,13 +140,18 @@ class ImageViewerActivity : AppCompatActivity() {
         job = lifecycleScope.launch {
             val bitmap = withContext(Dispatchers.IO) { decode(file.path) }
             if (bitmap == null) {
+                binding.zoom.translationX = 0f
+                binding.zoom.alpha = 1f
                 Toast.makeText(this@ImageViewerActivity, R.string.cannot_open, Toast.LENGTH_SHORT).show()
             } else {
                 binding.zoom.setImageBitmap(bitmap)
                 binding.zoom.sharpSource = sharpSources[file.path]
                 if (ValueAnimator.areAnimatorsEnabled()) {
                     binding.zoom.alpha = 0f
-                    binding.zoom.animate().alpha(1f).setDuration(180L).start()
+                    binding.zoom.animate().alpha(1f).translationX(0f).setDuration(180L).start()
+                } else {
+                    binding.zoom.translationX = 0f
+                    binding.zoom.alpha = 1f
                 }
             }
         }

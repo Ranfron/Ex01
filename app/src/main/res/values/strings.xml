@@ -548,4 +548,8 @@
 <string name="pick_failed">Could not delete: %d</string>
 <string name="all_good">Everything looks good</string>
 <string name="clean_up">Clean up</string>
+<string name="st_available_of">%1$s of %2$s available</string>
+<string name="st_used">Used</string>
+<string name="st_other">Other</string>
+<string name="st_free">Available</string>
 </resources>

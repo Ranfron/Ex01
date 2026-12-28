@@ -41,7 +41,7 @@
             style="@style/Widget.App.Card"
             android:layout_width="match_parent"
             android:layout_height="wrap_content">
-            <RadioGroup
+            <RadioGroup android:baselineAligned="false"
                 android:id="@+id/rgLanguage"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -76,7 +76,7 @@
             style="@style/Widget.App.Card"
             android:layout_width="match_parent"
             android:layout_height="wrap_content">
-            <RadioGroup
+            <RadioGroup android:baselineAligned="false"
                 android:id="@+id/rgTheme"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -125,7 +125,7 @@
                 android:paddingHorizontal="8dp"
                 android:scrollbars="none">
 
-            <RadioGroup
+            <RadioGroup android:baselineAligned="false"
                 android:id="@+id/rgAccent"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
@@ -384,7 +384,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content">
 
-            <RadioGroup
+            <RadioGroup android:baselineAligned="false"
                 android:id="@+id/rgConflict"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"

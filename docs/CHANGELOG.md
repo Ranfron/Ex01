@@ -3,6 +3,15 @@
 Versions 1.7.0 to 1.16.0 were written and checked in this project's working files. Since 1.20.1 the code compiles
 on GitHub Actions (the `build-apk` job); 2.0.0 is the first version in which the release build goes all the way through.
 
+## 4.0.0
+
+- New start page with category icons, storage cards and recent files, and a Clean page.
+- Mi-style storage screen with a coloured ring.
+- Everyday and advanced modes, so expert tools stay out of the way.
+- Selection on the Home page: share, copy, move and delete.
+- Photos and videos: a short swipe or flick changes to the next one, and the picture follows the finger.
+- Motion: press springs, page and folder transitions, list bounce, search glow, player ambient glow.
+
 ## 3.39.2
 - Unit-test fixes (no app behaviour change): a path like "/etc/passwd" is relative to the shared storage (so it stays
   inside it); the vault round-count tests ask for the PBKDF2 format explicitly, since new files use Argon2id; a

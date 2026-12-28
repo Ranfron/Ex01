@@ -133,6 +133,7 @@ class MediaPlayerActivity : AppCompatActivity() {
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         val density = resources.displayMetrics.density
         fun px(dp: Int) = (dp * density).toInt()
+        listOf<android.view.View>(binding.btnPrev, binding.btnPlay, binding.btnNext).forEach { Effects.press(it) }
         binding.ivAudio.clipToOutline = true // the cover gets the rounded corners of its background
         binding.root.keepClearOfSystemBars { bars ->
             binding.toolbar.updateLayoutParams<ViewGroup.MarginLayoutParams> { topMargin = bars.top }
@@ -144,6 +145,9 @@ class MediaPlayerActivity : AppCompatActivity() {
         binding.toolbar.setOnMenuItemClickListener { onMenuItem(it) }
 
         binding.video.setOnClickListener { toggleControls() }
+        val swipe = SwipeSteps { direction -> (if (direction > 0) binding.btnNext else binding.btnPrev).performClick() }
+        binding.video.setOnTouchListener(swipe)
+        binding.ivAudio.setOnTouchListener(swipe)
         binding.video.setOnPreparedListener { mp ->
             player = mp
             EqualizerEngine.attach(this, mp.audioSessionId)
@@ -201,6 +205,7 @@ class MediaPlayerActivity : AppCompatActivity() {
         binding.toolbar.title = file.name
         val isAudio = FileKinds.of(file.name, false) == Kind.AUDIO
         binding.ivAudio.showIf(isAudio)
+        if (!isAudio) binding.root.setBackgroundColor(Color.BLACK)
         if (isAudio) showCover(file)
         binding.toolbar.menu.findItem(R.id.actPlayBg)?.isVisible = isAudio
         binding.toolbar.menu.findItem(R.id.actPip)?.isVisible = !isAudio && pipSupported()
@@ -249,11 +254,14 @@ class MediaPlayerActivity : AppCompatActivity() {
                 binding.ivAudio.imageTintList = null
                 binding.ivAudio.setPadding(0, 0, 0, 0)
                 binding.ivAudio.setImageBitmap(cover)
+                Effects.ambient(binding.root, cover)
+                Effects.enter(binding.ivAudio, 0)
             } else {
                 binding.ivAudio.imageTintList = ColorStateList.valueOf(Color.WHITE)
                 val room = (resources.displayMetrics.density * 56).toInt() // the note sits inside the panel, not edge to edge
                 binding.ivAudio.setPadding(room, room, room, room)
                 binding.ivAudio.setImageResource(R.drawable.ic_audio)
+                binding.root.setBackgroundColor(Color.BLACK)
             }
         }
     }

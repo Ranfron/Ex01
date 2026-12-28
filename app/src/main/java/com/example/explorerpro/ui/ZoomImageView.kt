@@ -39,6 +39,53 @@ class ZoomImageView @JvmOverloads constructor(
 
     /** -1 = previous picture, +1 = next picture. */
     var onSwipe: ((Int) -> Unit)? = null
+    var canSwipe: ((Int) -> Boolean)? = null
+    private var downRawX = 0f
+    private var downRawY = 0f
+    private var dragging = false
+    private val slop = android.view.ViewConfiguration.get(context).scaledTouchSlop
+
+    /** The picture follows the finger. Screen coordinates, because the view itself moves. */
+    private fun follow(event: MotionEvent) {
+        when (event.actionMasked) {
+            MotionEvent.ACTION_DOWN -> {
+                animate().cancel()
+                translationX = 0f
+                alpha = 1f
+                downRawX = event.rawX
+                downRawY = event.rawY
+                dragging = false
+            }
+            MotionEvent.ACTION_POINTER_DOWN, MotionEvent.ACTION_CANCEL -> {
+                dragging = false
+                translationX = 0f
+            }
+            MotionEvent.ACTION_MOVE -> {
+                val dx = event.rawX - downRawX
+                if (!dragging) {
+                    dragging = !isZoomed() && event.pointerCount == 1 && abs(dx) > slop && abs(dx) > abs(event.rawY - downRawY)
+                }
+                if (dragging) translationX = if (canSwipe?.invoke(if (dx < 0f) 1 else -1) != false) dx else dx / 4f
+            }
+        }
+    }
+
+    /** A short drag or a quick flick is enough; otherwise the picture springs back. */
+    private fun release(event: MotionEvent) {
+        dragging = false
+        val dx = event.rawX - downRawX
+        val direction = if (dx < 0f) 1 else -1
+        val time = (event.eventTime - downTime).coerceAtLeast(1L)
+        val flick = abs(dx) > slop * 2 && abs(dx) / time > 0.3f * resources.displayMetrics.density
+        if ((abs(dx) > width * 0.18f || flick) && canSwipe?.invoke(direction) != false) {
+            animate().translationX(-direction * width.toFloat()).alpha(0f).setDuration(130L).withEndAction {
+                translationX = direction * width * 0.3f
+                onSwipe?.invoke(direction)
+            }.start()
+        } else {
+            animate().translationX(0f).setDuration(220L).start()
+        }
+    }
     var onTap: (() -> Unit)? = null
 
     /** The picture file behind the bitmap, for reading a sharper part of it when zoomed in. */
@@ -69,7 +116,6 @@ class ZoomImageView @JvmOverloads constructor(
     private var fitScale = 1f
 
     private val touchSlop = ViewConfiguration.get(context).scaledTouchSlop
-    private val swipeDistance = 96f * resources.displayMetrics.density
     private var downX = 0f
     private var downY = 0f
     private var lastX = 0f
@@ -302,6 +348,7 @@ class ZoomImageView @JvmOverloads constructor(
     }
 
     override fun onTouchEvent(event: MotionEvent): Boolean {
+        follow(event)
         scaler.onTouchEvent(event)
         flingDetector.onTouchEvent(event)
         when (event.actionMasked) {
@@ -348,8 +395,10 @@ class ZoomImageView @JvmOverloads constructor(
     }
 
     private fun finishGesture(event: MotionEvent) {
-        val dx = event.x - downX
-        val dy = event.y - downY
+        if (dragging) {
+            release(event)
+            return
+        }
         if (!moved && event.eventTime - downTime < 300L) {
             // a tap: two quick taps zoom, one tap (after a short wait) toggles the bars
             val now = event.eventTime
@@ -362,8 +411,6 @@ class ZoomImageView @JvmOverloads constructor(
                 lastTapTime = now
                 postDelayed(singleTap, 300L)
             }
-        } else if (!isZoomed() && abs(dx) > swipeDistance && abs(dx) > abs(dy) * 1.5f) {
-            onSwipe?.invoke(if (dx < 0f) 1 else -1)
         }
     }
 }

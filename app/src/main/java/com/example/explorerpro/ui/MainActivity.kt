@@ -123,6 +123,7 @@ class MainActivity : AppCompatActivity() {
         setupGridPinch()
         setupFastScroll()
         binding.rvFiles.adapter = adapter
+        binding.rvFiles.edgeEffectFactory = BounceEdges()
         binding.rvFiles.addItemDecoration(RowDivider(resources.displayMetrics.density))
         binding.rvFiles.setHasFixedSize(true)
         binding.rvFiles.setItemViewCacheSize(16)
@@ -326,11 +327,19 @@ class MainActivity : AppCompatActivity() {
                     else -> go { findViewById<View>(id).performClick() }
                 }
             })
-        binding.btnMenu.setOnClickListener { renderDrawer(); binding.drawer.openDrawer(GravityCompat.START) }
+        home.onClip = { files, move -> vm.toClipboard(files, move); showPage(2) }
+        (binding.pathScroll.parent as android.view.ViewGroup).removeView(binding.pathScroll)
+        binding.toolbar.addView(binding.pathScroll, androidx.appcompat.widget.Toolbar.LayoutParams(-1, -2))
+        binding.btnMenu.setOnClickListener { renderDrawer(); applyAdvanced(); binding.drawer.openDrawer(GravityCompat.START) }
         binding.tabClean.setOnClickListener { showPage(0) }
         binding.tabRecent.setOnClickListener { showPage(1) }
         binding.tabFiles.setOnClickListener { fromHome = null; showPage(2) }
-        binding.btnFind.setOnClickListener { showPage(2); tapMenu(R.id.actSearch) }
+        listOf(binding.btnMenu, binding.tabClean, binding.tabRecent, binding.tabFiles, binding.btnFind).forEach { Effects.press(it) }
+        binding.btnFind.setOnClickListener {
+            showPage(2)
+            tapMenu(R.id.actSearch)
+            Effects.searchGlow(window.decorView as android.view.ViewGroup)
+        }
         binding.bView.setOnClickListener { tapMenu(R.id.actView) }
         binding.bSearch.setOnClickListener { tapMenu(R.id.actSearch) }
         binding.bAll.setOnClickListener { vm.selectAll() }
@@ -505,7 +514,12 @@ class MainActivity : AppCompatActivity() {
 
         renderToolbar(s, selecting)
         renderSearchBar(s, prev, searching)
-        if (prev != null && prev.location != s.location) showPage(2)
+        if (prev != null && prev.location != s.location) {
+            showPage(2)
+            binding.rvFiles.alpha = 0f
+            binding.rvFiles.translationY = 24 * resources.displayMetrics.density
+            binding.rvFiles.animate().alpha(1f).translationY(0f).setDuration(260L).start()
+        }
         applyAdvanced()
         renderTabs(s)
         renderPath(s)
@@ -603,6 +617,7 @@ class MainActivity : AppCompatActivity() {
         }
         val menu = binding.toolbar.menu
         if (selecting) {
+            binding.pathScroll.showIf(false)
             binding.toolbar.title = getString(R.string.selected_count, s.selected.size)
             val chosen = vm.selectedEntries()
             val one = if (chosen.size == 1) chosen[0] else null
@@ -651,7 +666,8 @@ class MainActivity : AppCompatActivity() {
             }
         } else {
             val inFolder = s.location is Location.Dir
-            binding.toolbar.title = tabTitle(s.location)
+            binding.toolbar.title = if (inFolder) "" else tabTitle(s.location)
+            binding.pathScroll.showIf(inFolder)
             val viewItem = menu.findItem(R.id.actView)
             viewItem.setIcon(if (s.grid) R.drawable.ic_list else R.drawable.ic_grid)
             viewItem.setTitle(if (s.grid) R.string.view_list else R.string.view_grid)
@@ -707,12 +723,23 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun showPage(target: Int) {
+        if (target != page && target != 2) {
+            binding.pageHost.alpha = 0f
+            binding.pageHost.animate().alpha(1f).setDuration(220L).start()
+        }
         page = target
         binding.pageHost.showIf(target != 2)
         if (target == 1) home.showRecent(Prefs.advanced(this), vm.state.value.bookmarks.toList())
         if (target == 0) home.showClean()
         listOf(binding.tabClean, binding.tabRecent, binding.tabFiles).forEachIndexed { i, b ->
             val attr = if (i == target) androidx.appcompat.R.attr.colorPrimary else com.google.android.material.R.attr.colorOnSurfaceVariant
+            val px = resources.displayMetrics.density
+            b.background = if (i != target) null else android.graphics.drawable.InsetDrawable(
+                android.graphics.drawable.GradientDrawable().apply {
+                    cornerRadius = 40 * px
+                    val accent = com.google.android.material.color.MaterialColors.getColor(b, androidx.appcompat.R.attr.colorPrimary)
+                    setColor(androidx.core.graphics.ColorUtils.setAlphaComponent(accent, 0x30))
+                }, (10 * px).toInt(), (9 * px).toInt(), (10 * px).toInt(), (9 * px).toInt())
             b.imageTintList = android.content.res.ColorStateList.valueOf(com.google.android.material.color.MaterialColors.getColor(b, attr))
         }
         applyAdvanced()
@@ -741,7 +768,9 @@ class MainActivity : AppCompatActivity() {
         // Everyday mode keeps the drawer short: these already live on the Home and Clean pages.
         listOf(binding.navRecent, binding.navDownloads, binding.navLarge, binding.navTrash, binding.navJunk, binding.navStorage)
             .forEach { it.showIf(on) }
-        listOf(R.id.homeRowTop, R.id.homeRowBottom).forEach { findViewById<View>(it)?.showIf(on) }
+        binding.secQuick.showIf(on)
+        binding.secTools.showIf(on)
+        listOf(R.id.homeRoot, R.id.homeRowTop, R.id.homeRowBottom).forEach { findViewById<View>(it)?.showIf(on) }
         binding.selectBar.showIf(selecting)
         if (selecting) {
             listOf(binding.sShare to R.id.actShare, binding.sCopy to R.id.actCopy, binding.sMove to R.id.actCut, binding.sDelete to R.id.actDelete)

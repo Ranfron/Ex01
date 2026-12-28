@@ -543,4 +543,8 @@
 <string name="pick_failed">Delete nahi hui: %d</string>
 <string name="all_good">Sab theek hai</string>
 <string name="clean_up">Safai karein</string>
+<string name="st_available_of">%2$s me se %1$s khali</string>
+<string name="st_used">Use hua</string>
+<string name="st_other">Baaki</string>
+<string name="st_free">Khali</string>
 </resources>

@@ -48,6 +48,7 @@
         <item name="shapeAppearanceCornerLarge">@style/ShapeAppearance.App.Large</item>
 
         <!-- The same menus, progress bars and switches on every screen -->
+        <item name="materialCardViewStyle">@style/Widget.App.CardSoft</item>
         <item name="popupMenuStyle">@style/Widget.App.PopupMenu</item>
         <item name="actionOverflowMenuStyle">@style/Widget.App.PopupMenu.Overflow</item>
         <item name="linearProgressIndicatorStyle">@style/Widget.App.Progress</item>
@@ -80,4 +81,7 @@
         <item name="colorSurfaceContainerLowest">@color/amoled_background</item>
     </style>
 
+    <style name="Widget.App.CardSoft" parent="Widget.Material3.CardView.Filled">
+        <item name="shapeAppearance">@style/ShapeAppearance.App.Large</item>
+    </style>
 </resources>

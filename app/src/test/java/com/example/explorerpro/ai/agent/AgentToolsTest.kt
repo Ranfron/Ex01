@@ -27,7 +27,8 @@ class AgentToolsTest {
     fun aPathOutsideTheStorageIsRefused() {
         val guard = PathGuard(tmp.root.canonicalFile)
         assertThrows(SecurityException::class.java) { guard.resolve("../secret.txt") }
-        assertThrows(SecurityException::class.java) { guard.resolve("/etc/passwd") }
+        // an absolute path is taken as relative to the shared storage, so it stays inside it
+        assertTrue(guard.resolve("/etc/passwd").path.startsWith(tmp.root.canonicalPath + File.separator))
         assertEquals(tmp.root.canonicalPath, guard.resolve("").path)
     }
 

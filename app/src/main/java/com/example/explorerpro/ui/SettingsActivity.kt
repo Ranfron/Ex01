@@ -98,6 +98,8 @@ class SettingsActivity : AppCompatActivity() {
         setupAccentPicker()
         setupAmoled()
         binding.swHidden.setOnCheckedChangeListener { _, checked -> Prefs.setShowHidden(this, checked) }
+        binding.swAdvanced.isChecked = Prefs.advanced(this)
+        binding.swAdvanced.setOnCheckedChangeListener { _, checked -> Prefs.setAdvanced(this, checked) }
         binding.swThumbs.setOnCheckedChangeListener { _, checked -> Prefs.setThumbs(this, checked) }
         binding.swConfirmDelete.setOnCheckedChangeListener { _, checked -> Prefs.setConfirmDelete(this, checked) }
         binding.swFoldersFirst.setOnCheckedChangeListener { _, checked -> Prefs.setFoldersFirst(this, checked) }

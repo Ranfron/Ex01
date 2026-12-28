@@ -529,4 +529,17 @@
     <string name="stream_only">यह आइटम आर्काइव के अंदर से चल रहा है; इस क्रिया के लिए फ़ोन पर फ़ाइल चाहिए।</string>
     <string name="tag_multi">%1$d गाने</string>
     <string name="tag_differs">चुने गए गानों में अलग-अलग</string>
+    <string name="adv_mode">एडवांस टूल दिखाएँ</string>
+    <string name="more_tools">और टूल</string>
+    <string name="less_tools">कम टूल</string>
+    <string name="quick_access">झटपट पहुँच</string>
+    <string name="grp_clean">सफ़ाई और व्यवस्था</string>
+    <string name="grp_protect">कंप्रेस और सुरक्षा</string>
+    <string name="grp_more">और</string>
+    <string name="grp_adv">एडवांस</string>
+<string name="dark_mode">डार्क मोड</string>
+<plurals name="row_items"><item quantity="one">%d आइटम</item><item quantity="other">%d आइटम</item></plurals>
+<string name="pick_trash_note">फ़ाइलें ट्रैश में जाएँगी, वापस लाई जा सकती हैं।</string>
+<string name="pick_failed">डिलीट नहीं हुईं: %d</string>
+<string name="all_good">सब ठीक है</string>
 </resources>

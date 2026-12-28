@@ -50,7 +50,7 @@ class ObbInstallerTest {
         val target = File(root, "Android/obb/com.example.game/main.7.com.example.game.obb")
         assertTrue(target.isFile)
         assertEquals(4096, target.length())
-        assertFalse(target.parentFile.listFiles()!!.any { it.name.startsWith(".") })
+        assertFalse(target.parentFile!!.listFiles()!!.any { it.name.startsWith(".") })
     }
 
     @Test

@@ -3,6 +3,7 @@
 
 package com.example.explorerpro.ui
 
+import kotlinx.coroutines.launch
 import android.content.res.ColorStateList
 import androidx.core.graphics.ColorUtils
 import androidx.core.view.ViewCompat
@@ -58,6 +59,7 @@ class FileAdapter(
         val icon: ImageView = view.findViewById(R.id.ivIcon)
         val name: TextView = view.findViewById(R.id.tvName)
         val info: TextView = view.findViewById(R.id.tvInfo)
+        val chevron: TextView? = view.findViewById(R.id.tvChevron)
         val check: ImageView = view.findViewById(R.id.ivCheck)
         val iconPadding: Int = icon.paddingLeft
         var job: Job? = null
@@ -103,6 +105,7 @@ class FileAdapter(
         holder.boundPath = e.path
         holder.name.text = e.name
         holder.info.text = infoText(e)
+        showCount(holder, e)
         // the line no longer says "Folder" (the icon does), so a screen reader hears it from the icon
         holder.icon.importantForAccessibility =
             if (e.dir) View.IMPORTANT_FOR_ACCESSIBILITY_YES else View.IMPORTANT_FOR_ACCESSIBILITY_NO
@@ -126,6 +129,24 @@ class FileAdapter(
     }
 
     /** Size (once known) and date, path or note. A folder is told apart by its icon, so no word for it here. */
+    private val counts = HashMap<String, Int>()
+    private val scope = kotlinx.coroutines.MainScope()
+
+    /** Adds "12 items" to a folder row, counted off the main thread. */
+    private fun showCount(holder: Holder, e: Entry) {
+        val key = e.path + e.modified
+        holder.info.tag = key
+        val folder = e.localFileOrNull ?: return
+        if (!e.dir || showPath || e.note != null) return
+        scope.launch {
+            val n = counts[key] ?: kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { folder.list()?.size } ?: return@launch
+            counts[key] = n
+            if (holder.info.tag == key) {
+                holder.info.text = holder.info.resources.getQuantityString(R.plurals.row_items, n, n) + "  |  " + infoText(e)
+            }
+        }
+    }
+
     private fun infoText(e: Entry): String {
         val size = if (e.dir && e.size <= 0L) null else Formatters.size(e.size)
         val tail = when {
@@ -134,13 +155,14 @@ class FileAdapter(
             else -> Formatters.date(e.modified)
         }
         val group = if (e.group > 0) "#${e.group} • " else ""
-        return group + listOfNotNull(size, tail.takeIf { it.isNotEmpty() }).joinToString(" • ")
+        return group + listOfNotNull(size, tail.takeIf { it.isNotEmpty() }).joinToString("  |  ")
     }
 
     private fun bindSelection(holder: Holder, e: Entry) {
         val on = e.path in selected
         holder.itemView.isActivated = on
         holder.check.showIf(on)
+        holder.chevron?.showIf(e.dir && selected.isEmpty())
     }
 
     private fun bindIcon(holder: Holder, e: Entry) {

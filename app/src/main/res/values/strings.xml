@@ -534,4 +534,17 @@
     <string name="stream_only">This item plays from inside an archive; this action needs a file on the phone.</string>
     <string name="tag_multi">%1$d songs</string>
     <string name="tag_differs">Different in the selected songs</string>
+    <string name="adv_mode">Show advanced tools</string>
+    <string name="more_tools">More tools</string>
+    <string name="less_tools">Fewer tools</string>
+    <string name="quick_access">Quick access</string>
+    <string name="grp_clean">Clean and organise</string>
+    <string name="grp_protect">Compress and protect</string>
+    <string name="grp_more">More</string>
+    <string name="grp_adv">Advanced</string>
+<string name="dark_mode">Dark mode</string>
+<plurals name="row_items"><item quantity="one">%d item</item><item quantity="other">%d items</item></plurals>
+<string name="pick_trash_note">They move to Trash, so you can restore them.</string>
+<string name="pick_failed">Could not delete: %d</string>
+<string name="all_good">Everything looks good</string>
 </resources>

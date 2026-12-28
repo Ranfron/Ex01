@@ -110,6 +110,9 @@ object Prefs {
         sp(context).edit().putBoolean("grid", value).apply()
     }
 
+    fun advanced(context: Context): Boolean = sp(context).getBoolean("advanced", false)
+    fun setAdvanced(context: Context, value: Boolean) = sp(context).edit().putBoolean("advanced", value).apply()
+
     fun showHidden(context: Context): Boolean = sp(context).getBoolean("hidden", false)
 
     fun setShowHidden(context: Context, value: Boolean) {

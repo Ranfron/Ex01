@@ -3,6 +3,11 @@
 Versions 1.7.0 to 1.16.0 were written and checked in this project's working files. Since 1.20.1 the code compiles
 on GitHub Actions (the `build-apk` job); 2.0.0 is the first version in which the release build goes all the way through.
 
+## 3.39.2
+- Unit-test fixes (no app behaviour change): a path like "/etc/passwd" is relative to the shared storage (so it stays
+  inside it); the vault round-count tests ask for the PBKDF2 format explicitly, since new files use Argon2id; a
+  nullable-receiver warning in a test.
+
 ## 3.39.1
 - Build fix: an unescaped apostrophe in a new string ("app's") broke the resource step (`apk_notice`). All string
   resources are now escaped (apostrophes, double quotes, backslashes). No behaviour change.

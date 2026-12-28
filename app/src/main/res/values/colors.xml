@@ -50,7 +50,7 @@
     <color name="badge_neutral">#FFE9EDF6</color>
 
     <!-- File type colours (icons in the file list) -->
-    <color name="kind_folder">#FF8A5A00</color>
+    <color name="kind_folder">#FFE89A1C</color>
     <color name="kind_image">#FF1E7A43</color>
     <color name="kind_video">#FF7E57C2</color>
     <color name="kind_audio">#FFC2185B</color>

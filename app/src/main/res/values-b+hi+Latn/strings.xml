@@ -529,4 +529,17 @@
     <string name="stream_only">Yeh item archive ke andar se chal raha hai; is action ke liye phone par file chahiye.</string>
     <string name="tag_multi">%1$d gaane</string>
     <string name="tag_differs">Chune gaano mein alag-alag</string>
+    <string name="adv_mode">Advanced tools dikhayein</string>
+    <string name="more_tools">Aur tools</string>
+    <string name="less_tools">Kam tools</string>
+    <string name="quick_access">Quick access</string>
+    <string name="grp_clean">Safai aur organise</string>
+    <string name="grp_protect">Compress aur protect</string>
+    <string name="grp_more">Aur</string>
+    <string name="grp_adv">Advanced</string>
+<string name="dark_mode">Dark mode</string>
+<plurals name="row_items"><item quantity="one">%d item</item><item quantity="other">%d items</item></plurals>
+<string name="pick_trash_note">Files Trash me jayengi, wapas la sakte hain.</string>
+<string name="pick_failed">Delete nahi hui: %d</string>
+<string name="all_good">Sab theek hai</string>
 </resources>

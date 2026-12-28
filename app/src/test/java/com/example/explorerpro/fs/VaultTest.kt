@@ -161,7 +161,7 @@ class VaultTest {
         val typed = encrypt(src)
         assertEquals(Vault.ROUNDS, roundsIn(typed))
         assertTrue(Vault.ROUNDS >= 600_000)
-        val keyed = File(folder.root, "r.key.epro").also { Vault.encrypt(src, it, password.copyOf(), quiet, Vault.KEY_ROUNDS) }
+        val keyed = File(folder.root, "r.key.epro").also { Vault.encrypt(src, it, password.copyOf(), quiet, Vault.KEY_ROUNDS, kdf = Vault.Kdf.PBKDF2) }
         assertEquals(Vault.KEY_ROUNDS, roundsIn(keyed))
     }
 
@@ -180,8 +180,8 @@ class VaultTest {
     fun aRoundCountOutOfRangeIsRefusedBeforeAnythingIsWritten() {
         val src = plain("bad.bin", 10)
         val dst = File(folder.root, "bad.epro")
-        fails<IllegalArgumentException> { Vault.encrypt(src, dst, password.copyOf(), quiet, 0) }
-        fails<IllegalArgumentException> { Vault.encrypt(src, dst, password.copyOf(), quiet, 50_000_000) }
+        fails<IllegalArgumentException> { Vault.encrypt(src, dst, password.copyOf(), quiet, 0, kdf = Vault.Kdf.PBKDF2) }
+        fails<IllegalArgumentException> { Vault.encrypt(src, dst, password.copyOf(), quiet, 50_000_000, kdf = Vault.Kdf.PBKDF2) }
         assertFalse(dst.exists())
     }
 }

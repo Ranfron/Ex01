@@ -123,6 +123,7 @@ class MainActivity : AppCompatActivity() {
         setupGridPinch()
         setupFastScroll()
         binding.rvFiles.adapter = adapter
+        binding.rvFiles.addItemDecoration(RowDivider(resources.displayMetrics.density))
         binding.rvFiles.setHasFixedSize(true)
         binding.rvFiles.setItemViewCacheSize(16)
         (binding.rvFiles.itemAnimator as? SimpleItemAnimator)?.supportsChangeAnimations = false // selecting must not flash
@@ -153,6 +154,8 @@ class MainActivity : AppCompatActivity() {
             }
         }
         if (savedInstanceState == null) handleIntent(intent)
+        val fresh = savedInstanceState == null && intent.action == Intent.ACTION_MAIN && intent.extras == null
+        showPage(savedInstanceState?.getInt("page", 2) ?: if (fresh && com.example.explorerpro.util.AllFiles.granted(this)) 1 else 2)
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -303,13 +306,56 @@ class MainActivity : AppCompatActivity() {
                 storageHome?.refresh(force = false)
             }
         })
+        binding.navVault.setOnClickListener {
+            binding.drawer.closeDrawer(GravityCompat.START)
+            openVault()
+        }
+        binding.navMore.setOnClickListener {
+            val open = binding.moreTools.visibility != View.VISIBLE
+            binding.moreTools.showIf(open)
+            binding.navMore.setText(if (open) R.string.less_tools else R.string.more_tools)
+        }
+        home = HomePages(this, binding.pageHost,
+            { c -> go { openCategory(c) } },
+            { path -> go { openFolder(path) } },
+            { e -> onEntryClick(e) },
+            { id ->
+                when (id) {
+                    0 -> { renderDrawer(); binding.drawer.openDrawer(GravityCompat.START) }
+                    R.id.navSimilar, R.id.navStorage, R.id.navApps -> findViewById<View>(id).performClick()
+                    else -> go { findViewById<View>(id).performClick() }
+                }
+            })
+        binding.btnMenu.setOnClickListener { renderDrawer(); binding.drawer.openDrawer(GravityCompat.START) }
+        binding.tabClean.setOnClickListener { showPage(0) }
+        binding.tabRecent.setOnClickListener { showPage(1) }
+        binding.tabFiles.setOnClickListener { fromHome = null; showPage(2) }
+        binding.btnFind.setOnClickListener { showPage(2); tapMenu(R.id.actSearch) }
+        binding.bView.setOnClickListener { tapMenu(R.id.actView) }
+        binding.bSearch.setOnClickListener { tapMenu(R.id.actSearch) }
+        binding.bAll.setOnClickListener { vm.selectAll() }
+        binding.bNew.setOnClickListener { showNewDialog() }
+        binding.bTab.setOnClickListener { vm.newTab() }
+        binding.bRefresh.setOnClickListener { tapMenu(R.id.actRefresh) }
+        binding.bDual.setOnClickListener { tapMenu(R.id.actDualPane) }
+        binding.bTerm.setOnClickListener { binding.navTerminal.performClick() }
+        binding.swDrawerAdv.isChecked = Prefs.advanced(this)
+        binding.swDrawerAdv.setOnCheckedChangeListener { _, checked -> Prefs.setAdvanced(this, checked); showPage(page) }
+        listOf(binding.sShare to R.id.actShare, binding.sCopy to R.id.actCopy, binding.sMove to R.id.actCut, binding.sDelete to R.id.actDelete)
+            .forEach { (button, id) -> button.setOnClickListener { tapMenu(id) } }
+        binding.sMore.setOnClickListener { binding.toolbar.showOverflowMenu() }
+        val night = android.content.res.Configuration.UI_MODE_NIGHT_MASK
+        binding.swDrawerAdv.isSaveEnabled = false
+        binding.swDark.isSaveEnabled = false
+        binding.swDark.isChecked = resources.configuration.uiMode and night == android.content.res.Configuration.UI_MODE_NIGHT_YES
+        binding.swDark.setOnCheckedChangeListener { _, dark ->
+            val delegate = androidx.appcompat.app.AppCompatDelegate.MODE_NIGHT_YES
+            val mode = if (dark) delegate else androidx.appcompat.app.AppCompatDelegate.MODE_NIGHT_NO
+            Prefs.setThemeMode(this, mode)
+            androidx.appcompat.app.AppCompatDelegate.setDefaultNightMode(mode)
+        }
+        applyAdvanced()
         binding.navRecent.setOnClickListener { openCategory(Category.RECENT) }
-        binding.navImages.setOnClickListener { openCategory(Category.IMAGES) }
-        binding.navVideos.setOnClickListener { openCategory(Category.VIDEOS) }
-        binding.navAudio.setOnClickListener { openCategory(Category.AUDIO) }
-        binding.navDocs.setOnClickListener { openCategory(Category.DOCS) }
-        binding.navArchives.setOnClickListener { openCategory(Category.ARCHIVES) }
-        binding.navApks.setOnClickListener { openCategory(Category.APKS) }
         binding.navLarge.setOnClickListener { openCategory(Category.LARGE) }
         binding.navDownloads.setOnClickListener { openFolder(File(Volumes.primaryRoot(), "Download").path) }
         binding.navServer.setOnClickListener {
@@ -416,10 +462,19 @@ class MainActivity : AppCompatActivity() {
                 val s = vm.state.value
                 if (binding.drawer.isDrawerOpen(GravityCompat.START)) {
                     binding.drawer.closeDrawer(GravityCompat.START)
+                } else if (page != 2 && home.clearPicked()) {
+                    // the selection on Home or Clean was dropped
+                } else if (page == 0) {
+                    showPage(1)
+                } else if (page == 1) {
+                    finish()
                 } else if (s.selected.isNotEmpty()) {
                     vm.clearSelection()
                 } else if (s.query != null) {
                     vm.endSearch()
+                } else if (s.location.encode() == fromHome) {
+                    fromHome = null
+                    showPage(1)
                 } else if (!vm.goUp()) {
                     finish()
                 }
@@ -450,6 +505,8 @@ class MainActivity : AppCompatActivity() {
 
         renderToolbar(s, selecting)
         renderSearchBar(s, prev, searching)
+        if (prev != null && prev.location != s.location) showPage(2)
+        applyAdvanced()
         renderTabs(s)
         renderPath(s)
 
@@ -542,6 +599,7 @@ class MainActivity : AppCompatActivity() {
             binding.toolbar.inflateMenu(if (selecting) R.menu.menu_selection else R.menu.menu_main)
             binding.toolbar.setNavigationIcon(if (selecting) R.drawable.ic_close else R.drawable.ic_menu)
             binding.toolbar.setNavigationContentDescription(if (selecting) R.string.close else R.string.nav_open)
+            if (!selecting) binding.toolbar.navigationIcon = null
         }
         val menu = binding.toolbar.menu
         if (selecting) {
@@ -631,6 +689,86 @@ class MainActivity : AppCompatActivity() {
             menu.findItem(R.id.actSelectJunk).isVisible = s.location is Location.Junk
             menu.findItem(R.id.actSearch).isVisible = s.location !is Location.Dupes && s.location !is Location.Junk
         }
+        applyAdvanced()
+    }
+
+    private lateinit var home: HomePages
+    private var page = 2 // 0 = clean, 1 = home, 2 = files
+    private var fromHome: String? = null
+
+    private fun tapMenu(id: Int) {
+        binding.toolbar.menu.findItem(id)?.let { onMenuItem(it) }
+    }
+
+    private fun go(open: () -> Unit) {
+        open()
+        showPage(2)
+        fromHome = vm.state.value.location.encode()
+    }
+
+    private fun showPage(target: Int) {
+        page = target
+        binding.pageHost.showIf(target != 2)
+        if (target == 1) home.showRecent(Prefs.advanced(this), vm.state.value.bookmarks.toList())
+        if (target == 0) home.showClean()
+        listOf(binding.tabClean, binding.tabRecent, binding.tabFiles).forEachIndexed { i, b ->
+            val attr = if (i == target) androidx.appcompat.R.attr.colorPrimary else com.google.android.material.R.attr.colorOnSurfaceVariant
+            b.imageTintList = android.content.res.ColorStateList.valueOf(com.google.android.material.color.MaterialColors.getColor(b, attr))
+        }
+        applyAdvanced()
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putInt("page", page) // a theme change recreates the screen; stay where we were
+    }
+
+    override fun onRestart() {
+        super.onRestart()
+        if (page != 2) showPage(page) // files may have changed while we were away
+    }
+
+    private fun openVault() {
+        binding.toolbar.menu.findItem(R.id.actVault)?.let { onMenuItem(it) }
+    }
+
+    /** Keeps everyday screens simple: expert tools show only when switched on in Settings. */
+    private fun applyAdvanced() {
+        val on = Prefs.advanced(this)
+        val st = vm.state.value
+        val selecting = st.selected.isNotEmpty()
+        binding.swDrawerAdv.isChecked = on
+        // Everyday mode keeps the drawer short: these already live on the Home and Clean pages.
+        listOf(binding.navRecent, binding.navDownloads, binding.navLarge, binding.navTrash, binding.navJunk, binding.navStorage)
+            .forEach { it.showIf(on) }
+        listOf(R.id.homeRowTop, R.id.homeRowBottom).forEach { findViewById<View>(it)?.showIf(on) }
+        binding.selectBar.showIf(selecting)
+        if (selecting) {
+            listOf(binding.sShare to R.id.actShare, binding.sCopy to R.id.actCopy, binding.sMove to R.id.actCut, binding.sDelete to R.id.actDelete)
+                .forEach { (button, id) ->
+                    val item = binding.toolbar.menu.findItem(id)
+                    button.showIf(item?.isVisible == true)
+                    button.text = item?.title
+                }
+        }
+        binding.topNav.showIf(!selecting)
+        binding.tabRow.showIf(page == 2 && (on || st.tabs.size > 1))
+        binding.bottomBar.showIf(on && page == 2 && !selecting)
+        binding.advancedTools.showIf(on)
+        val menu = binding.toolbar.menu
+        // These stay reachable elsewhere: the + button, the tab close icon, the drawer.
+        listOf(R.id.actNewFolder, R.id.actNewFile, R.id.actCloseTab, R.id.actVault, R.id.actSearch)
+            .forEach { menu.findItem(it)?.isVisible = false }
+        if (!on) listOf(R.id.actDualPane, R.id.actAiAgent).forEach { menu.findItem(it)?.isVisible = false }
+        if (on) listOf(R.id.actDualPane, R.id.actAiAgent).forEach { menu.findItem(it)?.isVisible = true }
+        listOf(R.id.grpClean, R.id.grpMore, R.id.grpProtect, R.id.grpAdv).forEach { id ->
+            menu.findItem(id)?.let { it.isVisible = it.subMenu?.hasVisibleItems() == true && (id != R.id.grpAdv || on) }
+        }
+    }
+
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        if (hasFocus) applyAdvanced()
     }
 
     private fun renderSearchBar(s: MainViewModel.State, prev: MainViewModel.State?, searching: Boolean) {

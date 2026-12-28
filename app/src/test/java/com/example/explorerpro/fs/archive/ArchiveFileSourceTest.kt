@@ -135,6 +135,8 @@ class ArchiveFileSourceTest {
         assertEquals(1, source.list("/").size)
         val other = File(tmp.root, "x.txt").apply { writeText("x") }
         Tar.create(listOf(other), file, Tar.Packing.NONE, FileOps.NoTicker)
+        // Both tars are the same size, so make sure the time differs even on a fast machine.
+        file.setLastModified(file.lastModified() + 5_000)
         assertEquals(listOf("x.txt"), source.list("/").map { it.name })
     }
 }

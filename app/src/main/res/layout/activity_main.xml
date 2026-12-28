@@ -407,7 +407,7 @@
                 android:layout_height="wrap_content"
                 android:orientation="vertical" />
 
-            <TextView style="@style/Widget.App.DrawerSection" android:text="@string/quick_access" />
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" style="@style/Widget.App.DrawerSection" android:text="@string/quick_access" />
             <TextView
                 android:id="@+id/navRecent"
                 style="@style/Widget.App.DrawerItem"
@@ -429,7 +429,7 @@
                 android:layout_height="wrap_content"
                 android:drawableStart="@drawable/ic_stats"
                 android:text="@string/cat_large" />
-<TextView android:id="@+id/navVault" style="@style/Widget.App.DrawerItem" android:drawableStart="@drawable/ic_archive" android:text="@string/vault_menu" />
+<TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:id="@+id/navVault" style="@style/Widget.App.DrawerItem" android:drawableStart="@drawable/ic_archive" android:text="@string/vault_menu" />
             <TextView
                 android:id="@+id/navTrash"
                 style="@style/Widget.App.DrawerItem"
@@ -437,7 +437,7 @@
                 android:layout_height="wrap_content"
                 android:drawableStart="@drawable/ic_delete"
                 android:text="@string/tool_trash" />
-<TextView style="@style/Widget.App.DrawerSection" android:text="@string/tools" />
+<TextView android:layout_width="match_parent" android:layout_height="wrap_content" style="@style/Widget.App.DrawerSection" android:text="@string/tools" />
             <TextView
                 android:id="@+id/navJunk"
                 style="@style/Widget.App.DrawerItem"
@@ -480,7 +480,7 @@
                 android:layout_height="wrap_content"
                 android:drawableStart="@drawable/ic_share"
                 android:text="@string/tool_nearby" />
-<TextView android:id="@+id/navMore" style="@style/Widget.App.DrawerItem" android:drawableStart="@drawable/ic_add" android:text="@string/more_tools" />
+<TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:id="@+id/navMore" style="@style/Widget.App.DrawerItem" android:drawableStart="@drawable/ic_add" android:text="@string/more_tools" />
 <LinearLayout android:id="@+id/moreTools" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:visibility="gone">
             <TextView
                 android:id="@+id/navDupes"

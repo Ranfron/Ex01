@@ -18,6 +18,7 @@
 <ImageButton android:id="@+id/tabFiles" android:layout_width="0dp" android:layout_height="56dp" android:layout_weight="1" android:background="?attr/selectableItemBackgroundBorderless" android:src="@drawable/ic_folder_open" android:contentDescription="@string/storage" app:tint="?attr/colorOnSurfaceVariant" />
 <ImageButton android:id="@+id/btnFind" android:layout_width="0dp" android:layout_height="56dp" android:layout_weight="1" android:background="?attr/selectableItemBackgroundBorderless" android:src="@drawable/ic_search" android:contentDescription="@string/search" app:tint="?attr/colorOnSurfaceVariant" />
 </LinearLayout>
+<View android:layout_width="match_parent" android:layout_height="1dp" android:background="?android:attr/listDivider" />
 <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1">
 <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical">
 

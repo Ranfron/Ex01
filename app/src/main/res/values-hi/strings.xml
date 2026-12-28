@@ -542,4 +542,5 @@
 <string name="pick_trash_note">फ़ाइलें ट्रैश में जाएँगी, वापस लाई जा सकती हैं।</string>
 <string name="pick_failed">डिलीट नहीं हुईं: %d</string>
 <string name="all_good">सब ठीक है</string>
+<string name="clean_up">सफ़ाई करें</string>
 </resources>

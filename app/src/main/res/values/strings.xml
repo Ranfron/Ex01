@@ -547,4 +547,5 @@
 <string name="pick_trash_note">They move to Trash, so you can restore them.</string>
 <string name="pick_failed">Could not delete: %d</string>
 <string name="all_good">Everything looks good</string>
+<string name="clean_up">Clean up</string>
 </resources>

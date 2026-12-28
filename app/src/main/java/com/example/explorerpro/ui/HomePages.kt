@@ -96,6 +96,7 @@ class HomePages(
     }
 
     private fun section(body: LinearLayout, title: Int, category: Category) {
+        gap(body)
         val box = column()
         box.addView(row(null, a.getString(title), null) { onCategory(category) })
         val wait = ProgressBar(a)
@@ -116,6 +117,11 @@ class HomePages(
         text = t; textSize = size; setTextColor(ink); alpha = if (dim) 0.65f else 1f
         maxLines = 1; ellipsize = android.text.TextUtils.TruncateAt.MIDDLE
     }
+
+    /** The wide band that separates sections. */
+    private fun gap(body: LinearLayout) = body.addView(
+        View(a).apply { setBackgroundColor(ink and 0x00FFFFFF or 0x12000000) },
+        LinearLayout.LayoutParams(-1, dp(8)).apply { setMargins(-dp(16), dp(12), -dp(16), dp(4)) })
 
     private fun column() = LinearLayout(a).apply { orientation = LinearLayout.VERTICAL }
 
@@ -188,6 +194,7 @@ class HomePages(
                 }
             })
         }
+        gap(body)
         Volumes.list(a).forEach { v ->
             val total = v.root.totalSpace
             if (total <= 0L) return@forEach
@@ -200,6 +207,7 @@ class HomePages(
                 body.addView(row(icon(R.drawable.ic_folder_open, 0xFFF5A623.toInt(), 40, false), File(p).name, null) { onFolder(p) })
             }
         }
+        gap(body)
         val recent = column()
         recent.addView(text(a.getString(R.string.scanning), 13f, true))
         body.addView(recent)
@@ -259,9 +267,13 @@ class HomePages(
                 addView(text("${(part * 100).toInt()}%", 40f))
                 addView(text(a.getString(R.string.storage_used_of, Formatters.size(used), Formatters.size(total)), 12f, true))
             }, FrameLayout.LayoutParams(-2, -2, Gravity.CENTER))
-        }, LinearLayout.LayoutParams(dp(200), dp(200)).apply { gravity = Gravity.CENTER_HORIZONTAL })
+        }, LinearLayout.LayoutParams(dp(220), dp(220)).apply { gravity = Gravity.CENTER_HORIZONTAL })
+        body.addView(text(a.getString(R.string.storage), 18f).apply {
+            setTextColor(blue); gravity = Gravity.CENTER; setPadding(0, dp(12), 0, 0)
+        })
         body.addView(MaterialButton(a).apply {
-            setText(R.string.tool_junk)
+            textSize = 17f
+            setText(R.string.clean_up)
             setOnClickListener { onTool(R.id.navJunk) }
         }, LinearLayout.LayoutParams(-1, dp(56)).apply { topMargin = dp(24); bottomMargin = dp(16) })
         val s = StorageSnapshots.load(a)

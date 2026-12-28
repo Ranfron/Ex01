@@ -542,4 +542,5 @@
 <string name="pick_trash_note">Files Trash me jayengi, wapas la sakte hain.</string>
 <string name="pick_failed">Delete nahi hui: %d</string>
 <string name="all_good">Sab theek hai</string>
+<string name="clean_up">Safai karein</string>
 </resources>

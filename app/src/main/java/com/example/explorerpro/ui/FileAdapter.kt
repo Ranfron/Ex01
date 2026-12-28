@@ -169,10 +169,10 @@ class FileAdapter(
         val context = holder.itemView.context
         val icon = holder.icon
         if (icon is SquareImageView) {
-            icon.inset = 0.27f // a grid tile: the icon grows with the tile
+            icon.inset = if (e.dir) 0.14f else 0.27f // a grid tile: the icon grows with the tile
             icon.scaleType = ImageView.ScaleType.FIT_CENTER
         } else {
-            val pad = holder.iconPadding
+            val pad = if (e.dir) holder.iconPadding / 5 else holder.iconPadding
             icon.setPadding(pad, pad, pad, pad)
             icon.scaleType = ImageView.ScaleType.CENTER_INSIDE
         }
@@ -183,7 +183,7 @@ class FileAdapter(
         // A labelled file gets its badge in the label colour; the others keep the colour of their kind.
         val label = labels[e.path]
         val badge = if (label != null) FileLabels.colorOf(label) else kindColor
-        val strength = if (label != null) 0x66 else 0x26
+        val strength = if (label != null) 0x66 else if (e.dir) 0 else 0x26
         ViewCompat.setBackgroundTintList(icon, ColorStateList.valueOf(ColorUtils.setAlphaComponent(badge, strength)))
         if (!thumbs || e.virtual || !e.isLocal || !Thumbs.supports(e.kind)) return
 

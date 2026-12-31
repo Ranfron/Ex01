@@ -107,6 +107,10 @@ dependencies {
     implementation("androidx.activity:activity:1.12.3")
     implementation("androidx.lifecycle:lifecycle-viewmodel:2.10.0")
     implementation("androidx.recyclerview:recyclerview:1.4.0")
+    // Video player. The FFmpeg decoder (GPL-3.0) adds EAC3, AC3 and DTS; its version must match Media3.
+    implementation("androidx.media3:media3-exoplayer:1.9.0")
+    implementation("androidx.media3:media3-ui:1.9.0")
+    implementation("org.jellyfin.media3:media3-ffmpeg-decoder:1.9.0+1")
     implementation("com.google.android.material:material:1.13.0")
     // StateFlow / Dispatchers.Main (view model, file operations)
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.2")

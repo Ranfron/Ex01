@@ -14,34 +14,34 @@
       <item android:id="@+id/sortFolderOnly" android:checkable="true" android:title="@string/sort_folder_only" />
     </menu>
   </item>
-  <item android:id="@+id/actHidden" android:checkable="true" android:title="@string/show_hidden" app:showAsAction="never" />
-  <item android:id="@+id/actBookmark" android:title="@string/bookmark_add" app:showAsAction="never" />
-  <item android:id="@+id/actExtractAll" android:title="@string/extract_all" app:showAsAction="never" />
-  <item android:id="@+id/actEmptyTrash" android:title="@string/trash_empty_action" app:showAsAction="never" />
-  <item android:id="@+id/actSelectDupes" android:title="@string/select_dupes" app:showAsAction="never" />
-  <item android:id="@+id/actSelectJunk" android:title="@string/select_junk" app:showAsAction="never" />
-  <item android:id="@+id/grpClean" android:title="@string/grp_clean">
+  <item android:id="@+id/actBookmark" android:title="@string/bookmark_add" app:showAsAction="never" android:icon="@drawable/ic_bookmark" app:iconTint="?attr/colorOnSurfaceVariant" />
+  <item android:id="@+id/actHidden" android:checkable="true" android:title="@string/show_hidden" app:showAsAction="never" android:icon="@drawable/ic_file" app:iconTint="?attr/colorOnSurfaceVariant" />
+  <item android:id="@+id/actExtractAll" android:title="@string/extract_all" app:showAsAction="never" android:icon="@drawable/ic_archive" app:iconTint="?attr/colorOnSurfaceVariant" />
+  <item android:id="@+id/actEmptyTrash" android:title="@string/trash_empty_action" app:showAsAction="never" android:icon="@drawable/ic_delete" app:iconTint="?attr/colorOnSurfaceVariant" />
+  <item android:id="@+id/actSelectDupes" android:title="@string/select_dupes" app:showAsAction="never" android:icon="@drawable/ic_check_circle" app:iconTint="?attr/colorOnSurfaceVariant" />
+  <item android:id="@+id/actSelectJunk" android:title="@string/select_junk" app:showAsAction="never" android:icon="@drawable/ic_check_circle" app:iconTint="?attr/colorOnSurfaceVariant" />
+  <item android:id="@+id/grpClean" android:title="@string/grp_clean" android:icon="@drawable/ic_clean" app:iconTint="?attr/colorOnSurfaceVariant">
     <menu>
-      <item android:id="@+id/actFindJunk" android:title="@string/find_junk" app:showAsAction="never" />
-      <item android:id="@+id/actFindDupes" android:title="@string/find_dupes" app:showAsAction="never" />
-      <item android:id="@+id/actOrganize" android:title="@string/organize_menu" app:showAsAction="never" />
-      <item android:id="@+id/actFolderSizes" android:title="@string/folder_sizes" app:showAsAction="never" />
+      <item android:id="@+id/actFindJunk" android:title="@string/find_junk" app:showAsAction="never" android:icon="@drawable/ic_clean" app:iconTint="?attr/colorOnSurfaceVariant" />
+      <item android:id="@+id/actFindDupes" android:title="@string/find_dupes" app:showAsAction="never" android:icon="@drawable/ic_copy" app:iconTint="?attr/colorOnSurfaceVariant" />
+      <item android:id="@+id/actOrganize" android:title="@string/organize_menu" app:showAsAction="never" android:icon="@drawable/ic_sort" app:iconTint="?attr/colorOnSurfaceVariant" />
+      <item android:id="@+id/actFolderSizes" android:title="@string/folder_sizes" app:showAsAction="never" android:icon="@drawable/ic_stats" app:iconTint="?attr/colorOnSurfaceVariant" />
     </menu>
   </item>
-  <item android:id="@+id/grpMore" android:title="@string/grp_more">
+  <item android:id="@+id/grpMore" android:title="@string/grp_more" android:icon="@drawable/ic_add" app:iconTint="?attr/colorOnSurfaceVariant">
     <menu>
-      <item android:id="@+id/actShareWifi" android:title="@string/share_wifi" app:showAsAction="never" />
-      <item android:id="@+id/actDualPane" android:title="@string/dual_menu_open" app:showAsAction="never" />
-      <item android:id="@+id/actSaveSearch" android:title="@string/saved_search_menu" android:showAsAction="never" />
-      <item android:id="@+id/actSavedSearches" android:title="@string/saved_searches_menu" android:showAsAction="never" />
-      <item android:id="@+id/actPersonalData" android:title="@string/personal_menu" android:showAsAction="never" />
-      <item android:id="@+id/actAiAgent" android:title="@string/agent_menu" android:showAsAction="never" />
+      <item android:id="@+id/actShareWifi" android:title="@string/share_wifi" app:showAsAction="never" android:icon="@drawable/ic_wifi" app:iconTint="?attr/colorOnSurfaceVariant" />
+      <item android:id="@+id/actDualPane" android:title="@string/dual_menu_open" app:showAsAction="never" android:icon="@drawable/ic_list" app:iconTint="?attr/colorOnSurfaceVariant" />
+      <item android:id="@+id/actSaveSearch" android:title="@string/saved_search_menu" android:showAsAction="never" android:icon="@drawable/ic_save" app:iconTint="?attr/colorOnSurfaceVariant" />
+      <item android:id="@+id/actSavedSearches" android:title="@string/saved_searches_menu" android:showAsAction="never" android:icon="@drawable/ic_search" app:iconTint="?attr/colorOnSurfaceVariant" />
+      <item android:id="@+id/actPersonalData" android:title="@string/personal_menu" android:showAsAction="never" android:icon="@drawable/ic_info" app:iconTint="?attr/colorOnSurfaceVariant" />
+      <item android:id="@+id/actAiAgent" android:title="@string/agent_menu" android:showAsAction="never" android:icon="@drawable/ic_stats" app:iconTint="?attr/colorOnSurfaceVariant" />
     </menu>
   </item>
-  <item android:id="@+id/actRefresh" android:title="@string/refresh" app:showAsAction="never" />
-  <item android:id="@+id/actSettings" android:title="@string/settings" app:showAsAction="never" />
   <item android:id="@+id/actVault" android:title="@string/vault_menu" app:showAsAction="never" />
   <item android:id="@+id/actNewFolder" android:title="@string/new_folder" app:showAsAction="never" />
   <item android:id="@+id/actNewFile" android:title="@string/new_file" app:showAsAction="never" />
   <item android:id="@+id/actCloseTab" android:title="@string/close_tab" app:showAsAction="never" />
+  <item android:id="@+id/actRefresh" android:title="@string/refresh" app:showAsAction="never" android:icon="@drawable/ic_redo" app:iconTint="?attr/colorOnSurfaceVariant" />
+  <item android:id="@+id/actSettings" android:title="@string/settings" app:showAsAction="never" android:icon="@drawable/ic_settings" app:iconTint="?attr/colorOnSurfaceVariant" />
 </menu>

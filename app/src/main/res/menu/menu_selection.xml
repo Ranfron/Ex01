@@ -1,16 +1,12 @@
 <?xml version='1.0' encoding='utf-8'?>
 <menu xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
-  <item android:id="@+id/actCopy" android:icon="@drawable/ic_copy" android:title="@string/copy" app:showAsAction="never" />
-  <item android:id="@+id/actCut" android:icon="@drawable/ic_cut" android:title="@string/cut" app:showAsAction="never" />
-  <item android:id="@+id/actDelete" android:icon="@drawable/ic_delete" android:title="@string/delete" app:showAsAction="never" />
-  <item android:id="@+id/actShare" android:icon="@drawable/ic_share" android:title="@string/share" app:showAsAction="never" />
-  <item android:id="@+id/actRestore" android:title="@string/restore" app:showAsAction="ifRoom" />
-  <item android:id="@+id/actSelectAll" android:title="@string/select_all" app:showAsAction="never" />
-  <item android:id="@+id/actRename" android:title="@string/rename" app:showAsAction="never" />
-  <item android:id="@+id/actProps" android:title="@string/properties" app:showAsAction="never" />
-  <item android:id="@+id/actOpenWith" android:title="@string/open_with" app:showAsAction="never" />
-  <item android:id="@+id/actExtract" android:title="@string/extract" app:showAsAction="never" />
-  <item android:id="@+id/grpProtect" android:title="@string/grp_protect">
+  <item android:id="@+id/actRename" android:title="@string/rename" app:showAsAction="never" android:icon="@drawable/ic_file" app:iconTint="?attr/colorOnSurfaceVariant" />
+  <item android:id="@+id/actSelectAll" android:title="@string/select_all" app:showAsAction="never" android:icon="@drawable/ic_check_circle" app:iconTint="?attr/colorOnSurfaceVariant" />
+  <item android:id="@+id/actOpenWith" android:title="@string/open_with" app:showAsAction="never" android:icon="@drawable/ic_folder_open" app:iconTint="?attr/colorOnSurfaceVariant" />
+  <item android:id="@+id/actExtract" android:title="@string/extract" app:showAsAction="never" android:icon="@drawable/ic_archive" app:iconTint="?attr/colorOnSurfaceVariant" />
+  <item android:id="@+id/actProps" android:title="@string/properties" app:showAsAction="never" android:icon="@drawable/ic_info" app:iconTint="?attr/colorOnSurfaceVariant" />
+  <item android:id="@+id/actRestore" android:title="@string/restore" app:showAsAction="ifRoom" android:icon="@drawable/ic_undo" app:iconTint="?attr/colorOnSurfaceVariant" />
+  <item android:id="@+id/grpProtect" android:title="@string/grp_protect" android:icon="@drawable/ic_archive" app:iconTint="?attr/colorOnSurfaceVariant">
     <menu>
       <item android:id="@+id/actCompress" android:title="@string/compress" app:showAsAction="never" />
       <item android:id="@+id/actCompressPw" android:title="@string/compress_pw" app:showAsAction="never" />
@@ -18,7 +14,7 @@
       <item android:id="@+id/actDecrypt" android:title="@string/decrypt" app:showAsAction="never" />
     </menu>
   </item>
-  <item android:id="@+id/grpMore" android:title="@string/grp_more">
+  <item android:id="@+id/grpMore" android:title="@string/grp_more" android:icon="@drawable/ic_add" app:iconTint="?attr/colorOnSurfaceVariant">
     <menu>
       <item android:id="@+id/actSendFolder" android:title="@string/saf_send" app:showAsAction="never" />
       <item android:id="@+id/actLabel" android:title="@string/label_menu" app:showAsAction="never" />
@@ -37,7 +33,7 @@
       <item android:id="@+id/actEditTags" android:title="@string/tag_menu" android:showAsAction="never" />
     </menu>
   </item>
-<item android:id="@+id/grpAdv" android:title="@string/grp_adv">
+  <item android:id="@+id/grpAdv" android:title="@string/grp_adv" android:icon="@drawable/ic_settings" app:iconTint="?attr/colorOnSurfaceVariant">
     <menu>
       <item android:id="@+id/actCompressSplit" android:title="@string/compress_split" app:showAsAction="never" />
       <item android:id="@+id/actHex" android:title="@string/hex_view" app:showAsAction="never" />
@@ -51,4 +47,8 @@
       <item android:id="@+id/actCopyPath" android:title="@string/copy_path" app:showAsAction="never" />
     </menu>
   </item>
-  </menu>
+  <item android:id="@+id/actCopy" android:icon="@drawable/ic_copy" android:title="@string/copy" app:showAsAction="never" />
+  <item android:id="@+id/actCut" android:icon="@drawable/ic_cut" android:title="@string/cut" app:showAsAction="never" />
+  <item android:id="@+id/actDelete" android:icon="@drawable/ic_delete" android:title="@string/delete" app:showAsAction="never" />
+  <item android:id="@+id/actShare" android:icon="@drawable/ic_share" android:title="@string/share" app:showAsAction="never" />
+</menu>

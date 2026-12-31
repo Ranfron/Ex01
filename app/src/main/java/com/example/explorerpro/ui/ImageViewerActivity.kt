@@ -145,6 +145,7 @@ class ImageViewerActivity : AppCompatActivity() {
                 Toast.makeText(this@ImageViewerActivity, R.string.cannot_open, Toast.LENGTH_SHORT).show()
             } else {
                 binding.zoom.setImageBitmap(bitmap)
+                Effects.ambient(binding.root, bitmap)
                 binding.zoom.sharpSource = sharpSources[file.path]
                 if (ValueAnimator.areAnimatorsEnabled()) {
                     binding.zoom.alpha = 0f

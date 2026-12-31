@@ -552,4 +552,13 @@
 <string name="st_used">Used</string>
 <string name="st_other">Other</string>
 <string name="st_free">Available</string>
+<string name="nav_menu">Menu</string>
+<string name="nav_clean">Clean</string>
+<string name="nav_home">Home</string>
+<string name="nav_files">Files</string>
+<string name="nav_search">Search</string>
+<string name="trk_audio">Audio track</string>
+<string name="trk_subs">Subtitles</string>
+<string name="trk_off">Off</string>
+<string name="trk_file">Choose a file…</string>
 </resources>

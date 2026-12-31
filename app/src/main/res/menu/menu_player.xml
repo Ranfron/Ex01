@@ -14,4 +14,5 @@
     <item android:id="@+id/actInfo" android:title="@string/info_menu" app:showAsAction="never" />
     <item android:id="@+id/actEq" android:title="@string/eq_menu" app:showAsAction="never" />
     <item android:id="@+id/actCast" android:title="@string/cast_menu" app:showAsAction="never" />
+    <item android:id="@+id/actAudioTrack" android:title="@string/trk_audio" />
 </menu>

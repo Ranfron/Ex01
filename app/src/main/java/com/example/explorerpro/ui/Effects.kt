@@ -76,9 +76,25 @@ object Effects {
         run.start()
     }
 
+    /** A glass card: faint fill, a wash of the accent from one corner, and a hairline. */
+    fun glass(accent: Int, ink: Int, radius: Float): GradientDrawable {
+        val tint = accent and 0x00FFFFFF
+        val fill = ink and 0x00FFFFFF
+        return GradientDrawable(GradientDrawable.Orientation.TL_BR,
+            intArrayOf(tint or 0x2E000000, fill or 0x0E000000, fill or 0x08000000)).apply {
+            cornerRadius = radius
+            setStroke(2, tint or 0x40000000)
+        }
+    }
+
     /** The cover, blurred and deepened, glows behind the player. */
     fun ambient(root: View, cover: Bitmap) {
-        val glow = BitmapDrawable(root.resources, Bitmap.createScaledBitmap(cover, 5, 9, true))
+        // Some decoders hand out GPU-only bitmaps, which cannot be scaled directly.
+        val small = runCatching {
+            val soft = if (cover.config == Bitmap.Config.HARDWARE) cover.copy(Bitmap.Config.ARGB_8888, false) else cover
+            Bitmap.createScaledBitmap(soft, 5, 9, true)
+        }.getOrNull() ?: return
+        val glow = BitmapDrawable(root.resources, small)
         val tone = ColorMatrix().apply { setSaturation(1.8f) }
         tone.postConcat(ColorMatrix().apply { setScale(0.45f, 0.45f, 0.45f, 1f) })
         glow.isFilterBitmap = true

@@ -547,4 +547,13 @@
 <string name="st_used">इस्तेमाल</string>
 <string name="st_other">अन्य</string>
 <string name="st_free">खाली</string>
+<string name="nav_menu">मेनू</string>
+<string name="nav_clean">सफ़ाई</string>
+<string name="nav_home">होम</string>
+<string name="nav_files">फ़ाइलें</string>
+<string name="nav_search">खोजें</string>
+<string name="trk_audio">ऑडियो ट्रैक</string>
+<string name="trk_subs">सबटाइटल</string>
+<string name="trk_off">बंद</string>
+<string name="trk_file">फ़ाइल चुनें…</string>
 </resources>

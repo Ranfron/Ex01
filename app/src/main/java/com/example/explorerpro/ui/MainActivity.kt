@@ -327,6 +327,31 @@ class MainActivity : AppCompatActivity() {
                     else -> go { findViewById<View>(id).performClick() }
                 }
             })
+        val px = resources.displayMetrics.density
+        val nav = binding.topNav
+        val stage = binding.pageHost.parent as android.view.ViewGroup
+        (nav.parent as android.view.ViewGroup).removeView(nav)
+        for (i in 0 until nav.childCount) {
+            // Fits narrow phones too, and never drops under a 48dp touch target.
+            val cell = minOf((66 * px).toInt(), (resources.displayMetrics.widthPixels - (40 * px).toInt()) / 5)
+            nav.getChildAt(i).layoutParams = android.widget.LinearLayout.LayoutParams(cell, (60 * px).toInt())
+        }
+        val surface = com.google.android.material.color.MaterialColors.getColor(nav, com.google.android.material.R.attr.colorSurfaceVariant)
+        val accent = com.google.android.material.color.MaterialColors.getColor(nav, androidx.appcompat.R.attr.colorPrimary)
+        nav.background = android.graphics.drawable.GradientDrawable().apply {
+            cornerRadius = 32 * px
+            setColor(androidx.core.graphics.ColorUtils.setAlphaComponent(surface, 0xEB))
+            setStroke(2, androidx.core.graphics.ColorUtils.setAlphaComponent(accent, 0x66))
+        }
+        nav.elevation = 12 * px
+        nav.setPadding((6 * px).toInt(), (2 * px).toInt(), (6 * px).toInt(), (2 * px).toInt())
+        val place = android.widget.FrameLayout.LayoutParams(-2, -2, android.view.Gravity.BOTTOM or android.view.Gravity.CENTER_HORIZONTAL)
+        place.bottomMargin = (14 * px).toInt()
+        stage.addView(nav, place)
+        home.onScroll = { dy ->
+            if (dy in 7..120) nav.animate().translationY(110 * px).setDuration(220L).start()
+            else if (dy < -6) nav.animate().translationY(0f).setDuration(220L).start()
+        }
         home.onClip = { files, move -> vm.toClipboard(files, move); showPage(2) }
         (binding.pathScroll.parent as android.view.ViewGroup).removeView(binding.pathScroll)
         binding.toolbar.addView(binding.pathScroll, androidx.appcompat.widget.Toolbar.LayoutParams(-1, -2))
@@ -723,6 +748,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun showPage(target: Int) {
+        binding.topNav.translationY = 0f
         if (target != page && target != 2) {
             binding.pageHost.alpha = 0f
             binding.pageHost.animate().alpha(1f).setDuration(220L).start()
@@ -739,8 +765,10 @@ class MainActivity : AppCompatActivity() {
                     cornerRadius = 40 * px
                     val accent = com.google.android.material.color.MaterialColors.getColor(b, androidx.appcompat.R.attr.colorPrimary)
                     setColor(androidx.core.graphics.ColorUtils.setAlphaComponent(accent, 0x30))
-                }, (10 * px).toInt(), (9 * px).toInt(), (10 * px).toInt(), (9 * px).toInt())
-            b.imageTintList = android.content.res.ColorStateList.valueOf(com.google.android.material.color.MaterialColors.getColor(b, attr))
+                }, (3 * px).toInt(), (4 * px).toInt(), (3 * px).toInt(), (4 * px).toInt())
+            val tone = com.google.android.material.color.MaterialColors.getColor(b, attr)
+            b.setTextColor(tone)
+            androidx.core.widget.TextViewCompat.setCompoundDrawableTintList(b, android.content.res.ColorStateList.valueOf(tone))
         }
         applyAdvanced()
     }
@@ -755,12 +783,22 @@ class MainActivity : AppCompatActivity() {
         if (page != 2) showPage(page) // files may have changed while we were away
     }
 
+    @android.annotation.SuppressLint("RestrictedApi")
+    private fun showMenuIcons() {
+        val menu = binding.toolbar.menu as? androidx.appcompat.view.menu.MenuBuilder ?: return
+        menu.setOptionalIconsVisible(true)
+        for (i in 0 until menu.size()) {
+            (menu.getItem(i).subMenu as? androidx.appcompat.view.menu.MenuBuilder)?.setOptionalIconsVisible(true)
+        }
+    }
+
     private fun openVault() {
         binding.toolbar.menu.findItem(R.id.actVault)?.let { onMenuItem(it) }
     }
 
     /** Keeps everyday screens simple: expert tools show only when switched on in Settings. */
     private fun applyAdvanced() {
+        showMenuIcons()
         val on = Prefs.advanced(this)
         val st = vm.state.value
         val selecting = st.selected.isNotEmpty()
@@ -781,6 +819,8 @@ class MainActivity : AppCompatActivity() {
                 }
         }
         binding.topNav.showIf(!selecting)
+        val room = if (selecting) 0 else (88 * resources.displayMetrics.density).toInt()
+        (binding.pageHost.parent as android.view.ViewGroup).getChildAt(0).setPadding(0, 0, 0, room)
         binding.tabRow.showIf(page == 2 && (on || st.tabs.size > 1))
         binding.bottomBar.showIf(on && page == 2 && !selecting)
         binding.advancedTools.showIf(on)
@@ -1205,15 +1245,27 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun showNewDialog() {
-        MaterialAlertDialogBuilder(this)
-            .setItems(arrayOf(getString(R.string.new_folder), getString(R.string.new_file))) { _, which ->
-                if (which == 0) {
-                    Dialogs.input(this, R.string.new_folder_title, "") { vm.create(it, true) }
-                } else {
-                    Dialogs.input(this, R.string.new_file_title, "") { vm.create(it, false) }
-                }
+        val sheet = com.google.android.material.bottomsheet.BottomSheetDialog(this)
+        val px = resources.displayMetrics.density
+        val choices = android.widget.LinearLayout(this)
+        choices.setPadding((16 * px).toInt(), (20 * px).toInt(), (16 * px).toInt(), (28 * px).toInt())
+        fun choice(label: Int, art: Int, title: Int, folder: Boolean) {
+            val button = com.google.android.material.button.MaterialButton(this, null, androidx.appcompat.R.attr.borderlessButtonStyle)
+            button.setText(label)
+            button.setIconResource(art)
+            button.iconSize = (40 * px).toInt()
+            button.iconGravity = com.google.android.material.button.MaterialButton.ICON_GRAVITY_TEXT_TOP
+            button.setOnClickListener {
+                sheet.dismiss()
+                Dialogs.input(this, title, "") { vm.create(it, folder) }
             }
-            .show()
+            Effects.press(button)
+            choices.addView(button, android.widget.LinearLayout.LayoutParams(0, (104 * px).toInt(), 1f))
+        }
+        choice(R.string.new_folder, R.drawable.ic_new_folder, R.string.new_folder_title, true)
+        choice(R.string.new_file, R.drawable.ic_new_file, R.string.new_file_title, false)
+        sheet.setContentView(choices)
+        sheet.show()
     }
 
     /** "Organize files": pick how, look at what would happen, then do it. */

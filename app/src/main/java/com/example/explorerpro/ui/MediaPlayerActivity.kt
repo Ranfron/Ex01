@@ -78,7 +78,16 @@ class MediaPlayerActivity : AppCompatActivity() {
     private var index = 0
     private var resumeAt = 0
     private var wasPlaying = false
-    private var player: MediaPlayer? = null
+    private var player: androidx.media3.exoplayer.ExoPlayer? = null
+    private var picking = false
+    private val pickSubtitle = registerForActivityResult(androidx.activity.result.contract.ActivityResultContracts.OpenDocument()) { uri ->
+        picking = false
+        if (uri != null) {
+            val name = contentResolver.query(uri, arrayOf(android.provider.OpenableColumns.DISPLAY_NAME), null, null, null)
+                ?.use { if (it.moveToFirst()) it.getString(0) else null }
+            binding.video.addSubtitle(uri, name ?: "subtitle.srt")
+        }
+    }
     private val main = Handler(Looper.getMainLooper())
     private var sleepTimer: Runnable? = null
     private var sleepAfterSong = false
@@ -145,9 +154,13 @@ class MediaPlayerActivity : AppCompatActivity() {
         binding.toolbar.setOnMenuItemClickListener { onMenuItem(it) }
 
         binding.video.setOnClickListener { toggleControls() }
-        val swipe = SwipeSteps { direction -> (if (direction > 0) binding.btnNext else binding.btnPrev).performClick() }
-        binding.video.setOnTouchListener(swipe)
-        binding.ivAudio.setOnTouchListener(swipe)
+        binding.ivAudio.setOnTouchListener(SwipeSteps { direction -> play(index + direction) })
+        val gestures = PlayerGestures(this, binding.video, { player }, { PlaybackSettings.videoSpeed(this) },
+            { toggleControls() }, { togglePlay() }, { direction -> play(index + direction) }, { binding.ivAudio.isShown })
+        binding.video.setOnTouchListener(gestures)
+        binding.root.setOnTouchListener(gestures)
+        PlayerLook.seek(binding.seek)
+        breathe = PlayerLook.breathe(binding.ivAudio)
         binding.video.setOnPreparedListener { mp ->
             player = mp
             EqualizerEngine.attach(this, mp.audioSessionId)
@@ -168,9 +181,8 @@ class MediaPlayerActivity : AppCompatActivity() {
                 play(index + 1)
             }
         }
-        binding.video.setOnErrorListener { _, _, _ ->
+        binding.video.setOnErrorListener {
             Toast.makeText(this, R.string.play_failed, Toast.LENGTH_SHORT).show()
-            true
         }
 
         binding.btnPlay.setOnClickListener { togglePlay() }
@@ -216,7 +228,8 @@ class MediaPlayerActivity : AppCompatActivity() {
         binding.video.start()
         setControls(true)
         scheduleHide()
-        loadSubtitles(file, isAudio)
+        binding.toolbar.menu.findItem(R.id.actSubs)?.isVisible = !isAudio
+        ambientVideo(if (isAudio) null else file)
     }
 
     /** Looks for movie.srt next to movie.mp4 and, when there is one, shows its lines at the right time. */
@@ -266,6 +279,35 @@ class MediaPlayerActivity : AppCompatActivity() {
         }
     }
 
+    private var breathe: android.animation.ObjectAnimator? = null
+    private var glowJob: kotlinx.coroutines.Job? = null
+
+    /** Ambient mode: the colours of the current frame glow around the video. */
+    private fun ambientVideo(file: File?) {
+        glowJob?.cancel()
+        if (file == null || android.os.Build.VERSION.SDK_INT < 27) return
+        glowJob = lifecycleScope.launch {
+            val reader = android.media.MediaMetadataRetriever()
+            try {
+                val ready = withContext(Dispatchers.IO) { runCatching { reader.setDataSource(file.path) }.isSuccess }
+                while (ready) {
+                    if (lifecycle.currentState.isAtLeast(androidx.lifecycle.Lifecycle.State.STARTED)) {
+                        val at = binding.video.currentPosition * 1000L
+                        val frame = withContext(Dispatchers.IO) {
+                            runCatching {
+                                reader.getScaledFrameAtTime(at, android.media.MediaMetadataRetriever.OPTION_CLOSEST_SYNC, 64, 64)
+                            }.getOrNull()
+                        }
+                        if (frame != null) Effects.ambient(binding.root, frame)
+                    }
+                    kotlinx.coroutines.delay(4000L)
+                }
+            } finally {
+                reader.release()
+            }
+        }
+    }
+
     private fun togglePlay() {
         if (binding.video.isPlaying) binding.video.pause() else binding.video.start()
         updatePlayButton()
@@ -275,6 +317,7 @@ class MediaPlayerActivity : AppCompatActivity() {
 
     private fun updatePlayButton() {
         val playing = binding.video.isPlaying
+        breathe?.let { if (playing) it.resume() else it.pause() }
         binding.btnPlay.setImageResource(if (playing) R.drawable.ic_media_pause else R.drawable.ic_media_play)
         binding.btnPlay.contentDescription = getString(if (playing) R.string.music_pause else R.string.music_play)
     }
@@ -322,25 +365,18 @@ class MediaPlayerActivity : AppCompatActivity() {
     private fun speedText(): String = PlaybackSettings.label(PlaybackSettings.videoSpeed(this)) + "×"
 
     private fun applySpeed() {
-        val mp = player ?: return
-        runCatching { mp.playbackParams = PlaybackParams().setSpeed(PlaybackSettings.videoSpeed(this)) }
+        player?.setPlaybackSpeed(PlaybackSettings.videoSpeed(this))
     }
 
     private fun onMenuItem(item: MenuItem): Boolean {
         when (item.itemId) {
             R.id.actPlayBg -> playInBackground()
             R.id.actPip -> enterPip(requirePlaying = false)
-            R.id.actSubs -> {
-                subtitlesOn = !subtitlesOn
-                updateSubtitle()
+            R.id.actSubs -> binding.video.chooseSubtitle {
+                picking = true
+                pickSubtitle.launch(arrayOf("*/*"))
             }
-            R.id.actSpeed -> chooseSpeed()
-            R.id.actSleep -> chooseSleep()
-            R.id.actInfo -> if (MediaStreams.isStreamed(paths[index])) {
-                android.widget.Toast.makeText(this, R.string.stream_only, android.widget.Toast.LENGTH_LONG).show()
-            } else {
-                InfoDialogs.media(this, File(paths[index]))
-            }
+            R.id.actAudioTrack -> binding.video.chooseAudio()
             R.id.actEq -> EqualizerDialog.show(this)
             R.id.actCast -> if (MediaStreams.isStreamed(paths[index])) {
                 android.widget.Toast.makeText(this, R.string.stream_only, android.widget.Toast.LENGTH_LONG).show()
@@ -356,6 +392,7 @@ class MediaPlayerActivity : AppCompatActivity() {
 
     /** A video that is playing carries on in a small window when the person leaves the app (Home, or a swipe up). */
     override fun onUserLeaveHint() {
+        if (picking) return
         super.onUserLeaveHint()
         enterPip(requirePlaying = true)
     }
@@ -365,7 +402,7 @@ class MediaPlayerActivity : AppCompatActivity() {
         if (!::binding.isInitialized || isInPictureInPictureMode || !pipSupported()) return
         if (binding.ivAudio.visibility == View.VISIBLE) return
         if (requirePlaying && !binding.video.isPlaying) return
-        val (w, h) = PipParams.ratio(player?.videoWidth ?: 0, player?.videoHeight ?: 0)
+        val (w, h) = PipParams.ratio(player?.videoSize?.width ?: 0, player?.videoSize?.height ?: 0)
         try {
             enterPictureInPictureMode(
                 PictureInPictureParams.Builder().setAspectRatio(Rational(w, h)).setActions(pipActions()).build()
@@ -532,7 +569,7 @@ class MediaPlayerActivity : AppCompatActivity() {
         paths.filter { MediaStreams.isStreamed(it) }.forEach(MediaStreams::release)
         stopPipReceiver()
         main.removeCallbacksAndMessages(null)
-        if (::binding.isInitialized) binding.video.stopPlayback()
+        if (::binding.isInitialized) binding.video.release()
         super.onDestroy()
     }
 }

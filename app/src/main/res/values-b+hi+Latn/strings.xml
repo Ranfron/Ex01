@@ -547,4 +547,13 @@
 <string name="st_used">Use hua</string>
 <string name="st_other">Baaki</string>
 <string name="st_free">Khali</string>
+<string name="nav_menu">Menu</string>
+<string name="nav_clean">Safai</string>
+<string name="nav_home">Home</string>
+<string name="nav_files">Files</string>
+<string name="nav_search">Khojein</string>
+<string name="trk_audio">Audio track</string>
+<string name="trk_subs">Subtitle</string>
+<string name="trk_off">Band</string>
+<string name="trk_file">File chunein…</string>
 </resources>

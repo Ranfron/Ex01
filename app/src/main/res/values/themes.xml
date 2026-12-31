@@ -49,6 +49,8 @@
 
         <!-- The same menus, progress bars and switches on every screen -->
         <item name="materialCardViewStyle">@style/Widget.App.CardSoft</item>
+        <item name="android:windowAnimationStyle">@style/Animation.App.Screen</item>
+        <item name="materialAlertDialogTheme">@style/ThemeOverlay.App.Dialog</item>
         <item name="popupMenuStyle">@style/Widget.App.PopupMenu</item>
         <item name="actionOverflowMenuStyle">@style/Widget.App.PopupMenu.Overflow</item>
         <item name="linearProgressIndicatorStyle">@style/Widget.App.Progress</item>
@@ -83,5 +85,19 @@
 
     <style name="Widget.App.CardSoft" parent="Widget.Material3.CardView.Filled">
         <item name="shapeAppearance">@style/ShapeAppearance.App.Large</item>
+    </style>
+    <style name="ThemeOverlay.App.Dialog" parent="ThemeOverlay.Material3.MaterialAlertDialog">
+        <item name="android:windowAnimationStyle">@style/Animation.App.Pop</item>
+    </style>
+
+    <style name="Animation.App.Pop" parent="android:Animation.Dialog">
+        <item name="android:windowEnterAnimation">@anim/pop_in</item>
+        <item name="android:windowExitAnimation">@anim/pop_out</item>
+    </style>
+    <style name="Animation.App.Screen" parent="android:Animation.Activity">
+        <item name="android:activityOpenEnterAnimation">@anim/screen_in</item>
+        <item name="android:activityOpenExitAnimation">@anim/screen_hold</item>
+        <item name="android:activityCloseEnterAnimation">@anim/screen_hold</item>
+        <item name="android:activityCloseExitAnimation">@anim/screen_out</item>
     </style>
 </resources>

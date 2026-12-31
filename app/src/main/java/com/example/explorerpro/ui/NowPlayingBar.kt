@@ -44,6 +44,27 @@ object NowPlayingBar {
         val artist: TextView = bar.findViewById(R.id.tvNowArtist)
         val play: ImageButton = bar.findViewById(R.id.btnNowPlay)
         val next: ImageButton = bar.findViewById(R.id.btnNowNext)
+
+        // A floating glass card with a turning record; swipe it to change songs.
+        val px = activity.resources.displayMetrics.density
+        fun rounded() = android.graphics.drawable.GradientDrawable().apply { cornerRadius = 28 * px }
+        bar.background = rounded().apply { setColor(android.graphics.Color.WHITE) }
+        bar.foreground = rounded().apply { setStroke(2, 0x40FFFFFF) }
+        bar.elevation = 10 * px
+        cover.outlineProvider = object : android.view.ViewOutlineProvider() {
+            override fun getOutline(view: View, outline: android.graphics.Outline) =
+                outline.setOval(0, 0, view.width, view.height)
+        }
+        cover.clipToOutline = true
+        val spin = android.animation.ObjectAnimator.ofFloat(cover, View.ROTATION, 0f, 360f)
+        spin.duration = 9000L
+        spin.repeatCount = android.animation.ValueAnimator.INFINITE
+        spin.interpolator = android.view.animation.LinearInterpolator()
+        spin.start()
+        spin.pause()
+        bar.setOnTouchListener(SwipeSteps { direction -> send(activity, if (direction > 0) MusicService.ACTION_NEXT else MusicService.ACTION_PREVIOUS) })
+        Effects.press(play)
+        Effects.press(next)
         play.setOnClickListener { send(activity, MusicService.ACTION_TOGGLE) }
         next.setOnClickListener { send(activity, MusicService.ACTION_NEXT) }
 
@@ -53,6 +74,7 @@ object NowPlayingBar {
                     bar.visibility = if (state.active) View.VISIBLE else View.GONE
                     if (!state.active) return@collect
                     val art = state.cover
+                    if (state.playing) spin.resume() else spin.pause()
                     title.text = state.title
                     artist.text = state.artist.ifEmpty {
                         activity.getString(R.string.music_position, state.index + 1, state.count)

@@ -10,6 +10,14 @@ on GitHub Actions (the `build-apk` job); 2.0.0 is the first version in which the
 - Everyday and advanced modes, so expert tools stay out of the way.
 - Selection on the Home page: share, copy, move and delete.
 - Photos and videos: a short swipe or flick changes to the next one, and the picture follows the finger.
+- Menus have icons and are ordered by how often they are used; new-item sheet; softer dialog motion.
+- Every other screen: sliding transitions, lists that rise in and bounce, and larger pictures on empty screens.
+- Glass look: floating navigation pill that hides while scrolling, colour-changing glow, glass cards, shimmer loading.
+- New rounded icons, labelled navigation, roomier rows and wider grids on large screens.
+- One rounded icon family on every screen, and 48dp touch targets.
+- Video player: double tap to skip, hold for 2x, swipe for brightness and volume, ambient glow, new seek bar.
+- Floating glass mini player with a turning cover and swipe; page glow on other screens; ambient glow behind photos.
+- Video player on ExoPlayer: EAC3/AC3/DTS sound, audio track and subtitle choice, 0.5x to 4x speed.
 - Motion: press springs, page and folder transitions, list bounce, search glow, player ambient glow.
 
 ## 3.39.2

@@ -12,13 +12,12 @@
         android:layout_height="match_parent"
         android:orientation="vertical">
 <LinearLayout android:id="@+id/topNav" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
-<ImageButton android:id="@+id/btnMenu" android:layout_width="0dp" android:layout_height="56dp" android:layout_weight="1" android:background="?attr/selectableItemBackgroundBorderless" android:src="@drawable/ic_menu" android:contentDescription="@string/nav_open" app:tint="?attr/colorOnSurfaceVariant" />
-<ImageButton android:id="@+id/tabClean" android:layout_width="0dp" android:layout_height="56dp" android:layout_weight="1" android:background="?attr/selectableItemBackgroundBorderless" android:src="@drawable/ic_clean" android:contentDescription="@string/tool_junk" app:tint="?attr/colorOnSurfaceVariant" />
-<ImageButton android:id="@+id/tabRecent" android:layout_width="0dp" android:layout_height="56dp" android:layout_weight="1" android:background="?attr/selectableItemBackgroundBorderless" android:src="@drawable/ic_schedule" android:contentDescription="@string/cat_recent" app:tint="?attr/colorOnSurfaceVariant" />
-<ImageButton android:id="@+id/tabFiles" android:layout_width="0dp" android:layout_height="56dp" android:layout_weight="1" android:background="?attr/selectableItemBackgroundBorderless" android:src="@drawable/ic_folder_open" android:contentDescription="@string/storage" app:tint="?attr/colorOnSurfaceVariant" />
-<ImageButton android:id="@+id/btnFind" android:layout_width="0dp" android:layout_height="56dp" android:layout_weight="1" android:background="?attr/selectableItemBackgroundBorderless" android:src="@drawable/ic_search" android:contentDescription="@string/search" app:tint="?attr/colorOnSurfaceVariant" />
+<TextView android:id="@+id/btnMenu" android:layout_width="0dp" android:layout_height="60dp" android:layout_weight="1" android:gravity="center" android:focusable="true" android:clickable="true" android:paddingTop="8dp" android:paddingBottom="6dp" android:maxLines="1" android:textSize="11sp" android:textColor="?attr/colorOnSurfaceVariant" android:text="@string/nav_menu" app:drawableTopCompat="@drawable/nav_menu" app:drawableTint="?attr/colorOnSurfaceVariant" />
+<TextView android:id="@+id/tabClean" android:layout_width="0dp" android:layout_height="60dp" android:layout_weight="1" android:gravity="center" android:focusable="true" android:clickable="true" android:paddingTop="8dp" android:paddingBottom="6dp" android:maxLines="1" android:textSize="11sp" android:textColor="?attr/colorOnSurfaceVariant" android:text="@string/nav_clean" app:drawableTopCompat="@drawable/nav_clean" app:drawableTint="?attr/colorOnSurfaceVariant" />
+<TextView android:id="@+id/tabRecent" android:layout_width="0dp" android:layout_height="60dp" android:layout_weight="1" android:gravity="center" android:focusable="true" android:clickable="true" android:paddingTop="8dp" android:paddingBottom="6dp" android:maxLines="1" android:textSize="11sp" android:textColor="?attr/colorOnSurfaceVariant" android:text="@string/nav_home" app:drawableTopCompat="@drawable/nav_home" app:drawableTint="?attr/colorOnSurfaceVariant" />
+<TextView android:id="@+id/tabFiles" android:layout_width="0dp" android:layout_height="60dp" android:layout_weight="1" android:gravity="center" android:focusable="true" android:clickable="true" android:paddingTop="8dp" android:paddingBottom="6dp" android:maxLines="1" android:textSize="11sp" android:textColor="?attr/colorOnSurfaceVariant" android:text="@string/nav_files" app:drawableTopCompat="@drawable/nav_files" app:drawableTint="?attr/colorOnSurfaceVariant" />
+<TextView android:id="@+id/btnFind" android:layout_width="0dp" android:layout_height="60dp" android:layout_weight="1" android:gravity="center" android:focusable="true" android:clickable="true" android:paddingTop="8dp" android:paddingBottom="6dp" android:maxLines="1" android:textSize="11sp" android:textColor="?attr/colorOnSurfaceVariant" android:text="@string/nav_search" app:drawableTopCompat="@drawable/nav_search" app:drawableTint="?attr/colorOnSurfaceVariant" />
 </LinearLayout>
-<View android:layout_width="match_parent" android:layout_height="1dp" android:background="?android:attr/listDivider" />
 <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1">
 <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical">
 
@@ -106,8 +105,8 @@
 
             <ImageButton
                 android:id="@+id/btnNewTab"
-                android:layout_width="44dp"
-                android:layout_height="44dp"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
                 android:background="?attr/selectableItemBackgroundBorderless"
                 android:contentDescription="@string/new_tab"
                 android:src="@drawable/ic_add" />
@@ -206,7 +205,7 @@
                 android:layout_gravity="center"
                 android:drawablePadding="12dp"
                 android:drawableTint="?attr/colorOutline"
-                android:drawableTop="@drawable/ic_empty_folder"
+                android:drawableTop="@drawable/empty_art"
                 android:gravity="center"
                 android:paddingStart="32dp"
                 android:paddingEnd="32dp"
@@ -454,6 +453,20 @@
                 android:drawableStart="@drawable/ic_stats"
                 android:text="@string/tool_storage" />
             <TextView
+                android:id="@+id/navNearby"
+                style="@style/Widget.App.DrawerItem"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:drawableStart="@drawable/ic_share"
+                android:text="@string/tool_nearby" />
+            <TextView
+                android:id="@+id/navServer"
+                style="@style/Widget.App.DrawerItem"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:drawableStart="@drawable/ic_wifi"
+                android:text="@string/tool_server" />
+            <TextView
                 android:id="@+id/navApps"
                 style="@style/Widget.App.DrawerItem"
                 android:layout_width="match_parent"
@@ -467,20 +480,6 @@
                 android:layout_height="wrap_content"
                 android:drawableStart="@drawable/ic_wifi"
                 android:text="@string/tool_network" />
-            <TextView
-                android:id="@+id/navServer"
-                style="@style/Widget.App.DrawerItem"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:drawableStart="@drawable/ic_wifi"
-                android:text="@string/tool_server" />
-            <TextView
-                android:id="@+id/navNearby"
-                style="@style/Widget.App.DrawerItem"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:drawableStart="@drawable/ic_share"
-                android:text="@string/tool_nearby" />
 <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:id="@+id/navMore" style="@style/Widget.App.DrawerItem" android:drawableStart="@drawable/ic_add" android:text="@string/more_tools" />
 <LinearLayout android:id="@+id/moreTools" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:visibility="gone">
             <TextView

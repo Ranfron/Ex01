@@ -23,6 +23,7 @@ class App : Application() {
 
     override fun onCreate() {
         super.onCreate()
+        registerActivityLifecycleCallbacks(com.example.explorerpro.ui.Polish)
         // The extra process that only shows the crash screen must stay minimal: no lock, no scheduling.
         if (CrashReporter.isCrashProcess()) return
         // None of these is worth losing the whole app over. If one fails, the problem is kept as a report

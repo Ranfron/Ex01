@@ -54,16 +54,16 @@
 
     <ImageButton
         android:id="@+id/btnJobAction"
-        android:layout_width="44dp"
-        android:layout_height="44dp"
+        android:layout_width="48dp"
+        android:layout_height="48dp"
         android:background="?attr/selectableItemBackgroundBorderless"
         android:tint="?attr/colorOnSurfaceVariant"
         android:visibility="gone" />
 
     <ImageButton
         android:id="@+id/btnJobCancel"
-        android:layout_width="44dp"
-        android:layout_height="44dp"
+        android:layout_width="48dp"
+        android:layout_height="48dp"
         android:background="?attr/selectableItemBackgroundBorderless"
         android:contentDescription="@string/tr_cancel"
         android:src="@drawable/ic_close"

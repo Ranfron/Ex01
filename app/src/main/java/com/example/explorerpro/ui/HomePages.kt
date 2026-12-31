@@ -117,12 +117,11 @@ class HomePages(
     }
 
     private fun section(body: LinearLayout, title: Int, category: Category) {
-        gap(body)
-        val box = column()
+        val box = card()
         box.addView(row(null, a.getString(title), null) { onCategory(category) })
-        val wait = ProgressBar(a)
-        box.addView(wait, LinearLayout.LayoutParams(dp(32), dp(32)).apply { gravity = Gravity.CENTER_HORIZONTAL })
-        body.addView(box)
+        val wait = skeleton()
+        box.addView(wait)
+        body.addView(box, cardGap())
         jobs += a.lifecycleScope.launch {
             val files = load(category).sortedByDescending { it.size }.take(4)
             box.removeView(wait)
@@ -140,10 +139,34 @@ class HomePages(
         maxLines = 1; ellipsize = android.text.TextUtils.TruncateAt.MIDDLE
     }
 
-    /** The wide band that separates sections. */
-    private fun gap(body: LinearLayout) = body.addView(
-        View(a).apply { setBackgroundColor(ink and 0x00FFFFFF or 0x12000000) },
-        LinearLayout.LayoutParams(-1, dp(8)).apply { setMargins(-dp(16), dp(12), -dp(16), dp(4)) })
+    private fun card() = column().apply {
+        background = Effects.glass(blue, ink, dp(24).toFloat())
+        setPadding(dp(12), dp(10), dp(12), dp(10))
+    }
+
+    private fun cardGap() = LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(12) }
+
+    /** Grey bars that breathe while files are being found. */
+    private fun skeleton() = column().apply {
+        repeat(3) {
+            val line = View(a)
+            line.background = GradientDrawable().apply {
+                setColor(ink and 0x00FFFFFF or 0x1A000000)
+                cornerRadius = dp(12).toFloat()
+            }
+            addView(line, LinearLayout.LayoutParams(-1, dp(44)).apply { topMargin = dp(8) })
+        }
+        val pulse = android.view.animation.AlphaAnimation(0.35f, 1f)
+        pulse.duration = 700L
+        pulse.repeatCount = android.view.animation.Animation.INFINITE
+        pulse.repeatMode = android.view.animation.Animation.REVERSE
+        startAnimation(pulse)
+    }
+
+    private val wide get() = a.resources.configuration.screenWidthDp >= 600
+
+    /** Side margin: content stays a readable width on tablets and in landscape. */
+    private val edge get() = maxOf(16, (a.resources.configuration.screenWidthDp - 640) / 2)
 
     private fun column() = LinearLayout(a).apply { orientation = LinearLayout.VERTICAL }
 
@@ -163,10 +186,19 @@ class HomePages(
         jobs.forEach { it.cancel() }
         jobs.clear()
         picked.clear()
-        val body = column().apply { setPadding(dp(16), dp(16), dp(16), dp(120)); clipToPadding = false }
+        val body = column().apply { setPadding(dp(edge), dp(16), dp(edge), dp(120)); clipToPadding = false }
         host.removeAllViews()
-        scroller = ScrollView(a).apply { addView(body) }.also { host.addView(it) }
-        bar = selectionBar().also { host.addView(it, FrameLayout.LayoutParams(-1, -2, Gravity.BOTTOM)) }
+        host.addView(Glow(a), FrameLayout.LayoutParams(-1, dp(380)))
+        val view = ScrollView(a)
+        view.addView(body)
+        var last = 0
+        view.viewTreeObserver.addOnScrollChangedListener {
+            onScroll?.invoke(view.scrollY - last)
+            last = view.scrollY
+        }
+        host.addView(view)
+        scroller = view
+        bar = selectionBar().also { host.addView(it, FrameLayout.LayoutParams(-1, -2, Gravity.TOP)) }
         return body
     }
 
@@ -176,7 +208,7 @@ class HomePages(
         background = GradientDrawable().apply {
             setOrientation(GradientDrawable.Orientation.TL_BR)
             setColors(intArrayOf(ColorUtils.blendARGB(color, Color.WHITE, 0.3f), color))
-            cornerRadius = dp(if (round) size else 10).toFloat()
+            cornerRadius = dp(if (round) size * 2 / 5 else 14).toFloat()
         }
         setPadding(dp(size / 4), dp(size / 4), dp(size / 4), dp(size / 4))
         layoutParams = LinearLayout.LayoutParams(dp(size), dp(size))
@@ -184,13 +216,17 @@ class HomePages(
 
     private fun row(lead: View?, title: CharSequence, sub: CharSequence?, tail: View? = null, click: () -> Unit) = LinearLayout(a).apply {
         gravity = Gravity.CENTER_VERTICAL
-        minimumHeight = dp(64)
+        minimumHeight = dp(68)
         lead?.let { addView(it); (it.layoutParams as LinearLayout.LayoutParams).marginEnd = dp(16) }
         addView(column().apply {
             addView(text(title, 16f))
             sub?.let { addView(text(it, 13f, true)) }
         }, LinearLayout.LayoutParams(0, -2, 1f))
-        addView(tail ?: text("›", 22f, true))
+        addView(tail ?: ImageView(a).apply {
+            setImageResource(R.drawable.nav_chevron)
+            imageTintList = ColorStateList.valueOf(ink)
+            alpha = 0.5f
+        })
         setOnClickListener { click() }
         Effects.press(this)
     }
@@ -209,20 +245,22 @@ class HomePages(
         val cats = listOf(
             Cat(R.string.cat_images, R.drawable.ic_image, 0xFF00B884, stat(s, Kind.IMAGE)) { onCategory(Category.IMAGES) },
             Cat(R.string.cat_videos, R.drawable.ic_video, 0xFFFF7A52, stat(s, Kind.VIDEO)) { onCategory(Category.VIDEOS) },
+            Cat(R.string.tool_downloads, R.drawable.ic_download, 0xFF00A6E8, null) { onFolder(downloads) },
             Cat(R.string.cat_docs, R.drawable.ic_doc, 0xFFA566EE, stat(s, Kind.PDF, Kind.DOC, Kind.TEXT)) { onCategory(Category.DOCS) },
             Cat(R.string.cat_audio, R.drawable.ic_audio, 0xFFFF3B8D, stat(s, Kind.AUDIO)) { onCategory(Category.AUDIO) },
             Cat(R.string.cat_apks, R.drawable.ic_apk, 0xFF4CAF3D, stat(s, Kind.APK)) { onCategory(Category.APKS) },
-            Cat(R.string.tool_downloads, R.drawable.ic_download, 0xFF00A6E8, null) { onFolder(downloads) },
             Cat(R.string.cat_archives, R.drawable.ic_archive, 0xFFFF9A36, stat(s, Kind.ARCHIVE)) { onCategory(Category.ARCHIVES) },
             Cat(R.string.grp_more, R.drawable.ic_grid, 0xFFFF4A4F, null) { onTool(0) }
         )
-        cats.chunked(4).forEach { four ->
-            body.addView(LinearLayout(a).apply {
+        val grid = card()
+        body.addView(grid)
+        cats.chunked(if (wide) 8 else 4).forEach { four ->
+            grid.addView(LinearLayout(a).apply {
                 four.forEach { c ->
                     addView(column().apply {
                         gravity = Gravity.CENTER_HORIZONTAL
                         setPadding(0, dp(8), 0, dp(12))
-                        addView(icon(c.icon, c.color.toInt(), 56, true))
+                        addView(icon(c.icon, c.color.toInt(), 58, true))
                         addView(text(a.getString(c.label), 13f).apply { gravity = Gravity.CENTER; setPadding(0, dp(8), 0, 0) })
                         if (advanced) c.stat?.let { addView(text(it, 10f, true).apply { gravity = Gravity.CENTER }) }
                         setOnClickListener { c.click() }
@@ -232,7 +270,6 @@ class HomePages(
                 }
             })
         }
-        gap(body)
         Volumes.list(a).forEach { v ->
             val total = v.root.totalSpace
             if (total <= 0L) return@forEach
@@ -262,9 +299,8 @@ class HomePages(
                 body.addView(row(icon(R.drawable.ic_folder_open, 0xFFF5A623.toInt(), 40, false), File(p).name, null) { onFolder(p) })
             }
         }
-        gap(body)
         val recent = column()
-        recent.addView(text(a.getString(R.string.scanning), 13f, true))
+        recent.addView(skeleton())
         body.addView(recent)
         jobs += a.lifecycleScope.launch {
             val files = load(Category.RECENT)
@@ -272,6 +308,8 @@ class HomePages(
             recent.removeAllViews()
             if (files.isEmpty()) recent.addView(text(a.getString(R.string.empty_folder), 14f, true))
             files.groupBy { it.file.parent ?: "" }.entries.take(6).forEach { (dir, list) ->
+                val group = card()
+                recent.addView(group, cardGap())
                 val name = if (dir == Volumes.primaryRoot().path) Volumes.list(a).firstOrNull()?.label ?: File(dir).name else File(dir).name
                 val (art, tint) = when {
                     name.contains("screenshot", true) -> R.drawable.ic_image to 0xFF00B884
@@ -279,11 +317,12 @@ class HomePages(
                     name.contains("camera", true) -> R.drawable.ic_image to 0xFF8A8F98
                     else -> R.drawable.ic_folder_open to 0xFF7CB342
                 }
-                recent.addView(row(icon(art, tint.toInt(), 32, true), name, null) { onFolder(dir) })
+                group.addView(row(icon(art, tint.toInt(), 32, true), name, null) { onFolder(dir) })
                 if (list.all { it.kind == Kind.IMAGE || it.kind == Kind.VIDEO }) {
-                    val side = (a.resources.displayMetrics.widthPixels - dp(32)) / 4
-                    recent.addView(LinearLayout(a).apply {
-                        list.take(4).forEach { e ->
+                    val per = if (wide) 6 else 4
+                    val side = (a.resources.displayMetrics.widthPixels - dp(edge * 2 + 24)) / per
+                    group.addView(LinearLayout(a).apply {
+                        list.take(per).forEach { e ->
                             val v = ImageView(a).apply {
                                 scaleType = ImageView.ScaleType.CENTER_CROP
                                 background = GradientDrawable().apply { cornerRadius = dp(8).toFloat() }
@@ -296,7 +335,7 @@ class HomePages(
                         }
                     })
                 } else list.take(3).forEach { e ->
-                    recent.addView(fileRow(e))
+                    group.addView(fileRow(e))
                 }
             }
         }
@@ -305,7 +344,7 @@ class HomePages(
     fun showStorage(fresh: StorageSnapshot? = null) {
         val body = page("storage")
         refresh = { showStorage(fresh) }
-        body.setPadding(0, 0, 0, dp(32))
+        body.setPadding(0, 0, 0, dp(110))
         val root = Volumes.primaryRoot()
         val total = root.totalSpace.coerceAtLeast(1L)
         val free = root.freeSpace
@@ -371,6 +410,50 @@ class HomePages(
         }
     }
 
+    /** Two soft lights whose colours walk round the wheel (meetube's page glow). */
+    internal class Glow(context: Context) : View(context) {
+        private val paint = Paint()
+        private var hue = 215f
+        private val walk = ValueAnimator.ofFloat(0f, 360f).apply {
+            duration = 30_000L
+            repeatCount = ValueAnimator.INFINITE
+            interpolator = android.view.animation.LinearInterpolator()
+            addUpdateListener {
+                val next = (215f + it.animatedValue as Float) % 360f
+                if (kotlin.math.abs(next - hue) >= 2f) { hue = next; invalidate() }
+            }
+        }
+
+        override fun onAttachedToWindow() {
+            super.onAttachedToWindow()
+            walk.start()
+        }
+
+        override fun onDetachedFromWindow() {
+            walk.cancel()
+            super.onDetachedFromWindow()
+        }
+
+        override fun onVisibilityChanged(changedView: View, visibility: Int) {
+            super.onVisibilityChanged(changedView, visibility)
+            if (visibility == VISIBLE) walk.resume() else walk.pause()
+        }
+
+        private fun light(canvas: Canvas, x: Float, y: Float, tone: Float) {
+            val color = Color.HSVToColor(floatArrayOf(tone, 0.8f, 0.95f)) and 0x00FFFFFF
+            paint.shader = RadialGradient(x, y, width * 0.85f, intArrayOf(color or 0x50000000, color or 0x1C000000, color),
+                floatArrayOf(0f, 0.45f, 1f), Shader.TileMode.CLAMP)
+            canvas.drawRect(0f, 0f, width.toFloat(), height.toFloat(), paint)
+        }
+
+        override fun onDraw(canvas: Canvas) {
+            light(canvas, width * 0.05f, 0f, hue)
+            light(canvas, width.toFloat(), height * 0.12f, (hue + 120f) % 360f)
+        }
+    }
+
+    var onScroll: ((Int) -> Unit)? = null
+
     /** Coloured ring that sweeps in. */
     private class Donut(context: Context, private val parts: List<Pair<Float, Int>>, private val stroke: Float) : View(context) {
         private var grow = 0f
@@ -433,13 +516,16 @@ class HomePages(
             setOnClickListener { onTool(R.id.navJunk) }
         }, LinearLayout.LayoutParams(-1, dp(56)).apply { topMargin = dp(24); bottomMargin = dp(16) })
         val s = StorageSnapshots.load(a)
-        body.addView(row(null, a.findViewById<TextView>(R.id.navApps).text, null) { onTool(R.id.navApps) })
         section(body, R.string.cat_large, Category.LARGE)
         section(body, R.string.cat_videos, Category.VIDEOS)
         section(body, R.string.cat_apks, Category.APKS)
-        listOf(R.id.navDupes to R.string.tool_dupes, R.id.navSimilar to R.string.tool_similar,
-            R.id.navTrash to R.string.tool_trash, R.id.navStorage to R.string.tool_storage
-        ).forEach { (id, label) -> body.addView(row(null, a.getString(label), null) { onTool(id) }) }
+        listOf(
+            Triple(R.id.navDupes, R.drawable.ic_copy, 0xFF5E9BFF), Triple(R.id.navSimilar, R.drawable.ic_image, 0xFF00B884),
+            Triple(R.id.navTrash, R.drawable.ic_delete, 0xFFFF5A5F), Triple(R.id.navStorage, R.drawable.ic_stats, 0xFFA566EE),
+            Triple(R.id.navApps, R.drawable.ic_apk, 0xFF4CAF3D)
+        ).forEach { (id, art, tint) ->
+            body.addView(row(icon(art, tint.toInt(), 40, false), a.findViewById<TextView>(id).text, null) { onTool(id) })
+        }
     }
 }
 

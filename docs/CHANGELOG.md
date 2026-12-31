@@ -18,6 +18,9 @@ on GitHub Actions (the `build-apk` job); 2.0.0 is the first version in which the
 - Video player: double tap to skip, hold for 2x, swipe for brightness and volume, ambient glow, new seek bar.
 - Floating glass mini player with a turning cover and swipe; page glow on other screens; ambient glow behind photos.
 - Video player on ExoPlayer: EAC3/AC3/DTS sound, audio track and subtitle choice, 0.5x to 4x speed.
+- Compact lists and grid; player screenshot, A-B repeat, night mode, mirror/flip, queue; video lengths.
+- The phone's own font everywhere, like the built-in apps.
+- One compact text-size scale on every screen.
 - Motion: press springs, page and folder transitions, list bounce, search glow, player ambient glow.
 
 ## 3.39.2

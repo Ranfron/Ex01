@@ -38,15 +38,16 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="6dp"
-        android:ellipsize="marquee"
+        android:ellipsize="end"
         android:gravity="center"
-        android:marqueeRepeatLimit="3"
-        android:singleLine="true"
+        android:maxLines="2"
+        android:letterSpacing="0"
         android:textAppearance="?attr/textAppearanceBodySmall"
         android:textColor="?attr/colorOnSurface" />
 
     <TextView
         android:id="@+id/tvInfo"
+        android:visibility="gone"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:ellipsize="marquee"

@@ -7,6 +7,7 @@ import androidx.media3.common.*
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.DefaultRenderersFactory
 import androidx.media3.exoplayer.ExoPlayer
+import androidx.media3.exoplayer.mediacodec.MediaCodecSelector
 import androidx.media3.ui.PlayerView
 import com.example.explorerpro.R
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
@@ -17,7 +18,21 @@ import java.util.Locale
 @androidx.annotation.OptIn(UnstableApi::class)
 class ExoVideoView @JvmOverloads constructor(context: Context, attrs: AttributeSet? = null) : PlayerView(context, attrs) {
     // The FFmpeg extension steps in for audio the phone cannot decode (EAC3, AC3, DTS).
+    private val store = context.getSharedPreferences("player", Context.MODE_PRIVATE)
+    private var decoder = store.getInt("decoder", 1) // 0 HW, 1 HW+, 2 SW
+    private var triedSoftware = false
+    var onShape: ((Boolean) -> Unit)? = null
+    private val selector = MediaCodecSelector { mime, secure, tunneling ->
+        val all = MediaCodecSelector.DEFAULT.getDecoderInfos(mime, secure, tunneling)
+        val picked = when (decoder) {
+            0 -> all.filter { it.hardwareAccelerated }
+            2 -> all.filter { it.softwareOnly }
+            else -> all
+        }
+        picked.ifEmpty { all }
+    }
     private val exo = ExoPlayer.Builder(context, DefaultRenderersFactory(context)
+        .setMediaCodecSelector(selector)
         .setExtensionRendererMode(DefaultRenderersFactory.EXTENSION_RENDERER_MODE_ON)
         .setEnableDecoderFallback(true))
         .setAudioAttributes(AudioAttributes.Builder().setUsage(C.USAGE_MEDIA).setContentType(C.AUDIO_CONTENT_TYPE_MOVIE).build(), true)
@@ -41,7 +56,16 @@ class ExoVideoView @JvmOverloads constructor(context: Context, attrs: AttributeS
             }
 
             override fun onPlayerError(error: PlaybackException) {
-                onFail?.invoke()
+                // A file the chip cannot handle gets one more try on the software decoder.
+                if (decoder != 2 && !triedSoftware) {
+                    triedSoftware = true
+                    decoder = 2
+                    exo.prepare()
+                } else onFail?.invoke()
+            }
+
+            override fun onVideoSizeChanged(videoSize: VideoSize) {
+                if (videoSize.width > 0) onShape?.invoke(videoSize.width > videoSize.height)
             }
         })
     }
@@ -66,6 +90,9 @@ class ExoVideoView @JvmOverloads constructor(context: Context, attrs: AttributeS
 
     fun setVideoPath(path: String) {
         ready = false
+        triedSoftware = false
+        clearRepeat()
+        decoder = store.getInt("decoder", 1)
         val file = File(path)
         // Subtitle files named like the video are offered automatically.
         val beside = file.parentFile?.listFiles { f ->
@@ -98,6 +125,50 @@ class ExoVideoView @JvmOverloads constructor(context: Context, attrs: AttributeS
         exo.setMediaItem(item.buildUpon()
             .setSubtitleConfigurations(old + subtitle(uri, name, C.SELECTION_FLAG_DEFAULT)).build(), at)
         exo.prepare()
+    }
+
+    private var loopA = -1
+    private var loopB = -1
+    private val loop = object : Runnable {
+        override fun run() {
+            if (loopB < 0) return
+            if (currentPosition >= loopB) seekTo(loopA)
+            postDelayed(this, 200L)
+        }
+    }
+
+    /** First press marks A, the second marks B and repeats, the third stops. */
+    fun cycleRepeat(): String {
+        if (loopA < 0) {
+            loopA = currentPosition
+            return "A ✓"
+        }
+        if (loopB < 0 && currentPosition > loopA) {
+            loopB = currentPosition
+            post(loop)
+            return "A-B ⟳"
+        }
+        clearRepeat()
+        return "A-B ✕"
+    }
+
+    private fun clearRepeat() {
+        loopA = -1
+        loopB = -1
+        removeCallbacks(loop)
+    }
+
+    fun chooseDecoder() {
+        MaterialAlertDialogBuilder(context)
+            .setSingleChoiceItems(arrayOf("HW decoder", "HW+ decoder", "SW decoder"), decoder) { dialog, which ->
+                dialog.dismiss()
+                decoder = which
+                store.edit().putInt("decoder", which).apply()
+                val at = exo.currentPosition
+                exo.stop()
+                exo.prepare()
+                exo.seekTo(at)
+            }.show()
     }
 
     fun chooseAudio() = choose(C.TRACK_TYPE_AUDIO, R.string.trk_audio, null)

@@ -17,6 +17,7 @@ import android.view.ViewConfiguration
 import android.widget.FrameLayout
 import android.widget.SeekBar
 import android.widget.TextView
+import com.example.explorerpro.R
 import kotlin.math.abs
 import kotlin.math.roundToInt
 
@@ -234,5 +235,98 @@ object PlayerLook {
         run.repeatMode = ValueAnimator.REVERSE
         run.start()
         return run
+    }
+}
+
+/** MX-style shortcut row, rotation with full screen, zoom, decoder choice and a touch lock. */
+object PlayerTools {
+    fun attach(a: android.app.Activity, controls: android.view.ViewGroup, bar: android.view.View, video: ExoVideoView, menu: android.view.Menu, queue: () -> Unit) {
+        val px = a.resources.displayMetrics.density
+        fun chip(label: String, click: (TextView) -> Unit) = TextView(a).apply {
+            text = label
+            textSize = 14f
+            setTextColor(Color.WHITE)
+            gravity = Gravity.CENTER
+            background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(0x99000000.toInt()) }
+            setOnClickListener { click(this) }
+            Effects.press(this)
+            layoutParams = android.widget.LinearLayout.LayoutParams((48 * px).toInt(), (48 * px).toInt())
+                .apply { marginEnd = (10 * px).toInt() }
+        }
+        val row = android.widget.LinearLayout(a)
+        row.setPadding((16 * px).toInt(), (8 * px).toInt(), 0, (8 * px).toInt())
+        listOf("EQ" to R.id.actEq, "1X" to R.id.actSpeed, "♪" to R.id.actAudioTrack, "CC" to R.id.actSubs, "PiP" to R.id.actPip)
+            .forEach { (label, id) -> row.addView(chip(label) { menu.performIdentifierAction(id, 0) }) }
+        row.addView(chip("⟳") {
+            val wide = a.resources.configuration.orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE
+            orient(a, !wide)
+        })
+        var zoom = 0
+        val modes = intArrayOf(0, 4, 3) // fit, crop, stretch
+        row.addView(chip("⛶") {
+            zoom = (zoom + 1) % modes.size
+            video.resizeMode = modes[zoom]
+            android.widget.Toast.makeText(a, listOf("Fit", "Crop", "Stretch")[zoom], android.widget.Toast.LENGTH_SHORT).show()
+        })
+        row.addView(chip("HW") { video.chooseDecoder() })
+        fun say(text: String) = android.widget.Toast.makeText(a, text, android.widget.Toast.LENGTH_SHORT).show()
+        row.addView(chip("📷") { say(snapshot(a, video) ?: "✕") })
+        row.addView(chip("A-B") { say(video.cycleRepeat()) })
+        row.addView(chip("☾") {
+            video.foreground = if (video.foreground == null) android.graphics.drawable.ColorDrawable(0x8C000000.toInt()) else null
+        })
+        var flip = 0
+        row.addView(chip("⇋") {
+            flip = (flip + 1) % 3 // normal, mirror, upside down
+            video.videoSurfaceView?.scaleX = if (flip == 1) -1f else 1f
+            video.videoSurfaceView?.scaleY = if (flip == 2) -1f else 1f
+        })
+        row.addView(chip("☰") { queue() })
+        row.addView(chip("🔒") { lock(a, controls, bar) })
+        val scroll = android.widget.HorizontalScrollView(a)
+        scroll.tag = "tools"
+        scroll.isHorizontalScrollBarEnabled = false
+        scroll.addView(row)
+        controls.addView(scroll, 0)
+    }
+
+    /** Saves the frame on screen to Pictures/ExplorerPro; returns the file name. */
+    private fun snapshot(a: android.app.Activity, video: ExoVideoView): String? = runCatching {
+        val frame = (video.videoSurfaceView as android.view.TextureView).bitmap ?: return@runCatching null
+        val folder = java.io.File(android.os.Environment.getExternalStoragePublicDirectory(
+            android.os.Environment.DIRECTORY_PICTURES), "ExplorerPro")
+        folder.mkdirs()
+        val file = java.io.File(folder, "shot_${System.currentTimeMillis()}.jpg")
+        file.outputStream().use { frame.compress(android.graphics.Bitmap.CompressFormat.JPEG, 95, it) }
+        android.media.MediaScannerConnection.scanFile(a, arrayOf(file.path), null, null)
+        file.name
+    }.getOrNull()
+
+    /** Landscape hides the system bars for true full screen. */
+    fun orient(a: android.app.Activity, wide: Boolean) {
+        a.requestedOrientation = if (wide) android.content.pm.ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
+        else android.content.pm.ActivityInfo.SCREEN_ORIENTATION_SENSOR_PORTRAIT
+        val bars = androidx.core.view.WindowCompat.getInsetsController(a.window, a.window.decorView)
+        val types = androidx.core.view.WindowInsetsCompat.Type.systemBars()
+        bars.systemBarsBehavior = androidx.core.view.WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+        if (wide) bars.hide(types) else bars.show(types)
+    }
+
+    private fun lock(a: android.app.Activity, controls: View, bar: View) {
+        controls.visibility = View.GONE
+        bar.visibility = View.GONE
+        val cover = FrameLayout(a)
+        cover.isClickable = true
+        val key = TextView(a)
+        key.text = "🔓"
+        key.textSize = 26f
+        key.setPadding(48, 48, 48, 48)
+        key.setOnClickListener {
+            (cover.parent as android.view.ViewGroup).removeView(cover)
+            controls.visibility = View.VISIBLE
+            bar.visibility = View.VISIBLE
+        }
+        cover.addView(key, FrameLayout.LayoutParams(-2, -2, Gravity.START or Gravity.CENTER_VERTICAL))
+        a.addContentView(cover, FrameLayout.LayoutParams(-1, -1))
     }
 }

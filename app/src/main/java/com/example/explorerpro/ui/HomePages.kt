@@ -14,6 +14,7 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
 import com.example.explorerpro.R
 import com.example.explorerpro.fs.*
+import com.example.explorerpro.util.PlaybackSettings
 import com.example.explorerpro.util.Prefs
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.color.MaterialColors
@@ -38,6 +39,8 @@ class HomePages(
 
     /** Back drops a selection first. */
     fun clearPicked(): Boolean {
+        if (shown.startsWith("videos/")) { showVideos(); return true }
+        if (shown == "videos") { onTool(-1); return true }
         if (shown == "storage") { showClean(); return true }
         if (picked.isEmpty()) return false
         refresh()
@@ -124,6 +127,7 @@ class HomePages(
         body.addView(box, cardGap())
         jobs += a.lifecycleScope.launch {
             val files = load(category).sortedByDescending { it.size }.take(4)
+            wait.clearAnimation()
             box.removeView(wait)
             if (files.isEmpty()) box.addView(text("✓  " + a.getString(R.string.all_good), 14f, true))
             files.forEach { box.addView(fileRow(it)) }
@@ -216,11 +220,11 @@ class HomePages(
 
     private fun row(lead: View?, title: CharSequence, sub: CharSequence?, tail: View? = null, click: () -> Unit) = LinearLayout(a).apply {
         gravity = Gravity.CENTER_VERTICAL
-        minimumHeight = dp(68)
+        minimumHeight = dp(58)
         lead?.let { addView(it); (it.layoutParams as LinearLayout.LayoutParams).marginEnd = dp(16) }
         addView(column().apply {
-            addView(text(title, 16f))
-            sub?.let { addView(text(it, 13f, true)) }
+            addView(text(title, 14.5f))
+            sub?.let { addView(text(it, 11f, true)) }
         }, LinearLayout.LayoutParams(0, -2, 1f))
         addView(tail ?: ImageView(a).apply {
             setImageResource(R.drawable.nav_chevron)
@@ -244,7 +248,7 @@ class HomePages(
         val downloads = File(Volumes.primaryRoot(), "Download").path
         val cats = listOf(
             Cat(R.string.cat_images, R.drawable.ic_image, 0xFF00B884, stat(s, Kind.IMAGE)) { onCategory(Category.IMAGES) },
-            Cat(R.string.cat_videos, R.drawable.ic_video, 0xFFFF7A52, stat(s, Kind.VIDEO)) { onCategory(Category.VIDEOS) },
+            Cat(R.string.cat_videos, R.drawable.ic_video, 0xFFFF7A52, stat(s, Kind.VIDEO)) { showVideos() },
             Cat(R.string.tool_downloads, R.drawable.ic_download, 0xFF00A6E8, null) { onFolder(downloads) },
             Cat(R.string.cat_docs, R.drawable.ic_doc, 0xFFA566EE, stat(s, Kind.PDF, Kind.DOC, Kind.TEXT)) { onCategory(Category.DOCS) },
             Cat(R.string.cat_audio, R.drawable.ic_audio, 0xFFFF3B8D, stat(s, Kind.AUDIO)) { onCategory(Category.AUDIO) },
@@ -261,8 +265,8 @@ class HomePages(
                         gravity = Gravity.CENTER_HORIZONTAL
                         setPadding(0, dp(8), 0, dp(12))
                         addView(icon(c.icon, c.color.toInt(), 58, true))
-                        addView(text(a.getString(c.label), 13f).apply { gravity = Gravity.CENTER; setPadding(0, dp(8), 0, 0) })
-                        if (advanced) c.stat?.let { addView(text(it, 10f, true).apply { gravity = Gravity.CENTER }) }
+                        addView(text(a.getString(c.label), 12f).apply { gravity = Gravity.CENTER; setPadding(0, dp(8), 0, 0) })
+                        if (advanced) c.stat?.let { addView(text(it, 11f, true).apply { gravity = Gravity.CENTER }) }
                         setOnClickListener { c.click() }
                         Effects.press(this)
                         if (scrollAt["recent"] == null) Effects.enter(this, cats.indexOf(c))
@@ -278,8 +282,8 @@ class HomePages(
                 background = GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(0xFF1F7BEA.toInt(), 0xFF6A3FE0.toInt()))
                     .apply { cornerRadius = dp(24).toFloat() }
                 setPadding(dp(20), dp(16), dp(20), dp(18))
-                addView(text(v.label + "  ›", 17f).apply { setTextColor(Color.WHITE) })
-                addView(text(a.getString(R.string.storage_used_of, Formatters.size(used), Formatters.size(total)), 13f)
+                addView(text(v.label + "  ›", 15f).apply { setTextColor(Color.WHITE) })
+                addView(text(a.getString(R.string.storage_used_of, Formatters.size(used), Formatters.size(total)), 12f)
                     .apply { setTextColor(Color.WHITE); setPadding(0, dp(4), 0, dp(12)) })
                 val meter = ProgressBar(a, null, android.R.attr.progressBarStyleHorizontal).apply {
                     max = 1000
@@ -305,6 +309,7 @@ class HomePages(
         jobs += a.lifecycleScope.launch {
             val files = load(Category.RECENT)
             body.post { restore() }
+            for (i in 0 until recent.childCount) recent.getChildAt(i).clearAnimation()
             recent.removeAllViews()
             if (files.isEmpty()) recent.addView(text(a.getString(R.string.empty_folder), 14f, true))
             files.groupBy { it.file.parent ?: "" }.entries.take(6).forEach { (dir, list) ->
@@ -366,7 +371,7 @@ class HomePages(
                 .apply { cornerRadii = floatArrayOf(0f, 0f, 0f, 0f, r, r, r, r) }
             setPadding(dp(16), dp(8), dp(16), dp(24))
         }
-        head.addView(white("‹   " + a.getString(R.string.storage), 20f).apply {
+        head.addView(white("‹   " + a.getString(R.string.storage), 18f).apply {
             setPadding(0, dp(12), 0, dp(16)); setOnClickListener { showClean() }
         })
         val ring = Donut(a, kinds.map { it.second.toFloat() / total to it.third.toInt() }, dp(22).toFloat())
@@ -374,13 +379,13 @@ class HomePages(
             addView(ring)
             addView(column().apply {
                 addView(white("${(total - free) * 100 / total}%", 46f))
-                addView(white(a.getString(R.string.st_used), 16f))
+                addView(white(a.getString(R.string.st_used), 15f))
             }, FrameLayout.LayoutParams(-2, -2, Gravity.CENTER))
         }, LinearLayout.LayoutParams(dp(230), dp(230)).apply { gravity = Gravity.CENTER_HORIZONTAL })
-        head.addView(white(a.getString(R.string.st_available_of, Formatters.size(free), Formatters.size(total)), 16f)
+        head.addView(white(a.getString(R.string.st_available_of, Formatters.size(free), Formatters.size(total)), 15f)
             .apply { setPadding(0, dp(16), 0, 0) })
         body.addView(head)
-        if (fresh == null) body.addView(text(a.getString(R.string.scanning), 13f, true).apply { setPadding(dp(20), dp(12), dp(20), 0) })
+        if (fresh == null) body.addView(text(a.getString(R.string.scanning), 12f, true).apply { setPadding(dp(20), dp(12), dp(20), 0) })
         (kinds + Triple(R.string.st_free, free, 0x66888888L)).chunked(2).forEachIndexed { i, two ->
             body.addView(LinearLayout(a).apply {
                 setPadding(dp(20), dp(20), dp(12), 0)
@@ -395,7 +400,7 @@ class HomePages(
             })
         }
         body.addView(MaterialButton(a).apply {
-            setText(R.string.clean_up); textSize = 17f; Effects.press(this)
+            setText(R.string.clean_up); textSize = 15f; Effects.press(this)
             setOnClickListener { onTool(R.id.navJunk) }
         }, LinearLayout.LayoutParams(-1, dp(56)).apply { setMargins(dp(20), dp(28), dp(20), 0) })
         if (fresh == null) {
@@ -482,6 +487,58 @@ class HomePages(
         }
     }
 
+    /** Folders that hold videos, then the videos of one folder. */
+    fun showVideos(dir: String? = null) {
+        val body = page("videos" + (dir ?: ""))
+        refresh = { showVideos(dir) }
+        body.addView(text("‹  " + (dir?.let { File(it).name } ?: a.getString(R.string.cat_videos)), 18f).apply {
+            setPadding(0, 0, 0, dp(12))
+            setOnClickListener { if (dir == null) onTool(-1) else showVideos() }
+        })
+        val wait = skeleton()
+        body.addView(wait)
+        jobs += a.lifecycleScope.launch {
+            val all = load(Category.VIDEOS)
+            wait.clearAnimation()
+            body.removeView(wait)
+            if (dir == null) {
+                all.groupBy { it.file.parent ?: "" }.toList().sortedBy { File(it.first).name.lowercase() }.forEach { (path, list) ->
+                    val info = a.resources.getQuantityString(R.plurals.row_items, list.size, list.size) + "  |  " + Formatters.size(list.sumOf { it.size })
+                    body.addView(row(icon(R.drawable.ic_folder_open, 0xFFF5A623.toInt(), 56, false), File(path).name, info) { showVideos(path) })
+                }
+            } else {
+                val list = all.filter { it.file.parent == dir }.sortedBy { it.name.lowercase() }
+                val files = list.map { it.file }
+                val lengths = withContext(Dispatchers.IO) {
+                    val map = HashMap<String, Long>()
+                    runCatching {
+                        a.contentResolver.query(android.provider.MediaStore.Video.Media.EXTERNAL_CONTENT_URI,
+                            arrayOf("_data", "duration"), null, null, null)?.use { c ->
+                            while (c.moveToNext()) map[c.getString(0) ?: ""] = c.getLong(1)
+                        }
+                    }
+                    map
+                }
+                list.forEach { e ->
+                    val thumb = ImageView(a).apply {
+                        scaleType = ImageView.ScaleType.CENTER_CROP
+                        background = GradientDrawable().apply { setColor(0x33888888); cornerRadius = dp(8).toFloat() }
+                        clipToOutline = true
+                        layoutParams = LinearLayout.LayoutParams(dp(112), dp(64))
+                    }
+                    Thumbs.load(a, e, dp(112)) { thumb.setImageBitmap(it) }
+                    val seen = PlaybackSettings.resumeAt(a, e.path)
+                    val subs = File(dir, e.file.nameWithoutExtension + ".srt").exists()
+                    val length = lengths[e.path] ?: 0L
+                    val info = (if (length > 0) MediaInfo.duration(length) + "  |  " else "") + (if (subs) "SRT  |  " else "") + Formatters.size(e.size) +
+                        (if (seen > 0) "  |  ▶ " + MediaInfo.duration(seen.toLong()) else "")
+                    body.addView(row(thumb, e.name, info) { MediaPlayerActivity.start(a, e.file, files) })
+                }
+            }
+            restore()
+        }
+    }
+
     fun showClean() {
         val body = page("clean")
         refresh = { showClean() }
@@ -506,12 +563,12 @@ class HomePages(
                 addView(text(a.getString(R.string.storage_used_of, Formatters.size(used), Formatters.size(total)), 12f, true).apply { gravity = Gravity.CENTER })
             }, FrameLayout.LayoutParams(-2, -2, Gravity.CENTER))
         }, LinearLayout.LayoutParams(dp(220), dp(220)).apply { gravity = Gravity.CENTER_HORIZONTAL })
-        body.addView(text(a.getString(R.string.storage) + "  ›", 18f).apply {
+        body.addView(text(a.getString(R.string.storage) + "  ›", 15f).apply {
             setOnClickListener { showStorage() }
             setTextColor(blue); gravity = Gravity.CENTER; setPadding(0, dp(12), 0, 0)
         })
         body.addView(MaterialButton(a).apply {
-            textSize = 17f
+            textSize = 15f
             setText(R.string.clean_up)
             setOnClickListener { onTool(R.id.navJunk) }
         }, LinearLayout.LayoutParams(-1, dp(56)).apply { topMargin = dp(24); bottomMargin = dp(16) })

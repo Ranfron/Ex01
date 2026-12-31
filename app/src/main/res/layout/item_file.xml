@@ -9,21 +9,21 @@
     android:layout_marginBottom="2dp"
     android:background="@drawable/bg_item"
     android:gravity="center_vertical"
-    android:minHeight="64dp"
+    android:minHeight="56dp"
     android:orientation="horizontal"
     android:paddingStart="10dp"
-    android:paddingTop="8dp"
+    android:paddingTop="6dp"
     android:paddingEnd="12dp"
-    android:paddingBottom="8dp">
+    android:paddingBottom="6dp">
 
     <FrameLayout
-        android:layout_width="48dp"
-        android:layout_height="48dp">
+        android:layout_width="42dp"
+        android:layout_height="42dp">
 
         <ImageView
             android:id="@+id/ivIcon"
-            android:layout_width="48dp"
-            android:layout_height="48dp"
+            android:layout_width="42dp"
+            android:layout_height="42dp"
             android:background="@drawable/bg_kind_badge"
             android:clipToOutline="true"
             android:importantForAccessibility="no"
@@ -55,7 +55,9 @@
             android:ellipsize="marquee"
             android:marqueeRepeatLimit="3"
             android:singleLine="true"
-            android:textAppearance="?attr/textAppearanceTitleSmall"
+            android:textSize="14.5sp"
+            android:letterSpacing="0"
+            android:includeFontPadding="false"
             android:textColor="?attr/colorOnSurface" />
 
         <TextView
@@ -66,7 +68,8 @@
             android:ellipsize="marquee"
             android:marqueeRepeatLimit="3"
             android:singleLine="true"
-            android:textAppearance="?attr/textAppearanceBodySmall"
+            android:textSize="11sp"
+            android:letterSpacing="0"
             android:textColor="?attr/colorOnSurfaceVariant" />
     </LinearLayout>
 <TextView android:id="@+id/tvChevron" android:layout_width="wrap_content" android:layout_height="wrap_content" android:paddingStart="8dp" app:drawableEndCompat="@drawable/nav_chevron" app:drawableTint="?attr/colorOnSurfaceVariant" android:alpha="0.5" android:importantForAccessibility="no" android:visibility="gone" />

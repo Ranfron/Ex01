@@ -160,6 +160,8 @@ class MediaPlayerActivity : AppCompatActivity() {
         binding.video.setOnTouchListener(gestures)
         binding.root.setOnTouchListener(gestures)
         PlayerLook.seek(binding.seek)
+        PlayerTools.attach(this, binding.controls, binding.toolbar, binding.video, binding.toolbar.menu) { showQueue() }
+        binding.video.onShape = { wide -> if (!binding.ivAudio.isShown) PlayerTools.orient(this, wide) }
         breathe = PlayerLook.breathe(binding.ivAudio)
         binding.video.setOnPreparedListener { mp ->
             player = mp
@@ -212,6 +214,8 @@ class MediaPlayerActivity : AppCompatActivity() {
 
     private fun play(target: Int) {
         if (target !in paths.indices) return
+        val here = binding.video.currentPosition
+        if (here > 0) PlaybackSettings.saveResume(this, paths[index], here)
         index = target
         val file = File(paths[index])
         binding.toolbar.title = file.name
@@ -230,6 +234,7 @@ class MediaPlayerActivity : AppCompatActivity() {
         scheduleHide()
         binding.toolbar.menu.findItem(R.id.actSubs)?.isVisible = !isAudio
         ambientVideo(if (isAudio) null else file)
+        binding.controls.findViewWithTag<android.view.View>("tools")?.visibility = if (isAudio) android.view.View.GONE else android.view.View.VISIBLE
     }
 
     /** Looks for movie.srt next to movie.mp4 and, when there is one, shows its lines at the right time. */
@@ -306,6 +311,15 @@ class MediaPlayerActivity : AppCompatActivity() {
                 reader.release()
             }
         }
+    }
+
+    /** The playing queue: every file beside this one. */
+    private fun showQueue() {
+        com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
+            .setSingleChoiceItems(paths.map { File(it).name }.toTypedArray(), index) { dialog, which ->
+                dialog.dismiss()
+                play(which)
+            }.show()
     }
 
     private fun togglePlay() {

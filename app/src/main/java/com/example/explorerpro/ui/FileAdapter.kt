@@ -170,7 +170,7 @@ class FileAdapter(
         val context = holder.itemView.context
         val icon = holder.icon
         if (icon is SquareImageView) {
-            icon.inset = if (e.dir) 0.14f else 0.27f // a grid tile: the icon grows with the tile
+            icon.inset = if (e.dir) 0.04f else 0.24f // a grid tile: the icon grows with the tile
             icon.scaleType = ImageView.ScaleType.FIT_CENTER
         } else {
             val pad = if (e.dir) holder.iconPadding / 5 else holder.iconPadding

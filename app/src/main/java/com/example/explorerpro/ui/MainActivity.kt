@@ -322,36 +322,12 @@ class MainActivity : AppCompatActivity() {
             { e -> onEntryClick(e) },
             { id ->
                 when (id) {
+                    -1 -> showPage(1)
                     0 -> { renderDrawer(); binding.drawer.openDrawer(GravityCompat.START) }
                     R.id.navSimilar, R.id.navStorage, R.id.navApps -> findViewById<View>(id).performClick()
                     else -> go { findViewById<View>(id).performClick() }
                 }
             })
-        val px = resources.displayMetrics.density
-        val nav = binding.topNav
-        val stage = binding.pageHost.parent as android.view.ViewGroup
-        (nav.parent as android.view.ViewGroup).removeView(nav)
-        for (i in 0 until nav.childCount) {
-            // Fits narrow phones too, and never drops under a 48dp touch target.
-            val cell = minOf((66 * px).toInt(), (resources.displayMetrics.widthPixels - (40 * px).toInt()) / 5)
-            nav.getChildAt(i).layoutParams = android.widget.LinearLayout.LayoutParams(cell, (60 * px).toInt())
-        }
-        val surface = com.google.android.material.color.MaterialColors.getColor(nav, com.google.android.material.R.attr.colorSurfaceVariant)
-        val accent = com.google.android.material.color.MaterialColors.getColor(nav, androidx.appcompat.R.attr.colorPrimary)
-        nav.background = android.graphics.drawable.GradientDrawable().apply {
-            cornerRadius = 32 * px
-            setColor(androidx.core.graphics.ColorUtils.setAlphaComponent(surface, 0xEB))
-            setStroke(2, androidx.core.graphics.ColorUtils.setAlphaComponent(accent, 0x66))
-        }
-        nav.elevation = 12 * px
-        nav.setPadding((6 * px).toInt(), (2 * px).toInt(), (6 * px).toInt(), (2 * px).toInt())
-        val place = android.widget.FrameLayout.LayoutParams(-2, -2, android.view.Gravity.BOTTOM or android.view.Gravity.CENTER_HORIZONTAL)
-        place.bottomMargin = (14 * px).toInt()
-        stage.addView(nav, place)
-        home.onScroll = { dy ->
-            if (dy in 7..120) nav.animate().translationY(110 * px).setDuration(220L).start()
-            else if (dy < -6) nav.animate().translationY(0f).setDuration(220L).start()
-        }
         home.onClip = { files, move -> vm.toClipboard(files, move); showPage(2) }
         (binding.pathScroll.parent as android.view.ViewGroup).removeView(binding.pathScroll)
         binding.toolbar.addView(binding.pathScroll, androidx.appcompat.widget.Toolbar.LayoutParams(-1, -2))
@@ -600,7 +576,7 @@ class MainActivity : AppCompatActivity() {
         }
         binding.loading.showIf(s.loading)
         binding.bannerAccess.showIf(!s.allFiles)
-        binding.fabNew.showIf(inFolder && !selecting && !searching)
+        binding.fabNew.showIf(inFolder && !selecting && !searching && !Prefs.advanced(this))
 
         renderProgress(s)
         binding.btnPaste.isEnabled = inFolder
@@ -760,12 +736,6 @@ class MainActivity : AppCompatActivity() {
         listOf(binding.tabClean, binding.tabRecent, binding.tabFiles).forEachIndexed { i, b ->
             val attr = if (i == target) androidx.appcompat.R.attr.colorPrimary else com.google.android.material.R.attr.colorOnSurfaceVariant
             val px = resources.displayMetrics.density
-            b.background = if (i != target) null else android.graphics.drawable.InsetDrawable(
-                android.graphics.drawable.GradientDrawable().apply {
-                    cornerRadius = 40 * px
-                    val accent = com.google.android.material.color.MaterialColors.getColor(b, androidx.appcompat.R.attr.colorPrimary)
-                    setColor(androidx.core.graphics.ColorUtils.setAlphaComponent(accent, 0x30))
-                }, (3 * px).toInt(), (4 * px).toInt(), (3 * px).toInt(), (4 * px).toInt())
             val tone = com.google.android.material.color.MaterialColors.getColor(b, attr)
             b.setTextColor(tone)
             androidx.core.widget.TextViewCompat.setCompoundDrawableTintList(b, android.content.res.ColorStateList.valueOf(tone))
@@ -819,9 +789,9 @@ class MainActivity : AppCompatActivity() {
                 }
         }
         binding.topNav.showIf(!selecting)
-        val room = if (selecting) 0 else (88 * resources.displayMetrics.density).toInt()
+        val room = 0
         (binding.pageHost.parent as android.view.ViewGroup).getChildAt(0).setPadding(0, 0, 0, room)
-        binding.tabRow.showIf(page == 2 && (on || st.tabs.size > 1))
+        binding.tabRow.showIf(page == 2 && st.tabs.size > 1)
         binding.bottomBar.showIf(on && page == 2 && !selecting)
         binding.advancedTools.showIf(on)
         val menu = binding.toolbar.menu

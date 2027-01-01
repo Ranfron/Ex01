@@ -40,7 +40,8 @@ class HomePages(
     /** Back drops a selection first. */
     fun clearPicked(): Boolean {
         if (shown.startsWith("videos/")) { showVideos(); return true }
-        if (shown == "videos") { onTool(-1); return true }
+        if (shown.startsWith("images/")) { showVideos(images = true); return true }
+        if (shown == "videos" || shown == "images") { onTool(-1); return true }
         if (shown == "storage") { showClean(); return true }
         if (picked.isEmpty()) return false
         refresh()
@@ -223,7 +224,7 @@ class HomePages(
         minimumHeight = dp(58)
         lead?.let { addView(it); (it.layoutParams as LinearLayout.LayoutParams).marginEnd = dp(16) }
         addView(column().apply {
-            addView(text(title, 14.5f))
+            addView(text(title, 14.5f).apply { maxLines = 2; ellipsize = android.text.TextUtils.TruncateAt.END })
             sub?.let { addView(text(it, 11f, true)) }
         }, LinearLayout.LayoutParams(0, -2, 1f))
         addView(tail ?: ImageView(a).apply {
@@ -247,7 +248,7 @@ class HomePages(
         val s = StorageSnapshots.load(a)
         val downloads = File(Volumes.primaryRoot(), "Download").path
         val cats = listOf(
-            Cat(R.string.cat_images, R.drawable.ic_image, 0xFF00B884, stat(s, Kind.IMAGE)) { onCategory(Category.IMAGES) },
+            Cat(R.string.cat_images, R.drawable.ic_image, 0xFF00B884, stat(s, Kind.IMAGE)) { showVideos(images = true) },
             Cat(R.string.cat_videos, R.drawable.ic_video, 0xFFFF7A52, stat(s, Kind.VIDEO)) { showVideos() },
             Cat(R.string.tool_downloads, R.drawable.ic_download, 0xFF00A6E8, null) { onFolder(downloads) },
             Cat(R.string.cat_docs, R.drawable.ic_doc, 0xFFA566EE, stat(s, Kind.PDF, Kind.DOC, Kind.TEXT)) { onCategory(Category.DOCS) },
@@ -487,55 +488,160 @@ class HomePages(
         }
     }
 
-    /** Folders that hold videos, then the videos of one folder. */
-    fun showVideos(dir: String? = null) {
-        val body = page("videos" + (dir ?: ""))
-        refresh = { showVideos(dir) }
-        body.addView(text("‹  " + (dir?.let { File(it).name } ?: a.getString(R.string.cat_videos)), 18f).apply {
-            setPadding(0, 0, 0, dp(12))
-            setOnClickListener { if (dir == null) onTool(-1) else showVideos() }
+    private var order = 0
+
+    private fun badge(label: String, color: Int) = TextView(a).apply {
+        text = label
+        textSize = 10f
+        setTextColor(Color.WHITE)
+        setPadding(dp(6), dp(1), dp(6), dp(1))
+        background = GradientDrawable().apply { setColor(color); cornerRadius = dp(4).toFloat() }
+        layoutParams = LinearLayout.LayoutParams(-2, -2).apply { marginEnd = dp(6) }
+    }
+
+    private fun tile(w: Int, height: Int) = ImageView(a).apply {
+        scaleType = ImageView.ScaleType.CENTER_CROP
+        background = GradientDrawable().apply { setColor(0x33888888); cornerRadius = dp(8).toFloat() }
+        clipToOutline = true
+        layoutParams = FrameLayout.LayoutParams(w, height)
+    }
+
+    /** A frame from a little way in: the very first one is usually black. */
+    private fun frame(path: String): Bitmap? = runCatching {
+        val reader = android.media.MediaMetadataRetriever()
+        try {
+            reader.setDataSource(path)
+            val length = reader.extractMetadata(android.media.MediaMetadataRetriever.METADATA_KEY_DURATION)?.toLongOrNull() ?: 0L
+            val found = reader.getFrameAtTime(length * 150, android.media.MediaMetadataRetriever.OPTION_CLOSEST_SYNC)
+            found?.let { Bitmap.createScaledBitmap(it, 320, (320f * it.height / it.width).toInt().coerceAtLeast(1), true) }
+        } finally {
+            reader.release()
+        }
+    }.getOrNull()
+
+    /** Folders that hold videos or photos, then what is inside one folder. */
+    fun showVideos(dir: String? = null, images: Boolean = false) {
+        val kind = if (images) "images" else "videos"
+        val body = page(kind + (dir ?: ""))
+        refresh = { showVideos(dir, images) }
+        val title = dir?.let { File(it).name } ?: a.getString(if (images) R.string.cat_images else R.string.cat_videos)
+        body.addView(LinearLayout(a).apply {
+            gravity = Gravity.CENTER_VERTICAL
+            minimumHeight = dp(48)
+            addView(text("‹  " + title, 18f).apply { setOnClickListener { if (dir == null) onTool(-1) else showVideos(images = images) } },
+                LinearLayout.LayoutParams(0, -2, 1f))
+            addView(text("⇅", 22f).apply {
+                setPadding(dp(16), dp(8), dp(8), dp(8))
+                setOnClickListener {
+                    MaterialAlertDialogBuilder(a).setSingleChoiceItems(arrayOf("A → Z", "Z → A", "Date", "Size"), order) { d, which ->
+                        d.dismiss()
+                        order = which
+                        showVideos(dir, images)
+                    }.show()
+                }
+            })
         })
         val wait = skeleton()
         body.addView(wait)
         jobs += a.lifecycleScope.launch {
-            val all = load(Category.VIDEOS)
+            val all = load(if (images) Category.IMAGES else Category.VIDEOS)
+            val meta = HashMap<String, Pair<Long, Int>>()
+            if (!images) withContext(Dispatchers.IO) {
+                runCatching {
+                    a.contentResolver.query(android.provider.MediaStore.Video.Media.EXTERNAL_CONTENT_URI,
+                        arrayOf("_data", "duration", "height"), null, null, null)?.use { c ->
+                        while (c.moveToNext()) meta[c.getString(0) ?: ""] = c.getLong(1) to c.getInt(2)
+                    }
+                }
+            }
             wait.clearAnimation()
             body.removeView(wait)
             if (dir == null) {
                 all.groupBy { it.file.parent ?: "" }.toList().sortedBy { File(it.first).name.lowercase() }.forEach { (path, list) ->
-                    val info = a.resources.getQuantityString(R.plurals.row_items, list.size, list.size) + "  |  " + Formatters.size(list.sumOf { it.size })
-                    body.addView(row(icon(R.drawable.ic_folder_open, 0xFFF5A623.toInt(), 56, false), File(path).name, info) { showVideos(path) })
+                    val art = if (images) tile(dp(64), dp(56)).also { v -> Thumbs.load(a, list.first(), dp(64)) { v.setImageBitmap(it) } }
+                    else icon(R.drawable.ic_folder_open, 0xFF4A5260.toInt(), 56, false)
+                    if (images) art.layoutParams = LinearLayout.LayoutParams(dp(64), dp(56))
+                    val info = "${list.size}  |  " + Formatters.size(list.sumOf { it.size })
+                    val line = row(art, File(path).name, info) { showVideos(path, images) }
+                    line.setPadding(0, dp(4), 0, dp(4))
+                    body.addView(line)
                 }
-            } else {
-                val list = all.filter { it.file.parent == dir }.sortedBy { it.name.lowercase() }
-                val files = list.map { it.file }
-                val lengths = withContext(Dispatchers.IO) {
-                    val map = HashMap<String, Long>()
-                    runCatching {
-                        a.contentResolver.query(android.provider.MediaStore.Video.Media.EXTERNAL_CONTENT_URI,
-                            arrayOf("_data", "duration"), null, null, null)?.use { c ->
-                            while (c.moveToNext()) map[c.getString(0) ?: ""] = c.getLong(1)
+                return@launch
+            }
+            val inside = all.filter { it.file.parent == dir }
+            val list = when (order) {
+                1 -> inside.sortedByDescending { it.name.lowercase() }
+                2 -> inside.sortedByDescending { it.modified }
+                3 -> inside.sortedByDescending { it.size }
+                else -> inside.sortedBy { it.name.lowercase() }
+            }
+            if (images) {
+                val per = if (wide) 6 else 3
+                val side = (a.resources.displayMetrics.widthPixels - dp(edge * 2)) / per
+                list.chunked(per).forEach { few ->
+                    body.addView(LinearLayout(a).apply {
+                        few.forEach { e ->
+                            val v = tile(side - dp(4), side - dp(4))
+                            addView(v, LinearLayout.LayoutParams(side - dp(4), side - dp(4)).apply { setMargins(dp(2), dp(2), dp(2), dp(2)) })
+                            Thumbs.load(a, e, side) { v.setImageBitmap(it) }
+                            selectable(v, e)
                         }
-                    }
-                    map
+                    })
                 }
-                list.forEach { e ->
-                    val thumb = ImageView(a).apply {
-                        scaleType = ImageView.ScaleType.CENTER_CROP
-                        background = GradientDrawable().apply { setColor(0x33888888); cornerRadius = dp(8).toFloat() }
-                        clipToOutline = true
-                        layoutParams = LinearLayout.LayoutParams(dp(112), dp(64))
-                    }
-                    Thumbs.load(a, e, dp(112)) { thumb.setImageBitmap(it) }
-                    val seen = PlaybackSettings.resumeAt(a, e.path)
-                    val subs = File(dir, e.file.nameWithoutExtension + ".srt").exists()
-                    val length = lengths[e.path] ?: 0L
-                    val info = (if (length > 0) MediaInfo.duration(length) + "  |  " else "") + (if (subs) "SRT  |  " else "") + Formatters.size(e.size) +
-                        (if (seen > 0) "  |  ▶ " + MediaInfo.duration(seen.toLong()) else "")
-                    body.addView(row(thumb, e.name, info) { MediaPlayerActivity.start(a, e.file, files) })
+                restore()
+                return@launch
+            }
+            val files = list.map { it.file }
+            val pending = mutableListOf<Pair<ImageView, String>>()
+            list.forEach { e ->
+                val (length, tall) = meta[e.path] ?: (0L to 0)
+                val thumb = tile(dp(128), dp(72))
+                pending += thumb to e.path
+                val shot = FrameLayout(a)
+                shot.addView(thumb)
+                if (length > 0) shot.addView(badge(MediaInfo.duration(length), 0xB3000000.toInt()),
+                    FrameLayout.LayoutParams(-2, -2, Gravity.BOTTOM or Gravity.END).apply { setMargins(0, 0, dp(4), dp(4)) })
+                val seen = PlaybackSettings.resumeAt(a, e.path)
+                val name = text(e.name, 13.5f).apply {
+                    maxLines = 3
+                    ellipsize = android.text.TextUtils.TruncateAt.END
+                    if (seen > 0) setTextColor(blue)
                 }
+                val tags = LinearLayout(a)
+                tags.setPadding(0, dp(4), 0, 0)
+                if (File(dir, e.file.nameWithoutExtension + ".srt").exists()) tags.addView(badge("SRT", 0xFF22B573.toInt()))
+                if (tall > 0) tags.addView(badge("${tall}p", 0xFF4A4F58.toInt()))
+                tags.addView(badge(Formatters.size(e.size), 0xFF4A4F58.toInt()))
+                if (seen > 0) tags.addView(badge("▶ " + MediaInfo.duration(seen.toLong()), 0xFF2F6FE0.toInt()))
+                val words = column()
+                words.addView(name)
+                words.addView(tags)
+                val line = LinearLayout(a)
+                line.gravity = Gravity.CENTER_VERTICAL
+                line.setPadding(0, dp(6), 0, dp(6))
+                line.addView(shot)
+                line.addView(words, LinearLayout.LayoutParams(0, -2, 1f).apply { marginStart = dp(12) })
+                line.addView(text("⋮", 20f).apply {
+                    setPadding(dp(12), dp(12), dp(4), dp(12))
+                    setOnClickListener {
+                        MaterialAlertDialogBuilder(a).setItems(arrayOf(a.getString(R.string.share), a.getString(R.string.delete))) { _, which ->
+                            if (which == 0) FileOpener.share(a, listOf(e.file)) else {
+                                picked.clear()
+                                picked[e.path] = e
+                                confirmDelete()
+                            }
+                        }.show()
+                    }
+                })
+                line.setOnClickListener { MediaPlayerActivity.start(a, e.file, files) }
+                Effects.press(line)
+                body.addView(line)
             }
             restore()
+            for ((view, path) in pending) {
+                val picture = withContext(Dispatchers.IO) { frame(path) }
+                if (picture != null) view.setImageBitmap(picture)
+            }
         }
     }
 

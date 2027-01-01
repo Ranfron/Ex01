@@ -21,6 +21,8 @@ on GitHub Actions (the `build-apk` job); 2.0.0 is the first version in which the
 - Compact lists and grid; player screenshot, A-B repeat, night mode, mirror/flip, queue; video lengths.
 - The phone's own font everywhere, like the built-in apps.
 - One compact text-size scale on every screen.
+- Long file names wrap onto two lines.
+- Storage analyzer: a colourful disk map with readable names, and category cards with share bars.
 - Motion: press springs, page and folder transitions, list bounce, search glow, player ambient glow.
 
 ## 3.39.2

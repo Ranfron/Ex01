@@ -234,6 +234,7 @@ class MediaPlayerActivity : AppCompatActivity() {
         scheduleHide()
         binding.toolbar.menu.findItem(R.id.actSubs)?.isVisible = !isAudio
         ambientVideo(if (isAudio) null else file)
+        binding.root.findViewWithTag<android.view.View>("tools")?.translationY = if (isAudio) -10000f else 0f
         binding.controls.findViewWithTag<android.view.View>("tools")?.visibility = if (isAudio) android.view.View.GONE else android.view.View.VISIBLE
     }
 
@@ -391,6 +392,7 @@ class MediaPlayerActivity : AppCompatActivity() {
                 pickSubtitle.launch(arrayOf("*/*"))
             }
             R.id.actAudioTrack -> binding.video.chooseAudio()
+            R.id.actDecoder -> binding.video.chooseDecoder()
             R.id.actEq -> EqualizerDialog.show(this)
             R.id.actCast -> if (MediaStreams.isStreamed(paths[index])) {
                 android.widget.Toast.makeText(this, R.string.stream_only, android.widget.Toast.LENGTH_LONG).show()

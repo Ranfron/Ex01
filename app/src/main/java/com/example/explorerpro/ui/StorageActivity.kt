@@ -191,12 +191,12 @@ class StorageActivity : AppCompatActivity() {
         binding.usageBar.setSegments(segments)
 
         // the disk map: the same top-level items as the folder list, each a box sized by its bytes
-        val mapItems = r.biggestFolders.map { (file, size) ->
+        val mapItems = r.biggestFolders.mapIndexed { index, (file, size) ->
             TreemapView.Item(
                 label = file.name,
                 detail = Formatters.size(size),
                 value = size.toDouble(),
-                color = ContextCompat.getColor(this, Icons.color(FileKinds.of(file.name, file.isDirectory)))
+                color = mapColours[index % mapColours.size].toInt()
             )
         }
         binding.tvMapTitle.showIf(mapItems.isNotEmpty())
@@ -243,12 +243,34 @@ class StorageActivity : AppCompatActivity() {
         row.findViewById<TextView>(R.id.tvRowName).text = name
         row.findViewById<TextView>(R.id.tvRowSub).text = sub
         row.findViewById<TextView>(R.id.tvRowValue).text = value
+        val px = resources.displayMetrics.density
+        fun dp(v: Int) = (v * px).toInt()
+        iv.imageTintList = ColorStateList.valueOf(android.graphics.Color.WHITE)
+        iv.background = android.graphics.drawable.GradientDrawable(
+            android.graphics.drawable.GradientDrawable.Orientation.TL_BR,
+            intArrayOf(androidx.core.graphics.ColorUtils.blendARGB(tint, android.graphics.Color.BLACK, 0.15f),
+                androidx.core.graphics.ColorUtils.blendARGB(tint, android.graphics.Color.BLACK, 0.4f))
+        ).apply { cornerRadius = 12 * px }
+        iv.layoutParams = iv.layoutParams.apply { width = dp(40); height = dp(40) }
+        iv.setPadding(dp(8), dp(8), dp(8), dp(8))
+        Regex("(\\d+)%").find(value)?.groupValues?.get(1)?.toIntOrNull()?.let { percent ->
+            val share = android.widget.ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal)
+            share.max = 100
+            share.progress = percent.coerceAtLeast(1)
+            share.progressTintList = ColorStateList.valueOf(tint)
+            share.progressBackgroundTintList = ColorStateList.valueOf(tint and 0x00FFFFFF or 0x33000000)
+            val column = row.findViewById<TextView>(R.id.tvRowSub).parent as android.view.ViewGroup
+            column.addView(share, android.widget.LinearLayout.LayoutParams(-1, dp(6)).apply { topMargin = dp(4) })
+        }
         if (onClick != null) {
             row.setOnClickListener { onClick() }
         } else {
             row.isClickable = false
-            row.background = null
         }
+        val ink = com.google.android.material.color.MaterialColors.getColor(row, com.google.android.material.R.attr.colorOnSurface)
+        row.background = Effects.glass(tint, ink, 18 * px)
+        if (onClick != null) Effects.press(row)
+        (row.layoutParams as? android.view.ViewGroup.MarginLayoutParams)?.bottomMargin = dp(8)
         box.addView(row)
     }
 
@@ -264,4 +286,9 @@ class StorageActivity : AppCompatActivity() {
     private companion object {
         const val TOP = 15
     }
+
+    /** Strong colours that stay readable under white text. */
+    private val mapColours = longArrayOf(
+        0xFF3B7DDD, 0xFF00936A, 0xFFD9742B, 0xFF8452D1, 0xFFCC3F63, 0xFF12889C,
+        0xFF5F7F1D, 0xFFB44A30, 0xFF4F5DB3, 0xFFA07414, 0xFF2A7D4F, 0xFF8E4488)
 }

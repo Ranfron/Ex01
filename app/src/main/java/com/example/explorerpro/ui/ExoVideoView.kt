@@ -8,6 +8,9 @@ import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.DefaultRenderersFactory
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.mediacodec.MediaCodecSelector
+import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
+import androidx.media3.extractor.DefaultExtractorsFactory
+import androidx.media3.extractor.mkv.MatroskaExtractor
 import androidx.media3.ui.PlayerView
 import com.example.explorerpro.R
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
@@ -21,6 +24,7 @@ class ExoVideoView @JvmOverloads constructor(context: Context, attrs: AttributeS
     private val store = context.getSharedPreferences("player", Context.MODE_PRIVATE)
     private var decoder = store.getInt("decoder", 1) // 0 HW, 1 HW+, 2 SW
     private var triedSoftware = false
+    private var triedPartial = false
     var onShape: ((Boolean) -> Unit)? = null
     private val selector = MediaCodecSelector { mime, secure, tunneling ->
         val all = MediaCodecSelector.DEFAULT.getDecoderInfos(mime, secure, tunneling)
@@ -57,7 +61,15 @@ class ExoVideoView @JvmOverloads constructor(context: Context, attrs: AttributeS
 
             override fun onPlayerError(error: PlaybackException) {
                 // A file the chip cannot handle gets one more try on the software decoder.
-                if (decoder != 2 && !triedSoftware) {
+                val item = exo.currentMediaItem
+                if (!triedPartial && item != null) {
+                    triedPartial = true
+                    val extractors = DefaultExtractorsFactory()
+                        .setMatroskaExtractorFlags(MatroskaExtractor.FLAG_DISABLE_SEEK_FOR_CUES)
+                        .setConstantBitrateSeekingEnabled(true)
+                    exo.setMediaSource(DefaultMediaSourceFactory(context, extractors).createMediaSource(item), exo.currentPosition)
+                    exo.prepare()
+                } else if (decoder != 2 && !triedSoftware) {
                     triedSoftware = true
                     decoder = 2
                     exo.prepare()
@@ -91,6 +103,7 @@ class ExoVideoView @JvmOverloads constructor(context: Context, attrs: AttributeS
     fun setVideoPath(path: String) {
         ready = false
         triedSoftware = false
+        triedPartial = false
         clearRepeat()
         decoder = store.getInt("decoder", 1)
         val file = File(path)

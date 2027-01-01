@@ -33,11 +33,11 @@ class TreemapView @JvmOverloads constructor(
     private var tapListener: ((Int) -> Unit)? = null
 
     private val density = resources.displayMetrics.density
-    private val gap = 2f * density
-    private val pad = 6f * density
+    private val gap = 4f * density
+    private val pad = 8f * density
     private val fill = Paint(Paint.ANTI_ALIAS_FLAG)
-    private val nameText = TextPaint(Paint.ANTI_ALIAS_FLAG).apply { textSize = 13f * density }
-    private val detailText = TextPaint(Paint.ANTI_ALIAS_FLAG).apply { textSize = 11f * density }
+    private val nameText = TextPaint(Paint.ANTI_ALIAS_FLAG).apply { textSize = 13f * this@TreemapView.density; isFakeBoldText = true }
+    private val detailText = TextPaint(Paint.ANTI_ALIAS_FLAG).apply { textSize = 11.5f * this@TreemapView.density }
     private val rect = RectF()
 
     /** Shows [newItems]. [tap] gets the index (in [newItems]) of the box that was tapped. */
@@ -70,8 +70,11 @@ class TreemapView @JvmOverloads constructor(
                 (box.bottom - gap / 2).toFloat()
             )
             fill.color = item.color
-            canvas.drawRect(rect, fill)
-            if (rect.width() < 56f * density || rect.height() < 30f * density) continue
+            fill.shader = android.graphics.LinearGradient(rect.left, rect.top, rect.right, rect.bottom,
+                ColorUtils.blendARGB(item.color, Color.WHITE, 0.22f), item.color, android.graphics.Shader.TileMode.CLAMP)
+            val corner = minOf(12f * density, rect.width() / 4, rect.height() / 4)
+            canvas.drawRoundRect(rect, corner, corner, fill)
+            if (rect.width() < 48f * density || rect.height() < 34f * density) continue
 
             // black or white text, whichever reads better on this colour
             val textColor = if (ColorUtils.calculateLuminance(item.color) > 0.45) Color.BLACK else Color.WHITE

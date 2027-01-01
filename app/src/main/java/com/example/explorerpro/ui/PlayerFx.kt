@@ -242,52 +242,89 @@ object PlayerLook {
 object PlayerTools {
     fun attach(a: android.app.Activity, controls: android.view.ViewGroup, bar: android.view.View, video: ExoVideoView, menu: android.view.Menu, queue: () -> Unit) {
         val px = a.resources.displayMetrics.density
-        fun chip(label: String, click: (TextView) -> Unit) = TextView(a).apply {
+        fun dp(v: Int) = (v * px).toInt()
+        fun chip(label: String, click: () -> Unit) = TextView(a).apply {
             text = label
-            textSize = 14f
+            textSize = 15f
             setTextColor(Color.WHITE)
             gravity = Gravity.CENTER
-            background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(0x99000000.toInt()) }
-            setOnClickListener { click(this) }
+            background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(0x66000000) }
+            setOnClickListener { click() }
             Effects.press(this)
-            layoutParams = android.widget.LinearLayout.LayoutParams((48 * px).toInt(), (48 * px).toInt())
-                .apply { marginEnd = (10 * px).toInt() }
+            layoutParams = android.widget.LinearLayout.LayoutParams(dp(44), dp(44)).apply { marginEnd = dp(10) }
         }
-        val row = android.widget.LinearLayout(a)
-        row.setPadding((16 * px).toInt(), (8 * px).toInt(), 0, (8 * px).toInt())
-        listOf("EQ" to R.id.actEq, "1X" to R.id.actSpeed, "♪" to R.id.actAudioTrack, "CC" to R.id.actSubs, "PiP" to R.id.actPip)
-            .forEach { (label, id) -> row.addView(chip(label) { menu.performIdentifierAction(id, 0) }) }
-        row.addView(chip("⟳") {
-            val wide = a.resources.configuration.orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE
-            orient(a, !wide)
-        })
-        var zoom = 0
-        val modes = intArrayOf(0, 4, 3) // fit, crop, stretch
-        row.addView(chip("⛶") {
-            zoom = (zoom + 1) % modes.size
-            video.resizeMode = modes[zoom]
-            android.widget.Toast.makeText(a, listOf("Fit", "Crop", "Stretch")[zoom], android.widget.Toast.LENGTH_SHORT).show()
-        })
-        row.addView(chip("HW") { video.chooseDecoder() })
         fun say(text: String) = android.widget.Toast.makeText(a, text, android.widget.Toast.LENGTH_SHORT).show()
-        row.addView(chip("📷") { say(snapshot(a, video) ?: "✕") })
-        row.addView(chip("A-B") { say(video.cycleRepeat()) })
-        row.addView(chip("☾") {
-            video.foreground = if (video.foreground == null) android.graphics.drawable.ColorDrawable(0x8C000000.toInt()) else null
-        })
+        var zoom = 0
         var flip = 0
-        row.addView(chip("⇋") {
-            flip = (flip + 1) % 3 // normal, mirror, upside down
-            video.videoSurfaceView?.scaleX = if (flip == 1) -1f else 1f
-            video.videoSurfaceView?.scaleY = if (flip == 2) -1f else 1f
+        val quick = android.widget.LinearLayout(a)
+        quick.setPadding(dp(16), dp(4), dp(16), 0)
+        listOf(
+            chip("EQ") { menu.performIdentifierAction(R.id.actEq, 0) },
+            chip("1X") { menu.performIdentifierAction(R.id.actSpeed, 0) },
+            chip("📷") { say(snapshot(a, video) ?: "✕") },
+            chip("⟳") { orient(a, a.resources.configuration.orientation != android.content.res.Configuration.ORIENTATION_LANDSCAPE) },
+            chip("A-B") { say(video.cycleRepeat()) },
+            chip("☾") { video.foreground = if (video.foreground == null) android.graphics.drawable.ColorDrawable(0x8C000000.toInt()) else null },
+            chip("⇋") {
+                flip = (flip + 1) % 3
+                video.videoSurfaceView?.scaleX = if (flip == 1) -1f else 1f
+                video.videoSurfaceView?.scaleY = if (flip == 2) -1f else 1f
+            },
+            chip("☰") { queue() }
+        ).forEach { quick.addView(it) }
+        val strip = android.widget.HorizontalScrollView(a)
+        strip.isHorizontalScrollBarEnabled = false
+        strip.tag = "tools"
+        strip.addView(quick)
+        val place = FrameLayout.LayoutParams(-1, -2, Gravity.TOP)
+        (bar.parent as android.view.ViewGroup).addView(strip, place)
+        bar.addOnLayoutChangeListener { _, _, _, _, bottom, _, _, _, old ->
+            if (bottom != old) strip.post { place.topMargin = bottom; strip.layoutParams = place }
+        }
+        controls.viewTreeObserver.addOnGlobalLayoutListener {
+            if (strip.visibility != controls.visibility) strip.visibility = controls.visibility
+        }
+
+        val time = controls.findViewById<TextView>(R.id.tvTime)
+        val seek = controls.findViewById<View>(R.id.seek)
+        val keys = listOf(R.id.btnPrev, R.id.btnPlay, R.id.btnNext).map { controls.findViewById<android.widget.ImageButton>(it) }
+        (listOf(time, seek) + keys).forEach { (it.parent as android.view.ViewGroup).removeView(it) }
+        controls.removeAllViews()
+        val line = android.widget.LinearLayout(a)
+        line.gravity = Gravity.CENTER_VERTICAL
+        line.setPadding(dp(16), 0, dp(8), 0)
+        line.addView(time)
+        line.addView(seek, android.widget.LinearLayout.LayoutParams(0, -2, 1f))
+        controls.addView(line)
+        val main = android.widget.LinearLayout(a)
+        main.gravity = Gravity.CENTER_VERTICAL
+        main.setPadding(dp(12), 0, dp(12), dp(4))
+        fun gap() = main.addView(View(a), android.widget.LinearLayout.LayoutParams(0, 1, 1f))
+        main.addView(chip("🔒") { lock(a, controls, bar) })
+        gap()
+        keys.forEach { key ->
+            key.background = null
+            key.setColorFilter(Color.WHITE)
+            key.scaleType = android.widget.ImageView.ScaleType.CENTER_INSIDE
+            key.setPadding(dp(8), dp(8), dp(8), dp(8))
+            main.addView(key, android.widget.LinearLayout.LayoutParams(dp(60), dp(52)))
+        }
+        gap()
+        main.addView(chip("⛶") {
+            zoom = (zoom + 1) % 3
+            video.resizeMode = intArrayOf(0, 4, 3)[zoom]
+            say(listOf("Fit", "Crop", "Stretch")[zoom])
         })
-        row.addView(chip("☰") { queue() })
-        row.addView(chip("🔒") { lock(a, controls, bar) })
-        val scroll = android.widget.HorizontalScrollView(a)
-        scroll.tag = "tools"
-        scroll.isHorizontalScrollBarEnabled = false
-        scroll.addView(row)
-        controls.addView(scroll, 0)
+        main.addView(chip("⧉") { menu.performIdentifierAction(R.id.actPip, 0) })
+        controls.addView(main)
+        bar.post {
+            val group = bar as android.view.ViewGroup
+            for (i in 0 until group.childCount) (group.getChildAt(i) as? TextView)?.let {
+                it.isSingleLine = false
+                it.maxLines = 2
+                it.textSize = 14f
+            }
+        }
     }
 
     /** Saves the frame on screen to Pictures/ExplorerPro; returns the file name. */

@@ -27,13 +27,13 @@
             app:tint="?attr/colorOnSurfaceVariant" />
 
         <TextView
+            android:maxLines="2"
+            android:ellipsize="end"
             android:id="@+id/tvVolName"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_marginStart="16dp"
             android:layout_weight="1"
-            android:ellipsize="end"
-            android:maxLines="1"
             android:textAppearance="?attr/textAppearanceLabelLarge"
             android:textColor="?attr/colorOnSurface" />
     </LinearLayout>

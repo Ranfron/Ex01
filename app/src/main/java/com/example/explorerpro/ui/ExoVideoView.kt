@@ -70,14 +70,12 @@ class ExoVideoView @JvmOverloads constructor(context: Context, attrs: AttributeS
                     say("That part is not in the file yet")
                 } else if (broken && !triedPartial && item != null) {
                     triedPartial = true
-                    val extractors = DefaultExtractorsFactory()
-                        .setMatroskaExtractorFlags(MatroskaExtractor.FLAG_DISABLE_SEEK_FOR_CUES)
-                        .setConstantBitrateSeekingEnabled(true)
-                    exo.setMediaSource(DefaultMediaSourceFactory(context, extractors).createMediaSource(item), exo.currentPosition)
+                    load(item, exo.currentPosition, MatroskaExtractor.FLAG_DISABLE_SEEK_FOR_CUES)
                     exo.prepare()
                 } else if (decoder != 2 && !triedSoftware) {
                     triedSoftware = true
                     decoder = 2
+                    announce()
                     exo.prepare()
                 } else onFail?.invoke()
             }
@@ -129,6 +127,7 @@ class ExoVideoView @JvmOverloads constructor(context: Context, attrs: AttributeS
         triedPartial = false
         clearRepeat()
         decoder = store.getInt("decoder", 1)
+        announce()
         val file = File(path)
         // Subtitle files named like the video are offered automatically.
         val beside = file.parentFile?.listFiles { f ->
@@ -137,8 +136,8 @@ class ExoVideoView @JvmOverloads constructor(context: Context, attrs: AttributeS
         val uri = if (path.startsWith("/")) Uri.fromFile(file) else Uri.parse(path)
         exo.trackSelectionParameters = exo.trackSelectionParameters.buildUpon()
             .clearOverrides().setTrackTypeDisabled(C.TRACK_TYPE_TEXT, false).build()
-        exo.setMediaItem(MediaItem.Builder().setUri(uri)
-            .setSubtitleConfigurations(beside.map { subtitle(Uri.fromFile(it), it.name, 0) }).build())
+        load(MediaItem.Builder().setUri(uri)
+            .setSubtitleConfigurations(beside.map { subtitle(Uri.fromFile(it), it.name, 0) }).build(), 0L)
         exo.prepare()
     }
 
@@ -158,7 +157,7 @@ class ExoVideoView @JvmOverloads constructor(context: Context, attrs: AttributeS
         val at = exo.currentPosition
         exo.trackSelectionParameters = exo.trackSelectionParameters.buildUpon()
             .clearOverridesOfType(C.TRACK_TYPE_TEXT).setTrackTypeDisabled(C.TRACK_TYPE_TEXT, false).build()
-        exo.setMediaItem(item.buildUpon()
+        load(item.buildUpon()
             .setSubtitleConfigurations(old + subtitle(uri, name, C.SELECTION_FLAG_DEFAULT)).build(), at)
         exo.prepare()
     }
@@ -194,11 +193,27 @@ class ExoVideoView @JvmOverloads constructor(context: Context, attrs: AttributeS
         removeCallbacks(loop)
     }
 
+    var onDecoder: ((String) -> Unit)? = null
+
+    private fun announce() {
+        onDecoder?.invoke(listOf("HW", "HW+", "SW")[decoder.coerceIn(0, 2)])
+    }
+
+    /** Local Matroska files get the reader that can always skip. */
+    private fun load(item: MediaItem, at: Long, flags: Int = 0) {
+        if (path.startsWith("/") && path.substringAfterLast('.').lowercase() in listOf("mkv", "webm")) {
+            exo.setMediaSource(DefaultMediaSourceFactory(context, ClusterSeekExtractor.factory(path, flags)).createMediaSource(item), at)
+        } else {
+            exo.setMediaItem(item, at)
+        }
+    }
+
     fun chooseDecoder() {
         MaterialAlertDialogBuilder(context)
             .setSingleChoiceItems(arrayOf("HW decoder", "HW+ decoder", "SW decoder"), decoder) { dialog, which ->
                 dialog.dismiss()
                 decoder = which
+                announce()
                 store.edit().putInt("decoder", which).apply()
                 val at = exo.currentPosition
                 exo.stop()

@@ -161,6 +161,7 @@ class MediaPlayerActivity : AppCompatActivity() {
         binding.root.setOnTouchListener(gestures)
         PlayerLook.seek(binding.seek)
         PlayerTools.attach(this, binding.controls, binding.toolbar, binding.video, binding.toolbar.menu) { showQueue() }
+        binding.video.onDecoder = { name -> binding.toolbar.menu.findItem(R.id.actDecoder)?.title = name }
         binding.video.onShape = { wide -> if (!binding.ivAudio.isShown) PlayerTools.orient(this, wide) }
         breathe = PlayerLook.breathe(binding.ivAudio)
         binding.video.setOnPreparedListener { mp ->

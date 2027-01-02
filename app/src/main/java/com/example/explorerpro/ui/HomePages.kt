@@ -530,6 +530,19 @@ class HomePages(
         }
     }.getOrNull()
 
+    private suspend fun onDisk(): List<Entry> = withContext(Dispatchers.IO) {
+        val types = setOf("mkv", "mp4", "webm", "avi", "mov", "m4v", "3gp", "flv", "wmv", "mpg", "mpeg", "m2ts")
+        val blocked = File(Volumes.primaryRoot(), "Android").path
+        val hidden = Prefs.showHidden(a)
+        Volumes.list(a).flatMap { volume ->
+            volume.root.walkTopDown()
+                .onEnter { it.path != blocked && (hidden || it == volume.root || !it.name.startsWith(".")) }
+                .filter { it.isFile && it.extension.lowercase() in types }
+                .map { Entry.of(it) }
+                .toList()
+        }.distinctBy { it.path }
+    }
+
     /** Folders that hold videos or photos, then what is inside one folder. */
     fun showVideos(dir: String? = null, images: Boolean = false) {
         val kind = if (images) "images" else "videos"
@@ -555,7 +568,7 @@ class HomePages(
         val wait = skeleton()
         body.addView(wait)
         jobs += a.lifecycleScope.launch {
-            val all = load(if (images) Category.IMAGES else Category.VIDEOS)
+            val all = if (images) load(Category.IMAGES) else onDisk()
             val meta = HashMap<String, Pair<Long, Int>>()
             if (!images) withContext(Dispatchers.IO) {
                 runCatching {
@@ -565,6 +578,9 @@ class HomePages(
                     }
                 }
             }
+            // tell the database about what it missed, so lengths show next time
+            val missed = all.filter { !images && it.path !in meta }.map { it.path }
+            if (missed.isNotEmpty()) android.media.MediaScannerConnection.scanFile(a, missed.toTypedArray(), null, null)
             wait.clearAnimation()
             body.removeView(wait)
             if (dir == null) {

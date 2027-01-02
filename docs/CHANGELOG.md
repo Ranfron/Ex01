@@ -23,6 +23,7 @@ on GitHub Actions (the `build-apk` job); 2.0.0 is the first version in which the
 - One compact text-size scale on every screen.
 - Long file names wrap onto two lines.
 - Storage analyzer: a colourful disk map with readable names, and category cards with share bars.
+- Skipping works again in the player; back returns to the Videos or Images screen; video information box; player icons and seek bar.
 - Motion: press springs, page and folder transitions, list bounce, search glow, player ambient glow.
 
 ## 3.39.2

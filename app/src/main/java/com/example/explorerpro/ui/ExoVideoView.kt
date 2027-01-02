@@ -62,7 +62,13 @@ class ExoVideoView @JvmOverloads constructor(context: Context, attrs: AttributeS
             override fun onPlayerError(error: PlaybackException) {
                 // A file the chip cannot handle gets one more try on the software decoder.
                 val item = exo.currentMediaItem
-                if (!triedPartial && item != null) {
+                val broken = error.errorCode in 2000..3999 // reading or parsing the file
+                if (broken && ready && exo.isCurrentMediaItemSeekable && recovered < 3) {
+                    recovered++
+                    exo.prepare()
+                    exo.seekTo(goodPosition.toLong())
+                    say("That part is not in the file yet")
+                } else if (broken && !triedPartial && item != null) {
                     triedPartial = true
                     val extractors = DefaultExtractorsFactory()
                         .setMatroskaExtractorFlags(MatroskaExtractor.FLAG_DISABLE_SEEK_FOR_CUES)
@@ -91,7 +97,21 @@ class ExoVideoView @JvmOverloads constructor(context: Context, attrs: AttributeS
     val currentPosition: Int get() = exo.currentPosition.toInt()
     val duration: Int get() = if (exo.duration == C.TIME_UNSET) -1 else exo.duration.toInt()
 
-    fun seekTo(ms: Int) = exo.seekTo(ms.toLong())
+    var path = ""
+        private set
+    private var goodPosition = 0
+    private var recovered = 0
+
+    private fun say(text: String) = android.widget.Toast.makeText(context, text, android.widget.Toast.LENGTH_SHORT).show()
+
+    fun seekTo(ms: Int) {
+        if (ready && !exo.isCurrentMediaItemSeekable) {
+            say("This file has no index, so it cannot skip")
+            return
+        }
+        if (ready) goodPosition = currentPosition
+        exo.seekTo(ms.toLong())
+    }
     fun start() {
         if (exo.playbackState == Player.STATE_IDLE) exo.prepare()
         exo.play()
@@ -102,6 +122,9 @@ class ExoVideoView @JvmOverloads constructor(context: Context, attrs: AttributeS
 
     fun setVideoPath(path: String) {
         ready = false
+        this.path = path
+        goodPosition = 0
+        recovered = 0
         triedSoftware = false
         triedPartial = false
         clearRepeat()

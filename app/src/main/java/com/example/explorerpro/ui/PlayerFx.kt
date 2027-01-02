@@ -245,10 +245,17 @@ object PlayerTools {
         fun dp(v: Int) = (v * px).toInt()
         fun chip(label: String, click: () -> Unit) = TextView(a).apply {
             text = label
+            mapOf("EQ" to R.drawable.pl_eq, "📷" to R.drawable.pl_shot, "⟳" to R.drawable.pl_rotate, "☾" to R.drawable.pl_night,
+                "⇋" to R.drawable.pl_flip, "☰" to R.drawable.pl_queue, "🔒" to R.drawable.pl_lock, "⛶" to R.drawable.pl_zoom,
+                "⧉" to R.drawable.pl_pip, "ⓘ" to R.drawable.pl_info)[label]?.let {
+                text = ""
+                foreground = a.getDrawable(it)
+                foregroundGravity = Gravity.CENTER
+            }
             textSize = 15f
             setTextColor(Color.WHITE)
             gravity = Gravity.CENTER
-            background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(0x66000000) }
+            background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(0x2EFFFFFF) }
             setOnClickListener { click() }
             Effects.press(this)
             layoutParams = android.widget.LinearLayout.LayoutParams(dp(44), dp(44)).apply { marginEnd = dp(10) }
@@ -270,7 +277,8 @@ object PlayerTools {
                 video.videoSurfaceView?.scaleX = if (flip == 1) -1f else 1f
                 video.videoSurfaceView?.scaleY = if (flip == 2) -1f else 1f
             },
-            chip("☰") { queue() }
+            chip("☰") { queue() },
+            chip("ⓘ") { MediaDetails.show(a, java.io.File(video.path)) }
         ).forEach { quick.addView(it) }
         val strip = android.widget.HorizontalScrollView(a)
         strip.isHorizontalScrollBarEnabled = false
@@ -293,7 +301,7 @@ object PlayerTools {
         val line = android.widget.LinearLayout(a)
         line.gravity = Gravity.CENTER_VERTICAL
         line.setPadding(dp(16), 0, dp(8), 0)
-        line.addView(time)
+        line.addView(time, android.widget.LinearLayout.LayoutParams(-2, -2))
         line.addView(seek, android.widget.LinearLayout.LayoutParams(0, -2, 1f))
         controls.addView(line)
         val main = android.widget.LinearLayout(a)
@@ -365,5 +373,58 @@ object PlayerTools {
         }
         cover.addView(key, FrameLayout.LayoutParams(-2, -2, Gravity.START or Gravity.CENTER_VERTICAL))
         a.addContentView(cover, FrameLayout.LayoutParams(-1, -1))
+    }
+}
+
+/** Everything about one video, laid out like MX Player's information box. */
+object MediaDetails {
+    fun show(context: android.content.Context, file: java.io.File) {
+        val text = StringBuilder()
+        fun add(name: String, value: String?) {
+            if (!value.isNullOrBlank()) text.append(name).append(":  ").append(value).append("\n\n")
+        }
+        add("File", file.name)
+        add("Location", file.parent)
+        add("Size", com.example.explorerpro.fs.Formatters.size(file.length()) + " (" + "%,d".format(file.length()) + " bytes)")
+        add("Date", java.text.DateFormat.getDateTimeInstance(java.text.DateFormat.LONG, java.text.DateFormat.SHORT)
+            .format(java.util.Date(file.lastModified())))
+        add("Format", file.extension.uppercase())
+        runCatching {
+            val reader = android.media.MediaMetadataRetriever()
+            try {
+                reader.setDataSource(file.path)
+                fun get(key: Int) = reader.extractMetadata(key)
+                add("Title", get(android.media.MediaMetadataRetriever.METADATA_KEY_TITLE))
+                val w = get(android.media.MediaMetadataRetriever.METADATA_KEY_VIDEO_WIDTH)
+                val h = get(android.media.MediaMetadataRetriever.METADATA_KEY_VIDEO_HEIGHT)
+                if (w != null && h != null) add("Resolution", "$w x $h")
+                get(android.media.MediaMetadataRetriever.METADATA_KEY_DURATION)?.toLongOrNull()
+                    ?.let { add("Length", com.example.explorerpro.fs.MediaInfo.duration(it)) }
+            } finally {
+                reader.release()
+            }
+        }
+        runCatching {
+            val tracks = android.media.MediaExtractor()
+            try {
+                tracks.setDataSource(file.path)
+                for (i in 0 until tracks.trackCount) {
+                    val format = tracks.getTrackFormat(i)
+                    val mime = format.getString(android.media.MediaFormat.KEY_MIME) ?: continue
+                    val language = runCatching { format.getString(android.media.MediaFormat.KEY_LANGUAGE) }.getOrNull()
+                    val kind = if (mime.startsWith("video")) "Video" else if (mime.startsWith("audio")) "Audio" else "Subtitle"
+                    add(kind, listOfNotNull(mime.substringAfter('/'), language).joinToString(" | "))
+                }
+            } finally {
+                tracks.release()
+            }
+        }
+        val seen = com.example.explorerpro.util.PlaybackSettings.resumeAt(context, file.path)
+        if (seen > 0) add("Last position", com.example.explorerpro.fs.MediaInfo.duration(seen.toLong()))
+        com.google.android.material.dialog.MaterialAlertDialogBuilder(context)
+            .setTitle(file.name)
+            .setMessage(text.trim())
+            .setPositiveButton(android.R.string.ok, null)
+            .show()
     }
 }

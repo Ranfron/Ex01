@@ -157,6 +157,7 @@ class MainActivity : AppCompatActivity() {
         if (savedInstanceState == null) handleIntent(intent)
         val fresh = savedInstanceState == null && intent.action == Intent.ACTION_MAIN && intent.extras == null
         showPage(savedInstanceState?.getInt("page", 2) ?: if (fresh && com.example.explorerpro.util.AllFiles.granted(this)) 1 else 2)
+        savedInstanceState?.getString("screen")?.let { home.open(it) }
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -745,12 +746,13 @@ class MainActivity : AppCompatActivity() {
 
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
+        if (page != 2) outState.putString("screen", home.current)
         outState.putInt("page", page) // a theme change recreates the screen; stay where we were
     }
 
     override fun onRestart() {
         super.onRestart()
-        if (page != 2) showPage(page) // files may have changed while we were away
+        if (page != 2) home.reload() // files may have changed while we were away
     }
 
     @android.annotation.SuppressLint("RestrictedApi")

@@ -37,6 +37,17 @@ class HomePages(
     private var count: TextView? = null
     private var refresh: () -> Unit = {}
 
+    val current: String get() = shown
+    fun reload() = refresh()
+
+    fun open(key: String) {
+        when {
+            key.startsWith("videos") -> showVideos(key.removePrefix("videos").ifEmpty { null })
+            key.startsWith("images") -> showVideos(key.removePrefix("images").ifEmpty { null }, true)
+            key == "storage" -> showStorage()
+        }
+    }
+
     /** Back drops a selection first. */
     fun clearPicked(): Boolean {
         if (shown.startsWith("videos/")) { showVideos(); return true }
@@ -624,8 +635,8 @@ class HomePages(
                 line.addView(text("⋮", 20f).apply {
                     setPadding(dp(12), dp(12), dp(4), dp(12))
                     setOnClickListener {
-                        MaterialAlertDialogBuilder(a).setItems(arrayOf(a.getString(R.string.share), a.getString(R.string.delete))) { _, which ->
-                            if (which == 0) FileOpener.share(a, listOf(e.file)) else {
+                        MaterialAlertDialogBuilder(a).setItems(arrayOf("Info", a.getString(R.string.share), a.getString(R.string.delete))) { _, which ->
+                            if (which == 0) MediaDetails.show(a, e.file) else if (which == 1) FileOpener.share(a, listOf(e.file)) else {
                                 picked.clear()
                                 picked[e.path] = e
                                 confirmDelete()

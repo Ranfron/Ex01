@@ -25,6 +25,7 @@ on GitHub Actions (the `build-apk` job); 2.0.0 is the first version in which the
 - Storage analyzer: a colourful disk map with readable names, and category cards with share bars.
 - Skipping works again in the player; back returns to the Videos or Images screen; video information box; player icons and seek bar.
 - MKV files without an index can be skipped; every video on storage is listed; the decoder button shows the choice.
+- Videos and photos open at once; the whole-storage check runs behind and is reused for a minute.
 - Motion: press springs, page and folder transitions, list bounce, search glow, player ambient glow.
 
 ## 3.39.2
